@@ -78,6 +78,13 @@ export class Dashboard implements OnInit {
     return id ? (this.ingresosPendientes().find((i) => i.ingresoId + '|' + i.periodo === id) ?? null) : null;
   });
   protected readonly instancias = signal<InstanciaConDetalle[]>([]);
+  protected readonly cargandoInstancias = signal(true);
+  // De la que ya se vencio (o esta mas cerca de vencer) a la que falta
+  // mas tiempo. Ordenar por fecha de vencimiento ya logra eso: una
+  // vencida tiene la fecha mas antigua, asi que cae primero.
+  protected readonly instanciasOrdenadas = computed(() =>
+    [...this.instancias()].sort((a, b) => a.fechaVencimiento.localeCompare(b.fechaVencimiento)),
+  );
   protected readonly viendoUsuarioId = signal<string | typeof TODAS | null>(null);
   protected readonly generando = signal(false);
   protected readonly mensajeGeneracion = signal<string | null>(null);
@@ -229,8 +236,10 @@ export class Dashboard implements OnInit {
   }
 
   private cargarInstancias(usuarioId?: string): void {
+    this.cargandoInstancias.set(true);
     this.api.instancias(usuarioId).subscribe((instancias) => {
       this.instancias.set(instancias);
+      this.cargandoInstancias.set(false);
     });
   }
 }

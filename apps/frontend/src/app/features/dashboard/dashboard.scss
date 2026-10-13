@@ -26,6 +26,41 @@
   gap: 0.5rem;
 }
 
+// Mientras carga: mismas cajas (tarjeta/oblig-card) pero vacias, con un
+// brillo que las recorre, en vez de un parpadeo de "no hay datos" que
+// luego se reemplaza de golpe por los datos reales.
+.skeleton-block,
+.skeleton-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--panel-hover);
+  border-radius: var(--radius-sm);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(237, 235, 245, 0.08), transparent);
+    animation: skeleton-shimmer 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block::after,
+  .skeleton-card::after {
+    animation: none;
+  }
+}
+
 .hero {
   display: grid;
   grid-template-columns: 1.3fr 1fr 1fr;

@@ -1,3 +1,28 @@
+@if (!balance()) {
+  <div class="page-head">
+    <div>
+      <span class="eyebrow skeleton-block" style="width: 70px; height: 12px"></span>
+      <h1 class="skeleton-block" style="width: 220px; height: 28px; margin-top: 6px"></h1>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <h2 class="skeleton-block" style="width: 140px; height: 22px"></h2>
+  </div>
+
+  <div class="oblig-list">
+    @for (i of [1, 2, 3]; track i) {
+      <div class="oblig-card skeleton-card"></div>
+    }
+  </div>
+
+  <div class="hero">
+    @for (i of [1, 2, 3]; track i) {
+      <div class="hero-card skeleton-card" style="min-height: 120px"></div>
+    }
+  </div>
+}
+
 @if (balance(); as b) {
   <div class="page-head">
     <div>
@@ -19,6 +44,70 @@
       </a>
     </div>
   </div>
+
+  <div class="section-head">
+    <h2>Obligaciones</h2>
+    <button
+      class="btn btn-ghost"
+      (click)="generarInstancias()"
+      [disabled]="generando()"
+      title="Genera las cuotas mensuales/diarias pendientes (normalmente lo hace un cron una vez al día)"
+    >
+      Generar instancias pendientes
+    </button>
+  </div>
+
+  @if (mensajeGeneracion(); as msg) {
+    <p class="hint-text">{{ msg }}</p>
+  }
+
+  <div class="filters">
+    <button class="pill" [class.active]="viendoUsuarioId() === todas" (click)="viendoUsuarioId.set(todas)">Todas</button>
+    @for (miembro of session.miembrosHogar(); track miembro.id) {
+      <button class="pill" [class.active]="viendoUsuarioId() === miembro.id" (click)="viendoUsuarioId.set(miembro.id)">
+        {{ miembro.nombre }}
+      </button>
+    }
+  </div>
+
+  @if (cargandoInstancias()) {
+    <div class="oblig-list">
+      @for (i of [1, 2, 3]; track i) {
+        <div class="oblig-card skeleton-card"></div>
+      }
+    </div>
+  } @else {
+    @if (!instanciasOrdenadas().length) {
+      <p class="empty-state">No hay obligaciones registradas.</p>
+    }
+
+    <div class="oblig-list">
+      @for (instancia of instanciasOrdenadas(); track instancia.id) {
+        <a class="oblig-card" [routerLink]="['/obligaciones', instancia.id]">
+          <div class="oblig-main">
+            <span class="oblig-desc">{{ instancia.obligacion.descripcion }}</span>
+            <span class="oblig-meta">{{ instancia.categoria.nombre }}</span>
+          </div>
+          <span class="oblig-person">{{ nombreResponsable(instancia) }}</span>
+          <span class="oblig-amount mono">{{ instancia.monto | number: '1.0-0' }}</span>
+          @if (semaforo(instancia) === 'pagado') {
+            <span class="paid-pill">
+              <mat-icon>check</mat-icon>
+              Pagada
+            </span>
+          } @else {
+            <div class="urgency">
+              <div class="urgency-label">{{ urgenciaLabel(instancia) }}</div>
+              <div class="urgency-track">
+                <div class="urgency-fill" [class]="urgenciaClase(instancia)" [style.width.%]="urgenciaPct(instancia)"></div>
+              </div>
+            </div>
+          }
+          <mat-icon class="oblig-action">chevron_right</mat-icon>
+        </a>
+      }
+    </div>
+  }
 
   <div class="hero">
     <div class="hero-card hero-total">
@@ -171,59 +260,3 @@
     }
   </div>
 }
-
-<div class="section-head">
-  <h2>Obligaciones</h2>
-  <button
-    class="btn btn-ghost"
-    (click)="generarInstancias()"
-    [disabled]="generando()"
-    title="Genera las cuotas mensuales/diarias pendientes (normalmente lo hace un cron una vez al día)"
-  >
-    Generar instancias pendientes
-  </button>
-</div>
-
-@if (mensajeGeneracion(); as msg) {
-  <p class="hint-text">{{ msg }}</p>
-}
-
-<div class="filters">
-  <button class="pill" [class.active]="viendoUsuarioId() === todas" (click)="viendoUsuarioId.set(todas)">Todas</button>
-  @for (miembro of session.miembrosHogar(); track miembro.id) {
-    <button class="pill" [class.active]="viendoUsuarioId() === miembro.id" (click)="viendoUsuarioId.set(miembro.id)">
-      {{ miembro.nombre }}
-    </button>
-  }
-</div>
-
-@if (!instancias().length) {
-  <p class="empty-state">No hay obligaciones registradas.</p>
-}
-
-<div class="oblig-list">
-  @for (instancia of instancias(); track instancia.id) {
-    <a class="oblig-card" [routerLink]="['/obligaciones', instancia.id]">
-      <div class="oblig-main">
-        <span class="oblig-desc">{{ instancia.obligacion.descripcion }}</span>
-        <span class="oblig-meta">{{ instancia.categoria.nombre }}</span>
-      </div>
-      <span class="oblig-person">{{ nombreResponsable(instancia) }}</span>
-      <span class="oblig-amount mono">{{ instancia.monto | number: '1.0-0' }}</span>
-      @if (semaforo(instancia) === 'pagado') {
-        <span class="paid-pill">
-          <mat-icon>check</mat-icon>
-          Pagada
-        </span>
-      } @else {
-        <div class="urgency">
-          <div class="urgency-label">{{ urgenciaLabel(instancia) }}</div>
-          <div class="urgency-track">
-            <div class="urgency-fill" [class]="urgenciaClase(instancia)" [style.width.%]="urgenciaPct(instancia)"></div>
-          </div>
-        </div>
-      }
-      <mat-icon class="oblig-action">chevron_right</mat-icon>
-    </a>
-  }
-</div>

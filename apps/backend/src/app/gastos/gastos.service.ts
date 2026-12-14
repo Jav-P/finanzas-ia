@@ -4,6 +4,7 @@ import { SupabaseService } from '../supabase/supabase.service';
 import { MovimientosService } from '../cuentas/movimientos.service';
 import { toGasto, toGastoItem } from '../common/mappers';
 import { throwIfError } from '../common/throw-if-error';
+import { asegurarDelHogar } from '../common/pertenencia';
 
 const BUCKET_COMPROBANTES = 'comprobantes';
 
@@ -52,14 +53,8 @@ export class GastosService {
     return this.withSignedUrls(conItems);
   }
 
-  async findOne(id: string): Promise<GastoConItems> {
-    const { data: gastoRow, error } = await this.supabase.client
-      .from('gastos')
-      .select('*')
-      .eq('id', id)
-      .maybeSingle();
-    throwIfError(error);
-    if (!gastoRow) throw new NotFoundException('Gasto no encontrado');
+  async findOne(hogarId: string, id: string): Promise<GastoConItems> {
+    const gastoRow = await this.buscarDelHogar(hogarId, id);
 
     const itemsByGasto = await this.fetchItemsAgrupados([id]);
     const [gasto] = await this.withSignedUrls([{ ...toGasto(gastoRow), items: itemsByGasto.get(id) ?? [] }]);
@@ -67,6 +62,7 @@ export class GastosService {
   }
 
   async create(hogarId: string, dto: CreateGastoDto): Promise<GastoConItems> {
+    await this.validarReferencias(hogarId, dto);
     const { data: gastoRow, error } = await this.supabase.client
       .from('gastos')
       .insert({
@@ -117,6 +113,7 @@ export class GastosService {
     input: CrearGastoRapidoInput,
     file: Express.Multer.File,
   ): Promise<GastoConItems> {
+    await this.validarReferencias(hogarId, input);
     const { data: gastoRow, error } = await this.supabase.client
       .from('gastos')
       .insert({
@@ -150,7 +147,8 @@ export class GastosService {
     return { ...toGasto(actualizado), items: [] };
   }
 
-  async update(id: string, dto: UpdateGastoDto): Promise<GastoConItems> {
+  async update(hogarId: string, id: string, dto: UpdateGastoDto): Promise<GastoConItems> {
+    await this.validarReferencias(hogarId, dto);
     const patch: Record<string, unknown> = {};
     if (dto.usuarioId !== undefined) patch['usuario_id'] = dto.usuarioId;
     if (dto.categoriaId !== undefined) patch['categoria_id'] = dto.categoriaId;
@@ -165,6 +163,7 @@ export class GastosService {
       .from('gastos')
       .update(patch)
       .eq('id', id)
+      .eq('hogar_id', hogarId)
       .select()
       .maybeSingle();
 
@@ -200,7 +199,9 @@ export class GastosService {
     return { ...toGasto(gastoRow), items: itemsByGasto.get(id) ?? [] };
   }
 
-  async remove(id: string): Promise<void> {
+  async remove(hogarId: string, id: string): Promise<void> {
+    await this.buscarDelHogar(hogarId, id);
+
     const { error: itemsError } = await this.supabase.client
       .from('gasto_items')
       .delete()
@@ -211,6 +212,29 @@ export class GastosService {
 
     const { error } = await this.supabase.client.from('gastos').delete().eq('id', id);
     throwIfError(error);
+  }
+
+  private async buscarDelHogar(hogarId: string, id: string) {
+    const { data, error } = await this.supabase.client
+      .from('gastos')
+      .select('*')
+      .eq('id', id)
+      .eq('hogar_id', hogarId)
+      .maybeSingle();
+    throwIfError(error);
+    if (!data) throw new NotFoundException('Gasto no encontrado');
+    return data;
+  }
+
+  private async validarReferencias(hogarId: string, dto: UpdateGastoDto): Promise<void> {
+    await asegurarDelHogar(this.supabase.client, hogarId, {
+      usuarios: [dto.usuarioId],
+      categorias: [dto.categoriaId],
+      lugares: [dto.lugarId],
+      medios_pago: [dto.medioPagoId],
+      cuentas: [dto.cuentaId],
+      productos: (dto.items ?? []).map((item) => item.productoId),
+    });
   }
 
   // url_comprobante se guarda como la ruta dentro del bucket privado

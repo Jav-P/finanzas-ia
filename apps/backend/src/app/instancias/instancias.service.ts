@@ -10,6 +10,7 @@ import { SupabaseService } from '../supabase/supabase.service';
 import { MovimientosService } from '../cuentas/movimientos.service';
 import { toCategoria, toInstancia, toObligacion, toPago } from '../common/mappers';
 import { throwIfError } from '../common/throw-if-error';
+import { asegurarDelHogar } from '../common/pertenencia';
 
 const BUCKET = 'comprobantes';
 
@@ -72,25 +73,11 @@ export class InstanciasService {
     return estado ? enriched.filter((i) => i.estado === estado) : enriched;
   }
 
-  async findOne(id: string): Promise<InstanciaConDetalle> {
-    const { data: instanciaRow, error } = await this.supabase.client
-      .from('obligacion_instancias')
-      .select('*')
-      .eq('id', id)
-      .maybeSingle();
-
-    throwIfError(error);
-    if (!instanciaRow) throw new NotFoundException('Instancia no encontrada');
-
-    const { data: obligacionRow, error: obligacionError } = await this.supabase.client
-      .from('obligaciones')
-      .select('*')
-      .eq('id', instanciaRow.obligacion_id)
-      .single();
-    throwIfError(obligacionError);
+  async findOne(hogarId: string, id: string): Promise<InstanciaConDetalle> {
+    const { instanciaRow, obligacionRow } = await this.buscarDelHogar(hogarId, id);
 
     const [categoriaRows, pagoRows] = await Promise.all([
-      this.fetchCategorias(obligacionRow.hogar_id),
+      this.fetchCategorias(hogarId),
       this.fetchPagos([id]),
     ]);
 
@@ -105,17 +92,16 @@ export class InstanciasService {
   }
 
   async registrarPago(
+    hogarId: string,
     instanciaId: string,
     dto: RegistrarPagoDto,
     file: Express.Multer.File,
   ): Promise<Pago> {
-    const { data: instanciaRow, error } = await this.supabase.client
-      .from('obligacion_instancias')
-      .select('id, monto, obligacion_id')
-      .eq('id', instanciaId)
-      .maybeSingle();
-    throwIfError(error);
-    if (!instanciaRow) throw new NotFoundException('Instancia no encontrada');
+    const { instanciaRow, obligacionRow } = await this.buscarDelHogar(hogarId, instanciaId);
+    await asegurarDelHogar(this.supabase.client, hogarId, {
+      usuarios: [dto.usuarioPagoId],
+      cuentas: [dto.cuentaId],
+    });
 
     const yaPagado = await this.totalPagado(instanciaId);
     const restante = Number(instanciaRow.monto) - yaPagado;
@@ -148,17 +134,10 @@ export class InstanciasService {
     throwIfError(pagoError);
 
     if (dto.cuentaId) {
-      const { data: obligacionRow, error: obligacionError } = await this.supabase.client
-        .from('obligaciones')
-        .select('hogar_id, descripcion')
-        .eq('id', instanciaRow.obligacion_id)
-        .single();
-      throwIfError(obligacionError);
-      if (!obligacionRow) throw new NotFoundException('Obligación no encontrada');
       await this.movimientos.registrarPago({
         id: pagoRow.id,
         cuentaId: dto.cuentaId,
-        hogarId: obligacionRow.hogar_id,
+        hogarId,
         fecha: dto.fechaPago,
         monto: dto.montoPagado,
         descripcion: obligacionRow.descripcion,
@@ -180,7 +159,9 @@ export class InstanciasService {
   // Elimina un comprobante puntual (y su archivo en Storage). Si la
   // instancia estaba marcada pagado (porque este comprobante era el que
   // completaba el total), vuelve a pendiente.
-  async revertirPago(instanciaId: string, pagoId: string): Promise<void> {
+  async revertirPago(hogarId: string, instanciaId: string, pagoId: string): Promise<void> {
+    await this.buscarDelHogar(hogarId, instanciaId);
+
     const { data: pagoRow, error } = await this.supabase.client
       .from('pagos')
       .select('*')
@@ -204,6 +185,28 @@ export class InstanciasService {
       .update({ estado: 'pendiente' })
       .eq('id', instanciaId);
     throwIfError(updateError);
+  }
+
+  // Las instancias no tienen hogar_id propio: lo define su obligacion.
+  private async buscarDelHogar(hogarId: string, instanciaId: string) {
+    const { data: instanciaRow, error } = await this.supabase.client
+      .from('obligacion_instancias')
+      .select('*')
+      .eq('id', instanciaId)
+      .maybeSingle();
+    throwIfError(error);
+    if (!instanciaRow) throw new NotFoundException('Instancia no encontrada');
+
+    const { data: obligacionRow, error: obligacionError } = await this.supabase.client
+      .from('obligaciones')
+      .select('*')
+      .eq('id', instanciaRow.obligacion_id)
+      .eq('hogar_id', hogarId)
+      .maybeSingle();
+    throwIfError(obligacionError);
+    if (!obligacionRow) throw new NotFoundException('Instancia no encontrada');
+
+    return { instanciaRow, obligacionRow };
   }
 
   private async totalPagado(instanciaId: string): Promise<number> {

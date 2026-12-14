@@ -25,8 +25,11 @@
           } @else {
             <td>{{ categoria.nombre }}</td>
             <td>
-              <button mat-button (click)="editarCategoria(categoria.id)">Editar</button>
-              <button mat-button color="warn" (click)="eliminarCategoria(categoria.id)">Eliminar</button>
+              <!-- Las predeterminadas (sin hogar) son compartidas: no se editan. -->
+              @if (categoria.hogarId) {
+                <button mat-button (click)="editarCategoria(categoria.id)">Editar</button>
+                <button mat-button color="warn" (click)="eliminarCategoria(categoria.id)">Eliminar</button>
+              }
             </td>
           }
         </tr>

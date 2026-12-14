@@ -29,13 +29,14 @@ export class InstanciasController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.instancias.findOne(id);
+  findOne(@HogarActual() hogarId: string, @Param('id') id: string) {
+    return this.instancias.findOne(hogarId, id);
   }
 
   @Post(':id/pago')
   @UseInterceptors(FileInterceptor('comprobante'))
   registrarPago(
+    @HogarActual() hogarId: string,
     @Param('id') id: string,
     @Body() dto: RegistrarPagoDto,
     @UploadedFile() file?: Express.Multer.File,
@@ -46,11 +47,17 @@ export class InstanciasController {
     if (!dto.usuarioPagoId || !dto.fechaPago || !dto.montoPagado) {
       throw new BadRequestException('usuarioPagoId, fechaPago y montoPagado son requeridos');
     }
-    return this.instancias.registrarPago(id, dto, file);
+    // Llega por multipart, asi que los numeros son texto: sin convertirlo,
+    // sumar el monto a lo ya pagado concatena en vez de sumar.
+    const montoPagado = Number(dto.montoPagado);
+    if (!Number.isFinite(montoPagado) || montoPagado <= 0) {
+      throw new BadRequestException('montoPagado debe ser un número mayor a cero');
+    }
+    return this.instancias.registrarPago(hogarId, id, { ...dto, montoPagado }, file);
   }
 
   @Delete(':id/pago/:pagoId')
-  revertirPago(@Param('id') id: string, @Param('pagoId') pagoId: string) {
-    return this.instancias.revertirPago(id, pagoId);
+  revertirPago(@HogarActual() hogarId: string, @Param('id') id: string, @Param('pagoId') pagoId: string) {
+    return this.instancias.revertirPago(hogarId, id, pagoId);
   }
 }

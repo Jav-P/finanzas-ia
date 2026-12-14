@@ -31,8 +31,8 @@ export class GastosController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.gastos.findOne(id);
+  findOne(@HogarActual() hogarId: string, @Param('id') id: string) {
+    return this.gastos.findOne(hogarId, id);
   }
 
   @Post()
@@ -78,12 +78,12 @@ export class GastosController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() dto: UpdateGastoDto) {
-    return this.gastos.update(id, dto);
+  update(@HogarActual() hogarId: string, @Param('id') id: string, @Body() dto: UpdateGastoDto) {
+    return this.gastos.update(hogarId, id, dto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.gastos.remove(id);
+  remove(@HogarActual() hogarId: string, @Param('id') id: string) {
+    return this.gastos.remove(hogarId, id);
   }
 }

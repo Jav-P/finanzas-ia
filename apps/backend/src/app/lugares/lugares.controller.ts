@@ -21,12 +21,12 @@ export class LugaresController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() dto: UpdateLugarDto) {
-    return this.lugares.update(id, dto);
+  update(@HogarActual() hogarId: string, @Param('id') id: string, @Body() dto: UpdateLugarDto) {
+    return this.lugares.update(hogarId, id, dto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.lugares.remove(id);
+  remove(@HogarActual() hogarId: string, @Param('id') id: string) {
+    return this.lugares.remove(hogarId, id);
   }
 }

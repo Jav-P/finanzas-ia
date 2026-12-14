@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../dist/out-tsc",
+    "rootDir": "../..",
+    "module": "commonjs",
+    "moduleResolution": "bundler",
+    "types": ["jest", "node", "multer"],
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "target": "es2022"
+  },
+  "include": ["jest.config.cts", "src/**/*.ts"]
+}

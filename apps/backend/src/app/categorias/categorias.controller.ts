@@ -21,12 +21,12 @@ export class CategoriasController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() dto: UpdateCategoriaDto) {
-    return this.categorias.update(id, dto);
+  update(@HogarActual() hogarId: string, @Param('id') id: string, @Body() dto: UpdateCategoriaDto) {
+    return this.categorias.update(hogarId, id, dto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.categorias.remove(id);
+  remove(@HogarActual() hogarId: string, @Param('id') id: string) {
+    return this.categorias.remove(hogarId, id);
   }
 }

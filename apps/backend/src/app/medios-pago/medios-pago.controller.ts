@@ -21,12 +21,12 @@ export class MediosPagoController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() dto: UpdateMedioPagoDto) {
-    return this.mediosPago.update(id, dto);
+  update(@HogarActual() hogarId: string, @Param('id') id: string, @Body() dto: UpdateMedioPagoDto) {
+    return this.mediosPago.update(hogarId, id, dto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.mediosPago.remove(id);
+  remove(@HogarActual() hogarId: string, @Param('id') id: string) {
+    return this.mediosPago.remove(hogarId, id);
   }
 }

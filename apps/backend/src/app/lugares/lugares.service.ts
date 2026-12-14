@@ -43,7 +43,7 @@ export class LugaresService {
     return this.create(hogarId, { nombre });
   }
 
-  async update(id: string, dto: UpdateLugarDto): Promise<Lugar> {
+  async update(hogarId: string, id: string, dto: UpdateLugarDto): Promise<Lugar> {
     const patch: Record<string, unknown> = {};
     if (dto.nombre !== undefined) patch['nombre'] = dto.nombre;
 
@@ -51,6 +51,7 @@ export class LugaresService {
       .from('lugares')
       .update(patch)
       .eq('id', id)
+      .eq('hogar_id', hogarId)
       .select()
       .maybeSingle();
 
@@ -59,8 +60,15 @@ export class LugaresService {
     return toLugar(data);
   }
 
-  async remove(id: string): Promise<void> {
-    const { error } = await this.supabase.client.from('lugares').delete().eq('id', id);
+  async remove(hogarId: string, id: string): Promise<void> {
+    const { data, error } = await this.supabase.client
+      .from('lugares')
+      .delete()
+      .eq('id', id)
+      .eq('hogar_id', hogarId)
+      .select('id')
+      .maybeSingle();
     throwIfError(error);
+    if (!data) throw new NotFoundException('Lugar no encontrado');
   }
 }

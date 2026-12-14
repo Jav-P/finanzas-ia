@@ -3,6 +3,7 @@ import type { CreateIngresoDto, Ingreso, UpdateIngresoDto } from '@finanzas-ia/s
 import { SupabaseService } from '../supabase/supabase.service';
 import { toIngreso } from '../common/mappers';
 import { throwIfError } from '../common/throw-if-error';
+import { asegurarDelHogar } from '../common/pertenencia';
 
 @Injectable()
 export class IngresosService {
@@ -20,6 +21,7 @@ export class IngresosService {
   }
 
   async create(hogarId: string, dto: CreateIngresoDto): Promise<Ingreso> {
+    await asegurarDelHogar(this.supabase.client, hogarId, { usuarios: [dto.usuarioId] });
     const { data, error } = await this.supabase.client
       .from('ingresos')
       .insert({
@@ -38,7 +40,8 @@ export class IngresosService {
     return toIngreso(data);
   }
 
-  async update(id: string, dto: UpdateIngresoDto): Promise<Ingreso> {
+  async update(hogarId: string, id: string, dto: UpdateIngresoDto): Promise<Ingreso> {
+    await asegurarDelHogar(this.supabase.client, hogarId, { usuarios: [dto.usuarioId] });
     const patch: Record<string, unknown> = {};
     if (dto.usuarioId !== undefined) patch['usuario_id'] = dto.usuarioId;
     if (dto.descripcion !== undefined) patch['descripcion'] = dto.descripcion;
@@ -51,6 +54,7 @@ export class IngresosService {
       .from('ingresos')
       .update(patch)
       .eq('id', id)
+      .eq('hogar_id', hogarId)
       .select()
       .maybeSingle();
 
@@ -59,8 +63,15 @@ export class IngresosService {
     return toIngreso(data);
   }
 
-  async remove(id: string): Promise<void> {
-    const { error } = await this.supabase.client.from('ingresos').delete().eq('id', id);
+  async remove(hogarId: string, id: string): Promise<void> {
+    const { data, error } = await this.supabase.client
+      .from('ingresos')
+      .delete()
+      .eq('id', id)
+      .eq('hogar_id', hogarId)
+      .select('id')
+      .maybeSingle();
     throwIfError(error);
+    if (!data) throw new NotFoundException('Ingreso no encontrado');
   }
 }

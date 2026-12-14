@@ -32,12 +32,12 @@ export class IngresosController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() dto: UpdateIngresoDto) {
-    return this.ingresos.update(id, dto);
+  update(@HogarActual() hogarId: string, @Param('id') id: string, @Body() dto: UpdateIngresoDto) {
+    return this.ingresos.update(hogarId, id, dto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.ingresos.remove(id);
+  remove(@HogarActual() hogarId: string, @Param('id') id: string) {
+    return this.ingresos.remove(hogarId, id);
   }
 }

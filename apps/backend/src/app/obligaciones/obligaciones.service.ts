@@ -10,6 +10,7 @@ import { SupabaseService } from '../supabase/supabase.service';
 import { MovimientosService } from '../cuentas/movimientos.service';
 import { toCategoria, toObligacion } from '../common/mappers';
 import { throwIfError } from '../common/throw-if-error';
+import { asegurarDelHogar } from '../common/pertenencia';
 
 const BUCKET_COMPROBANTES = 'comprobantes';
 const UNIQUE_VIOLATION = '23505';
@@ -45,6 +46,7 @@ export class ObligacionesService {
   ) {}
 
   async create(hogarId: string, dto: CreateObligacionDto): Promise<Obligacion> {
+    await this.validarReferencias(hogarId, dto);
     const { data: obligacionRow, error } = await this.supabase.client
       .from('obligaciones')
       .insert({
@@ -86,11 +88,12 @@ export class ObligacionesService {
     return toObligacion(obligacionRow);
   }
 
-  async findOne(id: string): Promise<Obligacion> {
+  async findOne(hogarId: string, id: string): Promise<Obligacion> {
     const { data, error } = await this.supabase.client
       .from('obligaciones')
       .select('*')
       .eq('id', id)
+      .eq('hogar_id', hogarId)
       .maybeSingle();
 
     throwIfError(error);
@@ -98,7 +101,8 @@ export class ObligacionesService {
     return toObligacion(data);
   }
 
-  async update(id: string, dto: UpdateObligacionDto): Promise<Obligacion> {
+  async update(hogarId: string, id: string, dto: UpdateObligacionDto): Promise<Obligacion> {
+    await this.validarReferencias(hogarId, dto);
     const patch: Record<string, unknown> = {};
     if (dto.usuarioResponsableId !== undefined) patch['usuario_responsable_id'] = dto.usuarioResponsableId;
     if (dto.categoriaId !== undefined) patch['categoria_id'] = dto.categoriaId;
@@ -119,6 +123,7 @@ export class ObligacionesService {
       .from('obligaciones')
       .update(patch)
       .eq('id', id)
+      .eq('hogar_id', hogarId)
       .select()
       .maybeSingle();
 
@@ -136,6 +141,13 @@ export class ObligacionesService {
     }
 
     return toObligacion(data);
+  }
+
+  private async validarReferencias(hogarId: string, dto: UpdateObligacionDto): Promise<void> {
+    await asegurarDelHogar(this.supabase.client, hogarId, {
+      categorias: [dto.categoriaId],
+      usuarios: [dto.usuarioResponsableId],
+    });
   }
 
   private async sincronizarInstanciaUnicaPendiente(obligacion: Obligacion): Promise<void> {
@@ -158,11 +170,12 @@ export class ObligacionesService {
 
   // Actualizacion rapida del saldo pendiente de un credito (uso mensual,
   // sin pasar por el formulario completo de editar obligacion).
-  async actualizarSaldo(id: string, saldoPendiente: number): Promise<Obligacion> {
+  async actualizarSaldo(hogarId: string, id: string, saldoPendiente: number): Promise<Obligacion> {
     const { data, error } = await this.supabase.client
       .from('obligaciones')
       .update({ saldo_pendiente: saldoPendiente, saldo_actualizado_en: hoyIso() })
       .eq('id', id)
+      .eq('hogar_id', hogarId)
       .select()
       .maybeSingle();
 
@@ -171,11 +184,12 @@ export class ObligacionesService {
     return toObligacion(data);
   }
 
-  async desactivar(id: string): Promise<Obligacion> {
+  async desactivar(hogarId: string, id: string): Promise<Obligacion> {
     const { data, error } = await this.supabase.client
       .from('obligaciones')
       .update({ activa: false })
       .eq('id', id)
+      .eq('hogar_id', hogarId)
       .select()
       .maybeSingle();
 
@@ -187,7 +201,10 @@ export class ObligacionesService {
   // Elimina la obligacion junto con todas sus instancias y pagos (y los
   // comprobantes en Storage). Para "ya no aplica pero quiero conservar
   // el historial" usar desactivar() en vez de esto.
-  async remove(id: string): Promise<void> {
+  async remove(hogarId: string, id: string): Promise<void> {
+    // Antes de tocar instancias, pagos o archivos: confirmar que es suya.
+    await this.findOne(hogarId, id);
+
     const { data: instanciaRows, error: instanciasError } = await this.supabase.client
       .from('obligacion_instancias')
       .select('id')
@@ -233,12 +250,15 @@ export class ObligacionesService {
   // diaria cuya ultima instancia quedo en el pasado). Se puede llamar a
   // mano (endpoint) o via cron; "atrapa" varios periodos de una vez si
   // hace falta (ej. si el proceso estuvo caido unos dias).
-  async generarPendientes(): Promise<GenerarInstanciasResultado> {
-    const { data: obligacionRows, error } = await this.supabase.client
+  // Sin hogarId recorre todos los hogares (solo para los cron).
+  async generarPendientes(hogarId?: string): Promise<GenerarInstanciasResultado> {
+    let query = this.supabase.client
       .from('obligaciones')
       .select('*')
       .eq('activa', true)
       .in('recurrencia', ['mensual', 'diaria']);
+    if (hogarId) query = query.eq('hogar_id', hogarId);
+    const { data: obligacionRows, error } = await query;
     throwIfError(error);
 
     const obligaciones = obligacionRows ?? [];

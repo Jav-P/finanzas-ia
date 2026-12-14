@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import type {
   CreatePresupuestoDto,
   Presupuesto,
@@ -7,6 +7,7 @@ import type {
 import { SupabaseService } from '../supabase/supabase.service';
 import { toCategoria, toPresupuesto } from '../common/mappers';
 import { throwIfError } from '../common/throw-if-error';
+import { asegurarDelHogar } from '../common/pertenencia';
 import { periodEnd, periodStart } from '../common/period';
 
 @Injectable()
@@ -40,6 +41,7 @@ export class PresupuestosService {
   // hay uno todavia, o si no es fijo, se crea/actualiza el presupuesto
   // puntual de ese mes exacto (comportamiento de siempre).
   async upsert(hogarId: string, dto: CreatePresupuestoDto): Promise<Presupuesto> {
+    await asegurarDelHogar(this.supabase.client, hogarId, { categorias: [dto.categoriaId] });
     const esFijo = dto.esFijo ?? false;
 
     if (esFijo) {
@@ -75,9 +77,16 @@ export class PresupuestosService {
     return toPresupuesto(data);
   }
 
-  async remove(id: string): Promise<void> {
-    const { error } = await this.supabase.client.from('presupuestos').delete().eq('id', id);
+  async remove(hogarId: string, id: string): Promise<void> {
+    const { data, error } = await this.supabase.client
+      .from('presupuestos')
+      .delete()
+      .eq('id', id)
+      .eq('hogar_id', hogarId)
+      .select('id')
+      .maybeSingle();
     throwIfError(error);
+    if (!data) throw new NotFoundException('Presupuesto no encontrado');
   }
 
   async resumen(hogarId: string, periodo: string): Promise<PresupuestoResumenItem[]> {

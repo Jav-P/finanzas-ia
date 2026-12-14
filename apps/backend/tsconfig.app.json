@@ -10,6 +10,7 @@
     "moduleResolution": "bundler"
   },
   "include": ["src/**/*.ts"],
+  "exclude": ["src/**/*.spec.ts", "src/testing/**"],
   "references": [
     {
       "path": "../../libs/shared-types"

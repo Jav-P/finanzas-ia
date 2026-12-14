@@ -30,7 +30,7 @@ export class MediosPagoService {
     return toMedioPago(data);
   }
 
-  async update(id: string, dto: UpdateMedioPagoDto): Promise<MedioPago> {
+  async update(hogarId: string, id: string, dto: UpdateMedioPagoDto): Promise<MedioPago> {
     const patch: Record<string, unknown> = {};
     if (dto.nombre !== undefined) patch['nombre'] = dto.nombre;
     if (dto.tipo !== undefined) patch['tipo'] = dto.tipo;
@@ -39,6 +39,7 @@ export class MediosPagoService {
       .from('medios_pago')
       .update(patch)
       .eq('id', id)
+      .eq('hogar_id', hogarId)
       .select()
       .maybeSingle();
 
@@ -47,8 +48,15 @@ export class MediosPagoService {
     return toMedioPago(data);
   }
 
-  async remove(id: string): Promise<void> {
-    const { error } = await this.supabase.client.from('medios_pago').delete().eq('id', id);
+  async remove(hogarId: string, id: string): Promise<void> {
+    const { data, error } = await this.supabase.client
+      .from('medios_pago')
+      .delete()
+      .eq('id', id)
+      .eq('hogar_id', hogarId)
+      .select('id')
+      .maybeSingle();
     throwIfError(error);
+    if (!data) throw new NotFoundException('Medio de pago no encontrado');
   }
 }

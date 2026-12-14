@@ -41,7 +41,7 @@ export class PresupuestosController {
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.presupuestos.remove(id);
+  remove(@HogarActual() hogarId: string, @Param('id') id: string) {
+    return this.presupuestos.remove(hogarId, id);
   }
 }

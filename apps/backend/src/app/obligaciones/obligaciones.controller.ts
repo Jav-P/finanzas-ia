@@ -30,12 +30,11 @@ export class ObligacionesController {
     return this.obligaciones.create(hogarId, dto);
   }
 
-  // Trigger manual del generador de instancias (mensual/diaria), para
-  // TODOS los hogares. Util para pruebas y como destino de un cron
-  // externo (ej. GitHub Actions).
+  // Trigger manual del generador de instancias (mensual/diaria), solo
+  // para el hogar de quien llama. El de todos los hogares corre por cron.
   @Post('generar-instancias')
-  generarInstancias() {
-    return this.obligaciones.generarPendientes();
+  generarInstancias(@HogarActual() hogarId: string) {
+    return this.obligaciones.generarPendientes(hogarId);
   }
 
   @Get('creditos')
@@ -44,30 +43,30 @@ export class ObligacionesController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.obligaciones.findOne(id);
+  findOne(@HogarActual() hogarId: string, @Param('id') id: string) {
+    return this.obligaciones.findOne(hogarId, id);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() dto: UpdateObligacionDto) {
-    return this.obligaciones.update(id, dto);
+  update(@HogarActual() hogarId: string, @Param('id') id: string, @Body() dto: UpdateObligacionDto) {
+    return this.obligaciones.update(hogarId, id, dto);
   }
 
   @Patch(':id/desactivar')
-  desactivar(@Param('id') id: string) {
-    return this.obligaciones.desactivar(id);
+  desactivar(@HogarActual() hogarId: string, @Param('id') id: string) {
+    return this.obligaciones.desactivar(hogarId, id);
   }
 
   @Patch(':id/saldo')
-  actualizarSaldo(@Param('id') id: string, @Body() dto: ActualizarSaldoCreditoDto) {
+  actualizarSaldo(@HogarActual() hogarId: string, @Param('id') id: string, @Body() dto: ActualizarSaldoCreditoDto) {
     if (dto.saldoPendiente == null) {
       throw new BadRequestException('saldoPendiente es requerido');
     }
-    return this.obligaciones.actualizarSaldo(id, dto.saldoPendiente);
+    return this.obligaciones.actualizarSaldo(hogarId, id, dto.saldoPendiente);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.obligaciones.remove(id);
+  remove(@HogarActual() hogarId: string, @Param('id') id: string) {
+    return this.obligaciones.remove(hogarId, id);
   }
 }

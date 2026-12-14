@@ -21,17 +21,17 @@ export class ProductosController {
   }
 
   @Get(':id/historico-precios')
-  historicoPrecios(@Param('id') id: string) {
-    return this.productos.historicoPrecios(id);
+  historicoPrecios(@HogarActual() hogarId: string, @Param('id') id: string) {
+    return this.productos.historicoPrecios(hogarId, id);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() dto: UpdateProductoDto) {
-    return this.productos.update(id, dto);
+  update(@HogarActual() hogarId: string, @Param('id') id: string, @Body() dto: UpdateProductoDto) {
+    return this.productos.update(hogarId, id, dto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.productos.remove(id);
+  remove(@HogarActual() hogarId: string, @Param('id') id: string) {
+    return this.productos.remove(hogarId, id);
   }
 }

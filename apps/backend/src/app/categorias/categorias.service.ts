@@ -34,7 +34,7 @@ export class CategoriasService {
     return toCategoria(data);
   }
 
-  async update(id: string, dto: UpdateCategoriaDto): Promise<Categoria> {
+  async update(hogarId: string, id: string, dto: UpdateCategoriaDto): Promise<Categoria> {
     const patch: Record<string, unknown> = {};
     if (dto.nombre !== undefined) patch['nombre'] = dto.nombre;
     if (dto.color !== undefined) patch['color'] = dto.color;
@@ -43,6 +43,7 @@ export class CategoriasService {
       .from('categorias')
       .update(patch)
       .eq('id', id)
+      .eq('hogar_id', hogarId)
       .select()
       .maybeSingle();
 
@@ -51,8 +52,15 @@ export class CategoriasService {
     return toCategoria(data);
   }
 
-  async remove(id: string): Promise<void> {
-    const { error } = await this.supabase.client.from('categorias').delete().eq('id', id);
+  async remove(hogarId: string, id: string): Promise<void> {
+    const { data, error } = await this.supabase.client
+      .from('categorias')
+      .delete()
+      .eq('id', id)
+      .eq('hogar_id', hogarId)
+      .select('id')
+      .maybeSingle();
     throwIfError(error);
+    if (!data) throw new NotFoundException('Categoria no encontrada');
   }
 }

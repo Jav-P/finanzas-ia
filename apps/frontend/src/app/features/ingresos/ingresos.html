@@ -2,8 +2,8 @@
   <mat-card-content>
     <div style="display:flex; justify-content: space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;">
       <h2 style="margin:0;">Ingresos registrados</h2>
-      @if (!mostrarForm()) {
-        <button mat-stroked-button (click)="mostrarForm.set(true)">
+      @if (true) {
+        <button mat-flat-button (click)="mostrarForm.set(true)">
           <mat-icon>add</mat-icon>
           Nuevo ingreso
         </button>
@@ -40,7 +40,12 @@
             </td>
           } @else {
             <td class="cell-title">{{ nombreUsuario(ingreso.usuarioId) }}</td>
-            <td data-label="Descripción">{{ ingreso.descripcion }}</td>
+            <td data-label="Descripción">
+              {{ ingreso.descripcion }}
+              @if (ingreso.fondoTerceroId) {
+                <span class="etiqueta-tercero">De terceros: {{ nombreFondo(ingreso.fondoTerceroId) }}</span>
+              }
+            </td>
             <td data-label="Monto">{{ ingreso.monto | number: '1.0-0' }}</td>
             <td data-label="Periodicidad">{{ ingreso.periodicidad }}</td>
             <td data-label="Desde">{{ ingreso.fechaInicio }}</td>
@@ -56,10 +61,10 @@
 </mat-card>
 
 @if (mostrarForm()) {
-<mat-card class="card-section">
-  <mat-card-content>
-    <h2>Nuevo ingreso</h2>
-    <form class="form-grid" (ngSubmit)="guardar()">
+  <div class="hoja-fondo" (click)="mostrarForm.set(false)">
+    <form class="hoja hoja-ingreso" role="dialog" aria-modal="true" aria-label="Nuevo ingreso" (ngSubmit)="guardar()" (click)="$event.stopPropagation()">
+      <span class="asa"></span>
+      <div class="hoja-cab"><h2>Nuevo ingreso</h2><button type="button" class="icono-btn" (click)="mostrarForm.set(false)" aria-label="Cerrar"><mat-icon>close</mat-icon></button></div>
       <mat-form-field appearance="outline">
         <mat-label>Persona</mat-label>
         <mat-select name="usuarioId" [(ngModel)]="usuarioId" required>
@@ -101,11 +106,20 @@
         <mat-datepicker #pickerFechaInicio></mat-datepicker>
       </mat-form-field>
 
-      <div class="form-actions">
-        <button mat-flat-button type="submit" [disabled]="guardando()">Guardar</button>
-        <button mat-button type="button" (click)="mostrarForm.set(false)">Cancelar</button>
-      </div>
+      @if (fondos().length) {
+        <mat-form-field appearance="outline">
+          <mat-label>¿De quién es esta plata?</mat-label>
+          <mat-select name="fondoTerceroId" [(ngModel)]="fondoTerceroId">
+            <mat-option value="">Es nuestra</mat-option>
+            @for (f of fondos(); track f.id) {
+              <mat-option [value]="f.id">De terceros: {{ f.nombre }}</mat-option>
+            }
+          </mat-select>
+          <mat-hint>El dinero de terceros no cuenta como ingreso ni en el patrimonio.</mat-hint>
+        </mat-form-field>
+      }
+
+      <button type="submit" class="boton-grande" [disabled]="guardando()">Guardar</button>
     </form>
-  </mat-card-content>
-</mat-card>
+  </div>
 }

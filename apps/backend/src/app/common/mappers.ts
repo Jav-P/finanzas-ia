@@ -52,6 +52,7 @@ export function toObligacion(row: any): Obligacion {
     numeroCuotas: row.numero_cuotas,
     fechaInicio: row.fecha_inicio,
     activa: row.activa,
+    fondoTerceroId: row.fondo_tercero_id ?? null,
     montoVariable: row.monto_variable ?? false,
     cadaMeses: row.cada_meses ?? 1,
     banco: row.banco,
@@ -98,6 +99,7 @@ export function toIngreso(row: any): Ingreso {
     diaPago: row.dia_pago,
     fechaInicio: row.fecha_inicio,
     activo: row.activo,
+    fondoTerceroId: row.fondo_tercero_id ?? null,
     createdAt: row.created_at,
   };
 }

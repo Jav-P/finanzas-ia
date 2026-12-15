@@ -59,6 +59,7 @@ export class ObligacionesService {
         dia_vencimiento: dto.diaVencimiento ?? null,
         numero_cuotas: dto.numeroCuotas ?? null,
         fecha_inicio: dto.fechaInicio,
+        fondo_tercero_id: dto.fondoTerceroId ?? null,
         monto_variable: dto.montoVariable ?? false,
         cada_meses: dto.recurrencia === 'mensual' ? this.cadaMeses(dto.cadaMeses) : 1,
         banco: dto.banco ?? null,
@@ -120,6 +121,7 @@ export class ObligacionesService {
     if (dto.diaVencimiento !== undefined) patch['dia_vencimiento'] = dto.diaVencimiento;
     if (dto.numeroCuotas !== undefined) patch['numero_cuotas'] = dto.numeroCuotas;
     if (dto.fechaInicio !== undefined) patch['fecha_inicio'] = dto.fechaInicio;
+    if (dto.fondoTerceroId !== undefined) patch['fondo_tercero_id'] = dto.fondoTerceroId;
     if (dto.montoVariable !== undefined) patch['monto_variable'] = dto.montoVariable;
     if (dto.cadaMeses !== undefined) patch['cada_meses'] = this.cadaMeses(dto.cadaMeses);
     if (dto.banco !== undefined) patch['banco'] = dto.banco;

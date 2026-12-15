@@ -153,7 +153,8 @@ export class PresupuestosService {
       .from('obligaciones')
       .select('id, categoria_id')
       .eq('hogar_id', hogarId)
-      .eq('monto_variable', true);
+      .eq('monto_variable', true)
+      .is('fondo_tercero_id', null);
     throwIfError(error);
     if (!obligaciones?.length) return [];
 

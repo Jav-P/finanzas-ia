@@ -16,6 +16,19 @@
         </mat-form-field>
       </div>
 
+      @if (fondos().length) {
+        <mat-form-field appearance="outline" style="max-width: 420px;">
+          <mat-label>¿Con qué plata se paga?</mat-label>
+          <mat-select name="fondoTerceroId" [(ngModel)]="fondoTerceroId">
+            <mat-option value="">Con la nuestra</mat-option>
+            @for (f of fondos(); track f.id) {
+              <mat-option [value]="f.id">Dinero de terceros: {{ f.nombre }}</mat-option>
+            }
+          </mat-select>
+          <mat-hint>Administración, servicios… que salen del dinero de un tercero.</mat-hint>
+        </mat-form-field>
+      }
+
       <mat-checkbox name="montoVariable" [(ngModel)]="montoVariable">
         Valor variable (servicios públicos, etc.): el valor real lo escribo al pagar
       </mat-checkbox>

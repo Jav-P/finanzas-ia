@@ -181,7 +181,8 @@ export class BalanceService {
     const { data, error } = await this.supabase.client
       .from('ingresos')
       .select('*')
-      .eq('hogar_id', hogarId);
+      .eq('hogar_id', hogarId)
+      .is('fondo_tercero_id', null);
     throwIfError(error);
     return data ?? [];
   }
@@ -190,7 +191,8 @@ export class BalanceService {
     const { data, error } = await this.supabase.client
       .from('obligaciones')
       .select('*')
-      .eq('hogar_id', hogarId);
+      .eq('hogar_id', hogarId)
+      .is('fondo_tercero_id', null);
     throwIfError(error);
     return data ?? [];
   }

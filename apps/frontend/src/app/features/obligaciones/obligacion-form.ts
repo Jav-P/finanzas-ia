@@ -9,7 +9,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatIconModule } from '@angular/material/icon';
-import type { Categoria, RecurrenciaObligacion } from '@finanzas-ia/shared-types';
+import type { FondoTercero, Categoria, RecurrenciaObligacion } from '@finanzas-ia/shared-types';
 import { ApiService } from '../../core/api.service';
 import { SessionService } from '../../core/session.service';
 import { MontoInputDirective } from '../../core/monto-input.directive';
@@ -49,6 +49,8 @@ export class ObligacionForm implements OnInit {
   protected diaVencimiento: number | null = null;
   protected numeroCuotas: number | null = null;
   protected fechaInicio: Date | null = null;
+  protected readonly fondos = signal<FondoTercero[]>([]);
+  protected fondoTerceroId = '';
   protected montoVariable = false;
   protected cadaMeses = 1;
   protected esCredito = false;
@@ -57,6 +59,7 @@ export class ObligacionForm implements OnInit {
   protected saldoPendiente: number | null = null;
 
   ngOnInit(): void {
+    this.api.fondosTerceros().subscribe((f) => this.fondos.set(f.filter((x) => x.activo)));
     this.api.categorias().subscribe((categorias) => {
       this.categorias.set(categorias);
       if (categorias.length && !this.categoriaId) this.categoriaId = categorias[0].id;
@@ -74,6 +77,7 @@ export class ObligacionForm implements OnInit {
         this.diaVencimiento = obligacion.diaVencimiento;
         this.numeroCuotas = obligacion.numeroCuotas;
         this.fechaInicio = isoToDate(obligacion.fechaInicio);
+        this.fondoTerceroId = obligacion.fondoTerceroId ?? '';
         this.montoVariable = obligacion.montoVariable;
         this.cadaMeses = obligacion.cadaMeses;
         this.esCredito = !!obligacion.banco;
@@ -96,6 +100,7 @@ export class ObligacionForm implements OnInit {
       recurrencia: this.recurrencia,
       diaVencimiento: this.recurrencia === 'mensual' ? this.diaVencimiento : null,
       numeroCuotas: this.recurrencia !== 'unica' ? this.numeroCuotas : null,
+      fondoTerceroId: this.fondoTerceroId || null,
       montoVariable: this.montoVariable,
       cadaMeses: this.recurrencia === 'mensual' ? this.cadaMeses : 1,
       fechaInicio: dateToIso(this.fechaInicio)!,

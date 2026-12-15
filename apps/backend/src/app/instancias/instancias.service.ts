@@ -151,6 +151,20 @@ export class InstanciasService {
       });
     }
 
+    // Si se paga con plata de un tercero, es una salida de su fondo.
+    if (obligacionRow.fondo_tercero_id) {
+      const { error: fondoError } = await this.supabase.client.from('terceros_movimientos').insert({
+        hogar_id: hogarId,
+        fondo_id: obligacionRow.fondo_tercero_id,
+        tipo: 'salida',
+        monto: dto.montoPagado,
+        fecha: dto.fechaPago,
+        descripcion: obligacionRow.descripcion,
+        pago_id: pagoRow.id,
+      });
+      throwIfError(fondoError);
+    }
+
     const nuevoTotal = yaPagado + dto.montoPagado;
     if (variable) {
       const { error: updateError } = await this.supabase.client
@@ -202,6 +216,7 @@ export class InstanciasService {
     if (!pagoRow) throw new NotFoundException('Ese comprobante no existe para esta instancia');
 
     await this.movimientos.eliminarDe('pago_id', pagoId);
+    await this.supabase.client.from('terceros_movimientos').delete().eq('pago_id', pagoId);
 
     const { error: deleteError } = await this.supabase.client.from('pagos').delete().eq('id', pagoId);
     throwIfError(deleteError);

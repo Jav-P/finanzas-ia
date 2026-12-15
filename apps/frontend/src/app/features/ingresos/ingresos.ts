@@ -8,7 +8,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatIconModule } from '@angular/material/icon';
-import type { Ingreso, Recurrencia } from '@finanzas-ia/shared-types';
+import type { FondoTercero, Ingreso, Recurrencia } from '@finanzas-ia/shared-types';
 import { ApiService } from '../../core/api.service';
 import { SessionService } from '../../core/session.service';
 import { MontoInputDirective } from '../../core/monto-input.directive';
@@ -29,6 +29,7 @@ import { dateToIso } from '../../core/date-utils';
     MontoInputDirective,
   ],
   templateUrl: './ingresos.html',
+  styleUrl: './ingresos.scss',
 })
 export class Ingresos implements OnInit {
   private readonly api = inject(ApiService);
@@ -37,6 +38,8 @@ export class Ingresos implements OnInit {
   protected readonly ingresos = signal<Ingreso[]>([]);
   protected readonly guardando = signal(false);
   protected readonly mostrarForm = signal(false);
+  protected readonly fondos = signal<FondoTercero[]>([]);
+  protected fondoTerceroId = '';
 
   protected usuarioId = '';
   protected descripcion = '';
@@ -60,6 +63,11 @@ export class Ingresos implements OnInit {
 
   ngOnInit(): void {
     this.cargar();
+    this.api.fondosTerceros().subscribe((f) => this.fondos.set(f.filter((x) => x.activo)));
+  }
+
+  nombreFondo(id: string | null): string {
+    return this.fondos().find((f) => f.id === id)?.nombre ?? 'Terceros';
   }
 
   nombreUsuario(usuarioId: string): string {
@@ -79,10 +87,12 @@ export class Ingresos implements OnInit {
         periodicidad: this.periodicidad,
         diaPago: this.periodicidad === 'mensual' ? this.diaPago : null,
         fechaInicio,
+        fondoTerceroId: this.fondoTerceroId || null,
       })
       .subscribe(() => {
         this.descripcion = '';
         this.monto = null;
+        this.fondoTerceroId = '';
         this.guardando.set(false);
         this.mostrarForm.set(false);
         this.cargar();

@@ -180,15 +180,43 @@ export class MovimientosService {
     await this.asegurarNoResuelto(dto.ingresoId, dto.periodo);
     await this.asegurarCuentaDeDeposito(hogarId, dto.cuentaId);
 
-    const movimiento = await this.registrar({
-      hogarId,
-      fecha: dto.fecha,
-      tipo: 'ingreso',
-      destinoId: dto.cuentaId,
-      monto: dto.monto,
-      descripcion: ingreso.descripcion,
-      ingresoId: dto.ingresoId,
-    });
+    // Si el ingreso es de un tercero, no es plata del hogar: entra al
+    // libro de su fondo (y a la cuenta donde cayo) sin contar como ingreso.
+    const fondoId: string | null = ingreso.fondo_tercero_id ?? null;
+    const movimiento = fondoId
+      ? await this.registrar({
+          hogarId,
+          fecha: dto.fecha,
+          tipo: 'ingreso',
+          destinoId: dto.cuentaId,
+          monto: dto.monto,
+          descripcion: `${ingreso.descripcion} (dinero de terceros)`,
+        })
+      : await this.registrar({
+          hogarId,
+          fecha: dto.fecha,
+          tipo: 'ingreso',
+          destinoId: dto.cuentaId,
+          monto: dto.monto,
+          descripcion: ingreso.descripcion,
+          ingresoId: dto.ingresoId,
+        });
+    if (fondoId) {
+      const { error: fondoError } = await this.supabase.client.from('terceros_movimientos').insert({
+        hogar_id: hogarId,
+        fondo_id: fondoId,
+        tipo: 'entrada',
+        monto: dto.monto,
+        fecha: dto.fecha,
+        descripcion: ingreso.descripcion,
+        cuenta_id: dto.cuentaId,
+        movimiento_id: movimiento.id,
+      });
+      if (fondoError) {
+        await this.eliminarPorId(movimiento.id);
+        throwIfError(fondoError);
+      }
+    }
 
     const { error } = await this.supabase.client.from('ingreso_recepciones').insert({
       hogar_id: hogarId,

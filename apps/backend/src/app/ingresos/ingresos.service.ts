@@ -21,10 +21,11 @@ export class IngresosService {
   }
 
   async create(hogarId: string, dto: CreateIngresoDto): Promise<Ingreso> {
-    await asegurarDelHogar(this.supabase.client, hogarId, { usuarios: [dto.usuarioId] });
+    await asegurarDelHogar(this.supabase.client, hogarId, { usuarios: [dto.usuarioId], terceros_fondos: [dto.fondoTerceroId] });
     const { data, error } = await this.supabase.client
       .from('ingresos')
       .insert({
+        fondo_tercero_id: dto.fondoTerceroId ?? null,
         hogar_id: hogarId,
         usuario_id: dto.usuarioId,
         descripcion: dto.descripcion,
@@ -41,8 +42,9 @@ export class IngresosService {
   }
 
   async update(hogarId: string, id: string, dto: UpdateIngresoDto): Promise<Ingreso> {
-    await asegurarDelHogar(this.supabase.client, hogarId, { usuarios: [dto.usuarioId] });
+    await asegurarDelHogar(this.supabase.client, hogarId, { usuarios: [dto.usuarioId], terceros_fondos: [dto.fondoTerceroId] });
     const patch: Record<string, unknown> = {};
+    if (dto.fondoTerceroId !== undefined) patch['fondo_tercero_id'] = dto.fondoTerceroId;
     if (dto.usuarioId !== undefined) patch['usuario_id'] = dto.usuarioId;
     if (dto.descripcion !== undefined) patch['descripcion'] = dto.descripcion;
     if (dto.monto !== undefined) patch['monto'] = dto.monto;

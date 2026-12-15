@@ -113,6 +113,7 @@ export interface Obligacion {
   numeroCuotas: number | null; // solo si recurrencia != 'unica'; null = indefinida
   fechaInicio: string;
   activa: boolean;
+  fondoTerceroId: string | null; // se paga con dinero de un tercero
   montoVariable: boolean; // el monto es un estimado; el real se pone al pagar
   cadaMeses: number; // cada cuantos meses se repite (1 = mensual)
   banco: string | null; // solo si es un credito
@@ -174,6 +175,7 @@ export interface CreateObligacionDto {
   fechaInicio: string;
   montoVariable?: boolean;
   cadaMeses?: number;
+  fondoTerceroId?: string | null;
   banco?: string | null;
   tasaInteres?: number | null;
   saldoPendiente?: number | null;
@@ -226,6 +228,7 @@ export interface Ingreso {
   diaPago: number | null; // solo si periodicidad = 'mensual'
   fechaInicio: string;
   activo: boolean;
+  fondoTerceroId: string | null; // si es plata de un tercero (no cuenta como ingreso del hogar)
   createdAt: string;
 }
 
@@ -236,6 +239,7 @@ export interface CreateIngresoDto {
   periodicidad: Recurrencia;
   diaPago?: number | null;
   fechaInicio: string;
+  fondoTerceroId?: string | null;
 }
 
 export type UpdateIngresoDto = Partial<CreateIngresoDto>;

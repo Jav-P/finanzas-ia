@@ -2,7 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import type { SupabaseService } from '../supabase/supabase.service';
 import { throwIfError } from './throw-if-error';
 
-type Tabla = 'usuarios' | 'categorias' | 'lugares' | 'medios_pago' | 'productos' | 'cuentas';
+type Tabla = 'usuarios' | 'categorias' | 'lugares' | 'medios_pago' | 'productos' | 'cuentas' | 'terceros_fondos';
 
 export type Referencias = Partial<Record<Tabla, (string | null | undefined)[]>>;
 

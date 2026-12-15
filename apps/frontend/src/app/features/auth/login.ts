@@ -38,7 +38,7 @@ export class Login {
     this.error.set(null);
     try {
       await this.session.iniciarSesion(this.email, this.password);
-      this.router.navigateByUrl('/dashboard');
+      this.router.navigateByUrl('/hoy');
     } catch (err) {
       this.error.set(err instanceof Error ? err.message : 'No se pudo iniciar sesion');
     } finally {

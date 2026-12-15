@@ -1,0 +1,163 @@
+.frase {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--panel);
+  border: 2px solid var(--violet);
+  border-radius: 16px;
+  padding: 6px 6px 6px 16px;
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    font-size: 1rem;
+    min-height: 44px;
+  }
+}
+
+.enviar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--violet);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: none;
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+.separador {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+
+  small {
+    color: var(--text-dim);
+  }
+}
+
+.tile-ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--tint-violet);
+  color: var(--violet-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.recientes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.etiqueta {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.reciente {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+
+  > mat-icon {
+    color: var(--text-dim);
+  }
+
+  .txt {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+
+    small {
+      color: var(--text-dim);
+    }
+  }
+}
+
+.repetir {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1.5px solid var(--violet);
+  background: transparent;
+  color: var(--violet-text);
+  font: 600 0.9rem 'Inter', sans-serif;
+  cursor: pointer;
+}
+
+.cab-izq {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.entendi {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--tint-violet);
+  font-size: 0.9rem;
+
+  mat-icon {
+    color: var(--violet-text);
+    flex: none;
+  }
+}
+
+.monto {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 1.6rem !important;
+}

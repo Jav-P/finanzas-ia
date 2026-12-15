@@ -1,0 +1,4 @@
+:host { display: block; }
+.seg { display: flex; gap: 4px; padding: 4px; margin-bottom: 18px; background: var(--panel-raised); border: 1px solid var(--line); border-radius: 14px; max-width: 520px; }
+.seg a { flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 10px; color: var(--text-dim); font-weight: 600; font-size: 0.95rem; text-decoration: none; }
+.seg a.on { background: var(--violet); color: #fff; }

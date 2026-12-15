@@ -1,0 +1,69 @@
+:host { display: block; }
+
+.cab {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+
+  h1 { margin: 0; font-size: 1.9rem; line-height: 1.15; }
+}
+
+.fecha { color: var(--text-dim); font-size: 0.9rem; }
+
+.icono {
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line);
+  background: var(--panel); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+
+.cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+.col { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+
+@media (min-width: 981px) {
+  .cols { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 28px; }
+}
+
+section { display: flex; flex-direction: column; gap: 10px; }
+.titulo-fila { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; h2 { margin: 0; font-size: 1.25rem; } }
+.aparte { color: var(--text-dim); font-size: 0.85rem; }
+.enlace { color: var(--violet-text); font-weight: 600; font-size: 0.9rem; text-decoration: none; }
+
+.lista { display: flex; flex-direction: column; gap: 10px; }
+.item {
+  display: flex; align-items: center; gap: 12px; padding: 12px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+}
+.ico { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none; }
+.ico.rojo { background: var(--tint-danger); color: var(--danger); }
+.ico.ambar { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+.ico.verde { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.ico.neutro { background: var(--tint-text); color: var(--text-dim); }
+.txt { flex: 1; min-width: 0; display: flex; flex-direction: column; strong { font-size: 1rem; } small { color: var(--text-dim); font-size: 0.85rem; } }
+.est { font-weight: 600; }
+.est.rojo { color: var(--danger); } .est.ambar { color: var(--warn); } .est.verde { color: var(--ok); }
+
+.accion {
+  min-height: 44px; padding: 0 18px; border-radius: 12px; border: 1.5px solid var(--violet);
+  background: var(--violet); color: #fff; font: 600 0.9rem 'Inter', sans-serif; cursor: pointer; white-space: nowrap;
+  &.sec { background: transparent; color: var(--violet-text); }
+}
+
+.ver-mas { display: flex; align-items: center; justify-content: space-between; min-height: 44px; color: var(--violet-text); font-weight: 600; font-size: 0.9rem; text-decoration: none; padding: 0 4px; }
+
+.vacio { display: flex; align-items: center; gap: 10px; padding: 16px; border-radius: 16px; background: color-mix(in srgb, var(--ok) 12%, transparent); color: var(--ok); }
+
+.esqueleto { height: 68px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); animation: pulso 1.2s ease-in-out infinite; }
+@keyframes pulso { 50% { opacity: 0.5; } }
+
+.tarjeta { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; &.sin-pad { padding: 0; gap: 0; } }
+.pad { padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+.pie { border-top: 1px solid var(--line); padding: 12px 16px; display: flex; > div { display: flex; flex-direction: column; } strong { font-size: 1.05rem; } }
+.etq { color: var(--text-dim); font-size: 0.85rem; }
+.monto-grande { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.num { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 2rem; }
+.num-neto { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 2.1rem; &.neg { color: var(--danger); } }
+.nota { margin: 0; color: var(--text-dim); font-size: 0.85rem; }
+
+.barra { height: 10px; border-radius: 5px; background: var(--tint-text); overflow: hidden; div { height: 100%; background: var(--cyan); } &.fina { height: 7px; } &.alerta div { background: var(--warn); } }
+.cat { display: flex; justify-content: space-between; gap: 12px; font-size: 0.9rem; margin-top: 4px; .alerta { color: var(--warn); font-weight: 600; } }

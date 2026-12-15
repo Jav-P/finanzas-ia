@@ -1,0 +1,95 @@
+<header class="cab">
+  <div>
+    <div class="fecha">{{ fecha }}</div>
+    <h1>Hola, {{ primerNombre() }}</h1>
+  </div>
+  <button type="button" class="icono" (click)="montos.toggle()" [attr.aria-label]="montos.visible() ? 'Ocultar montos' : 'Mostrar montos'">
+    <mat-icon>{{ montos.visible() ? 'visibility' : 'visibility_off' }}</mat-icon>
+  </button>
+</header>
+
+<div class="cols">
+  <div class="col">
+    <section aria-labelledby="h-hoy">
+      <div class="titulo-fila">
+        <h2 id="h-hoy">Para hoy</h2>
+        @if (!cargando()) {
+          <span class="aparte">{{ paraHoy().length }} {{ paraHoy().length === 1 ? 'cosa' : 'cosas' }}</span>
+        }
+      </div>
+
+      @if (cargando()) {
+        <div class="esqueleto"></div>
+        <div class="esqueleto"></div>
+      } @else if (!visibles().length) {
+        <div class="vacio"><mat-icon>check_circle</mat-icon><span>No hay nada urgente. ¡Todo al día!</span></div>
+      } @else {
+        <div class="lista">
+          @for (item of visibles(); track item.clave) {
+            <div class="item">
+              <span class="ico" [class]="'ico ' + item.tono"><mat-icon>{{ item.tipo === 'ingreso' ? 'trending_up' : item.tono === 'rojo' ? 'warning_amber' : 'schedule' }}</mat-icon></span>
+              <div class="txt">
+                <strong>{{ item.titulo }}</strong>
+                <small><span [class]="'est ' + item.tono">{{ item.estado }}</span> · <app-monto [valor]="item.instancia ? item.instancia.saldoPendienteDePago : item.ingreso!.monto" /></small>
+              </div>
+              @if (item.tipo === 'pago') {
+                <button type="button" class="accion" (click)="pagarItem(item)">Pagar</button>
+              } @else {
+                <button type="button" class="accion sec" (click)="llego(item)">Llegó</button>
+              }
+            </div>
+          }
+        </div>
+        @if (faltanMes() > 0) {
+          <a class="ver-mas" routerLink="/pagos">Ver los {{ faltanMes() }} pagos que faltan en {{ mes.toLowerCase() }} <mat-icon>chevron_right</mat-icon></a>
+        }
+      }
+    </section>
+
+    <section aria-labelledby="h-gastos">
+      <div class="titulo-fila">
+        <h2 id="h-gastos">Gastos de {{ mes.toLowerCase() }}</h2>
+        <a class="enlace" routerLink="/dinero">Ver todo</a>
+      </div>
+      <div class="tarjeta">
+        <div class="monto-grande">
+          <span class="num"><app-monto [valor]="gastado()" /></span>
+          @if (presupuestado() > 0) {
+            <span class="aparte">de <app-monto [valor]="presupuestado()" /></span>
+          }
+        </div>
+        @if (presupuestado() > 0) {
+          <div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="pctMes()"><div [style.width.%]="pctMes()"></div></div>
+          @for (c of categorias(); track c.nombre) {
+            <div class="cat">
+              <span>{{ c.nombre }}</span>
+              <span [class.alerta]="c.pct >= 90">{{ c.pct }}%{{ c.pct >= 90 ? ' · cerca del límite' : '' }}</span>
+            </div>
+            <div class="barra fina" [class.alerta]="c.pct >= 90"><div [style.width.%]="c.pct > 100 ? 100 : c.pct"></div></div>
+          }
+        } @else {
+          <p class="nota">Aún no hay presupuestos este mes. <a class="enlace" routerLink="/presupuestos">Crear uno</a></p>
+        }
+      </div>
+    </section>
+  </div>
+
+  <div class="col">
+    <section aria-labelledby="h-tienen">
+      <div class="titulo-fila">
+        <h2 id="h-tienen">Cuentas y créditos</h2>
+        <a class="enlace" routerLink="/cuentas">Ver cuentas</a>
+      </div>
+      <div class="tarjeta sin-pad">
+        <div class="pad">
+          <div class="etq">Patrimonio neto</div>
+          <div class="num-neto" [class.neg]="neto() < 0"><app-monto [valor]="neto()" /></div>
+          <div class="nota">Tienes <app-monto [valor]="tienes()" /> y debes <app-monto [valor]="debes()" /></div>
+        </div>
+        <div class="pie">
+          <div><span class="etq">Por pagar en {{ mes.toLowerCase() }}</span><strong><app-monto [valor]="porPagarMes()" /></strong></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

@@ -136,7 +136,7 @@ export interface Pago {
   usuarioPagoId: string;
   fechaPago: string;
   montoPagado: number;
-  urlComprobante: string;
+  urlComprobante: string | null; // null = se marco como pagado sin foto
   cuentaId: string | null; // cuenta de la que salio la plata, si se registro
   createdAt: string;
 }

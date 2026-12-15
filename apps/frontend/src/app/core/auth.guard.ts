@@ -47,7 +47,7 @@ export const soloInvitadoGuard: CanActivateFn = () => {
   return esperarListo(session).pipe(
     map(() => {
       if (!session.sesion()) return true;
-      if (session.usuario()?.hogarId) return router.parseUrl('/dashboard');
+      if (session.usuario()?.hogarId) return router.parseUrl('/hoy');
       if (session.usuario()) return router.parseUrl('/sin-hogar');
       // Sesion valida pero registro (fila en `usuarios`) sin completar
       // todavia: se deja seguir en /login o /registro.

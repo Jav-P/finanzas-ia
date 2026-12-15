@@ -65,6 +65,33 @@ export class ClaudeService {
     }
   }
 
+  // Igual que extraerJson pero sin documento: interpreta un texto corto
+  // (la frase que escribe el usuario para registrar algo).
+  async interpretarTexto<T>(instrucciones: string): Promise<T> {
+    if (!this.config.get<string>('ANTHROPIC_API_KEY')) {
+      this.logger.warn('Se intento interpretar una frase pero ANTHROPIC_API_KEY no esta configurada');
+      throw new ServiceUnavailableException(MENSAJE_NO_DISPONIBLE);
+    }
+    try {
+      const respuesta = await this.getClient().messages.create({
+        model: MODELO_ECONOMICO,
+        max_tokens: 600,
+        messages: [
+          {
+            role: 'user',
+            content: `${instrucciones}\n\nResponde UNICAMENTE con el JSON solicitado, sin texto adicional y sin bloques de markdown.`,
+          },
+        ],
+      });
+      const bloque = respuesta.content.find((b) => b.type === 'text');
+      if (!bloque || bloque.type !== 'text') throw new Error('Claude no devolvio texto');
+      return this.parsearJson<T>(bloque.text);
+    } catch (error) {
+      this.logger.error('Fallo la llamada a Claude API', error instanceof Error ? error.stack : error);
+      throw new ServiceUnavailableException(MENSAJE_NO_DISPONIBLE);
+    }
+  }
+
   // El cliente se crea recien al usarlo (no en el constructor): asi,
   // si ANTHROPIC_API_KEY no esta configurada, solo fallan los
   // endpoints de OCR y no el arranque completo del backend.

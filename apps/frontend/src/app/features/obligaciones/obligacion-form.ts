@@ -105,7 +105,7 @@ export class ObligacionForm implements OnInit {
       // /obligaciones/:id es la vista de detalle de una INSTANCIA, no de
       // la obligacion (plantilla) que se acaba de editar, asi que en
       // ambos casos volvemos al dashboard.
-      next: () => this.router.navigateByUrl('/dashboard'),
+      next: () => this.router.navigateByUrl('/hoy'),
       error: () => this.guardando.set(false),
     });
   }

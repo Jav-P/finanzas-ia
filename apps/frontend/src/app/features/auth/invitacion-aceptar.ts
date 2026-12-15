@@ -35,7 +35,7 @@ export class InvitacionAceptar implements OnInit {
     this.api.aceptarInvitacion(this.token).subscribe({
       next: async () => {
         await this.session.refrescarUsuario();
-        this.router.navigateByUrl('/dashboard');
+        this.router.navigateByUrl('/hoy');
       },
       error: (err) => {
         this.procesando.set(false);

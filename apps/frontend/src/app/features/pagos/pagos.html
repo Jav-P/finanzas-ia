@@ -1,0 +1,78 @@
+<header class="cab">
+  <h1>Pagos</h1>
+  <a class="nueva" routerLink="/obligaciones/nueva"><mat-icon>add</mat-icon><span>Nueva obligación</span></a>
+</header>
+
+<div class="stats">
+  <div class="stat">
+    <span class="etq">Por pagar en {{ mes.toLowerCase() }}</span>
+    <strong><app-monto [valor]="porPagar()" /></strong>
+    <div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="pctPagado()"><div [style.width.%]="pctPagado()"></div></div>
+  </div>
+  <div class="stat">
+    <span class="etq">Pagado este mes</span>
+    <strong class="ok"><app-monto [valor]="totalPagado()" /></strong>
+    <small>{{ pagadosMes().length }} {{ pagadosMes().length === 1 ? 'pago' : 'pagos' }}</small>
+  </div>
+  <div class="stat">
+    <span class="etq">Vencido</span>
+    <strong [class.rojo]="vencido() > 0"><app-monto [valor]="vencido()" /></strong>
+  </div>
+</div>
+
+<div class="chips" role="group" aria-label="Filtrar por persona">
+  <button type="button" class="chip" [class.on]="filtro() === 'todos'" (click)="filtro.set('todos')">Todos</button>
+  <button type="button" class="chip" [class.on]="filtro() === yo()?.id" (click)="filtro.set(yo()!.id)">Míos</button>
+  @if (pareja(); as p) {
+    <button type="button" class="chip" [class.on]="filtro() === p.id" (click)="filtro.set(p.id)">De {{ p.nombre.split(' ')[0] }}</button>
+  }
+</div>
+
+@if (cargando()) {
+  <div class="esqueleto"></div>
+  <div class="esqueleto"></div>
+} @else {
+  @for (g of grupos(); track g.titulo) {
+    <section class="grupo">
+      <h2 [class.rojo]="g.tono === 'rojo'">{{ g.titulo }} · {{ g.filas.length }}</h2>
+      <div class="lista">
+        @for (i of g.filas; track i.id) {
+          <div class="fila">
+            <div class="fecha"><strong>{{ dia(i) }}</strong><small>{{ mesCorto(i) }}</small></div>
+            <a class="info" [routerLink]="['/obligaciones', i.obligacionId]">
+              <strong>{{ i.obligacion.descripcion }}</strong>
+              <small>{{ quien(i) }} · {{ detalle(i) }}</small>
+            </a>
+            <div class="der">
+              <strong><app-monto [valor]="i.saldoPendienteDePago" /></strong>
+              <span [class]="'tag ' + estado(i).tono">{{ estado(i).texto }}</span>
+            </div>
+            <button type="button" class="pagar" (click)="pagarFila(i)">Pagar</button>
+          </div>
+        }
+      </div>
+    </section>
+  } @empty {
+    <div class="vacio"><mat-icon>check_circle</mat-icon><span>No tienes pagos pendientes. ¡Todo al día!</span></div>
+  }
+
+  <button type="button" class="pagados-btn" (click)="verPagados.set(!verPagados())" [attr.aria-expanded]="verPagados()">
+    <mat-icon>check</mat-icon>
+    <span>Pagados este mes · {{ pagadosMes().length }}</span>
+    <mat-icon>{{ verPagados() ? 'expand_less' : 'chevron_right' }}</mat-icon>
+  </button>
+  @if (verPagados()) {
+    <div class="lista">
+      @for (i of pagadosMes(); track i.id) {
+        <div class="fila pagado">
+          <div class="fecha"><strong>{{ dia(i) }}</strong><small>{{ mesCorto(i) }}</small></div>
+          <a class="info" [routerLink]="['/obligaciones', i.obligacionId]">
+            <strong>{{ i.obligacion.descripcion }}</strong>
+            <small>{{ quien(i) }}</small>
+          </a>
+          <div class="der"><strong><app-monto [valor]="i.totalPagado" /></strong><span class="tag ok">Pagado</span></div>
+        </div>
+      }
+    </div>
+  }
+}

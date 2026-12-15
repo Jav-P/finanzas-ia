@@ -41,9 +41,6 @@ export class InstanciasController {
     @Body() dto: RegistrarPagoDto,
     @UploadedFile() file?: Express.Multer.File,
   ) {
-    if (!file) {
-      throw new BadRequestException('El comprobante (archivo) es requerido');
-    }
     if (!dto.usuarioPagoId || !dto.fechaPago || !dto.montoPagado) {
       throw new BadRequestException('usuarioPagoId, fechaPago y montoPagado son requeridos');
     }

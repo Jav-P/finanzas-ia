@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, HostListener, effect, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -7,11 +7,14 @@ import { SessionService } from './core/session.service';
 import { NotificationService } from './core/notification.service';
 import { PushService } from './core/push.service';
 import { InvitacionAvisos } from './core/invitacion-avisos';
+import { RegistrarService } from './core/registrar.service';
+import { Registrar } from './features/registrar/registrar';
+import { Pagar } from './features/pagar/pagar';
 
-const RUTAS_MENU_MAS = ['/analisis', '/cuentas', '/ingresos', '/creditos', '/comprobantes', '/catalogos', '/invitar', '/avisos', '/apariencia', '/cambiar-password'];
+const RUTAS_MENU_MAS = ['/analisis', '/presupuestos', '/comprobantes', '/catalogos', '/invitar', '/avisos', '/apariencia', '/cambiar-password'];
 
 @Component({
-  imports: [RouterModule, MatIconModule, InvitacionAvisos],
+  imports: [RouterModule, MatIconModule, InvitacionAvisos, Registrar, Pagar],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -19,12 +22,23 @@ const RUTAS_MENU_MAS = ['/analisis', '/cuentas', '/ingresos', '/creditos', '/com
 export class App {
   protected readonly session = inject(SessionService);
   protected readonly notification = inject(NotificationService);
+  protected readonly registrar = inject(RegistrarService);
   private readonly push = inject(PushService);
   private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
 
   protected readonly menuAbierto = signal(false);
   private readonly rutaActual = signal(this.router.url);
+
+  @HostListener('document:keydown', ['$event'])
+  protected atajo(e: KeyboardEvent): void {
+    const el = e.target as HTMLElement | null;
+    const escribiendo = !!el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName));
+    if (e.key.toLowerCase() === 'n' && !e.ctrlKey && !e.metaKey && !e.altKey && !escribiendo && this.session.usuario()?.hogarId) {
+      e.preventDefault();
+      this.registrar.abrir();
+    }
+  }
 
   constructor() {
     effect(() => {

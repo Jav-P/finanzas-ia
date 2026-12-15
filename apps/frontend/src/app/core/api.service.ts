@@ -69,6 +69,16 @@ import { API_URL } from './config';
 // hogarId ya no se manda desde aca: el backend lo saca del token de
 // Supabase Auth (ver AuthGuard). Todo esto asume que el interceptor de
 // auth ya agrego el header Authorization.
+export interface BorradorRegistro {
+  tipo: 'gasto' | 'ingreso' | 'pago' | null;
+  monto: number | null;
+  descripcion: string;
+  fecha: string;
+  categoriaId: string | null;
+  cuentaId: string | null;
+  instanciaId: string | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private readonly http = inject(HttpClient);
@@ -186,6 +196,11 @@ export class ApiService {
     return this.http.patch<Obligacion>(`${API_URL}/obligaciones/${obligacionId}/saldo`, dto);
   }
 
+  // Registrar con una frase: devuelve un borrador para confirmar.
+  interpretarFrase(texto: string) {
+    return this.http.post<BorradorRegistro>(`${API_URL}/registro/frase`, { texto });
+  }
+
   // Instancias
   instancias(usuarioId?: string, estado?: string) {
     let params = new HttpParams();
@@ -198,13 +213,13 @@ export class ApiService {
     return this.http.get<InstanciaConDetalle>(`${API_URL}/instancias/${id}`);
   }
 
-  registrarPago(instanciaId: string, dto: RegistrarPagoDto, comprobante: File) {
+  registrarPago(instanciaId: string, dto: RegistrarPagoDto, comprobante?: File | null) {
     const form = new FormData();
     form.set('usuarioPagoId', dto.usuarioPagoId);
     form.set('fechaPago', dto.fechaPago);
     form.set('montoPagado', String(dto.montoPagado));
     if (dto.cuentaId) form.set('cuentaId', dto.cuentaId);
-    form.set('comprobante', comprobante);
+    if (comprobante) form.set('comprobante', comprobante);
     return this.http.post<Pago>(`${API_URL}/instancias/${instanciaId}/pago`, form);
   }
 

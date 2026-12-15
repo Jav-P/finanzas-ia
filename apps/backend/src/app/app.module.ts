@@ -26,6 +26,7 @@ import { HogaresModule } from './hogares/hogares.module';
 import { InvitacionesModule } from './invitaciones/invitaciones.module';
 import { MailModule } from './mail/mail.module';
 import { PushModule } from './push/push.module';
+import { RegistroModule } from './registro/registro.module';
 import { CronModule } from './cron/cron.module';
 
 @Module({
@@ -46,6 +47,7 @@ import { CronModule } from './cron/cron.module';
     InvitacionesModule,
     MailModule,
     PushModule,
+    RegistroModule,
     UsuariosModule,
     CategoriasModule,
     ObligacionesModule,

@@ -57,13 +57,13 @@ export class Comprobantes implements OnInit {
 
     const dePagos: FilaComprobante[] = this.instancias().flatMap((i) =>
       i.pagos
-        .filter((p) => p.fechaPago >= desde && p.fechaPago <= hasta)
+        .filter((p) => p.urlComprobante && p.fechaPago >= desde && p.fechaPago <= hasta)
         .map((p) => ({
           tipo: 'Pago de obligación' as const,
           descripcion: i.obligacion.descripcion,
           monto: p.montoPagado,
           fecha: p.fechaPago,
-          urlComprobante: p.urlComprobante,
+          urlComprobante: p.urlComprobante!,
         })),
     );
 

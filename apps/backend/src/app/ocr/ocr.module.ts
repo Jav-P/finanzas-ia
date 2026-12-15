@@ -7,5 +7,6 @@ import { OcrController } from './ocr.controller';
   imports: [ConfigModule],
   controllers: [OcrController],
   providers: [ClaudeService],
+  exports: [ClaudeService],
 })
 export class OcrModule {}

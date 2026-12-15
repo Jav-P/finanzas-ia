@@ -100,7 +100,7 @@ export class ObligacionDetalle implements OnInit {
   }
 
   volver(): void {
-    this.router.navigateByUrl('/dashboard');
+    this.router.navigateByUrl('/hoy');
   }
 
   revertirPago(pagoId: string): void {
@@ -126,7 +126,7 @@ export class ObligacionDetalle implements OnInit {
   eliminarObligacion(): void {
     const instancia = this.instancia();
     if (!instancia) return;
-    this.api.eliminarObligacion(instancia.obligacion.id).subscribe(() => this.router.navigateByUrl('/dashboard'));
+    this.api.eliminarObligacion(instancia.obligacion.id).subscribe(() => this.router.navigateByUrl('/hoy'));
   }
 
   private cargar(id: string): void {

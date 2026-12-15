@@ -11,46 +11,45 @@
         </div>
       </div>
 
+      <button type="button" class="nav-registrar" (click)="registrar.abrir()">
+        <mat-icon>add</mat-icon>
+        <span class="label">Registrar</span>
+        <kbd class="label">N</kbd>
+      </button>
+
       <nav class="nav">
-        <a class="nav-item" routerLink="/dashboard" routerLinkActive="active">
-          <mat-icon>space_dashboard</mat-icon>
-          <span class="label">Dashboard</span>
+        <a class="nav-item" routerLink="/hoy" routerLinkActive="active">
+          <mat-icon>home</mat-icon>
+          <span class="label">Hoy</span>
         </a>
-        <a class="nav-item" routerLink="/analisis" routerLinkActive="active">
-          <mat-icon>bar_chart</mat-icon>
-          <span class="label">Análisis</span>
+        <a class="nav-item" routerLink="/pagos" routerLinkActive="active">
+          <mat-icon>event</mat-icon>
+          <span class="label">Pagos</span>
+        </a>
+        <a class="nav-item" routerLink="/dinero" routerLinkActive="active">
+          <mat-icon>swap_horiz</mat-icon>
+          <span class="label">Dinero</span>
         </a>
         <a class="nav-item" routerLink="/cuentas" routerLinkActive="active">
           <mat-icon>account_balance_wallet</mat-icon>
           <span class="label">Cuentas</span>
         </a>
-        <a class="nav-item" routerLink="/subir-pago" routerLinkActive="active">
-          <mat-icon>upload_file</mat-icon>
-          <span class="label">Subir pago</span>
-        </a>
-        <a class="nav-item" routerLink="/ingresos" routerLinkActive="active">
-          <mat-icon>trending_up</mat-icon>
-          <span class="label">Ingresos</span>
+        <div class="nav-group label">Más</div>
+        <a class="nav-item" routerLink="/analisis" routerLinkActive="active">
+          <mat-icon>bar_chart</mat-icon>
+          <span class="label">Análisis</span>
         </a>
         <a class="nav-item" routerLink="/presupuestos" routerLinkActive="active">
           <mat-icon>pie_chart</mat-icon>
           <span class="label">Presupuestos</span>
         </a>
-        <a class="nav-item" routerLink="/creditos" routerLinkActive="active">
-          <mat-icon>credit_card</mat-icon>
-          <span class="label">Créditos</span>
-        </a>
-        <a class="nav-item" routerLink="/gastos" routerLinkActive="active">
-          <mat-icon>shopping_cart</mat-icon>
-          <span class="label">Mercado / gastos</span>
+        <a class="nav-item" routerLink="/catalogos" routerLinkActive="active">
+          <mat-icon>sell</mat-icon>
+          <span class="label">Catálogos</span>
         </a>
         <a class="nav-item" routerLink="/comprobantes" routerLinkActive="active">
           <mat-icon>receipt_long</mat-icon>
           <span class="label">Comprobantes</span>
-        </a>
-        <a class="nav-item" routerLink="/catalogos" routerLinkActive="active">
-          <mat-icon>sell</mat-icon>
-          <span class="label">Catálogos</span>
         </a>
         <a class="nav-item" routerLink="/invitar" routerLinkActive="active">
           <mat-icon>person_add</mat-icon>
@@ -104,33 +103,29 @@
       <router-outlet />
     </main>
 
-    <nav class="tabbar-mobile">
-      <a class="tab-item" routerLink="/dashboard" routerLinkActive="active">
-        <mat-icon>space_dashboard</mat-icon>
-        <span>Inicio</span>
+    <nav class="tabbar-mobile" aria-label="Principal">
+      <a class="tab-item" routerLink="/hoy" routerLinkActive="active">
+        <mat-icon>home</mat-icon>
+        <span>Hoy</span>
       </a>
-      <a class="tab-item" routerLink="/gastos" routerLinkActive="active">
-        <mat-icon>shopping_cart</mat-icon>
-        <span>Gastos</span>
+      <a class="tab-item" routerLink="/pagos" routerLinkActive="active">
+        <mat-icon>event</mat-icon>
+        <span>Pagos</span>
       </a>
-      <a class="tab-item" routerLink="/subir-pago" routerLinkActive="active">
-        <mat-icon>upload_file</mat-icon>
-        <span>Subir</span>
-      </a>
-      <a class="tab-item" routerLink="/presupuestos" routerLinkActive="active">
-        <mat-icon>pie_chart</mat-icon>
-        <span>Presup.</span>
-      </a>
-      <button
-        type="button"
-        class="tab-item"
-        [class.active]="menuAbierto() || esRutaDelMenuMas()"
-        (click)="toggleMenu()"
-      >
-        <mat-icon>more_horiz</mat-icon>
-        <span>Más</span>
+      <button type="button" class="tab-fab" aria-label="Registrar" (click)="registrar.abrir()">
+        <mat-icon>add</mat-icon>
       </button>
+      <a class="tab-item" routerLink="/dinero" routerLinkActive="active">
+        <mat-icon>swap_horiz</mat-icon>
+        <span>Dinero</span>
+      </a>
+      <a class="tab-item" routerLink="/cuentas" routerLinkActive="active">
+        <mat-icon>account_balance_wallet</mat-icon>
+        <span>Cuentas</span>
+      </a>
     </nav>
+    <app-registrar />
+    <app-pagar />
 
     @if (menuAbierto()) {
       <button type="button" class="sheet-backdrop" aria-label="Cerrar menú" (click)="cerrarMenu()"></button>
@@ -152,17 +147,9 @@
             <mat-icon>bar_chart</mat-icon>
             <span>Análisis</span>
           </a>
-          <a class="sheet-link" routerLink="/cuentas" routerLinkActive="active" (click)="cerrarMenu()">
-            <mat-icon>account_balance_wallet</mat-icon>
-            <span>Cuentas</span>
-          </a>
-          <a class="sheet-link" routerLink="/ingresos" routerLinkActive="active" (click)="cerrarMenu()">
-            <mat-icon>trending_up</mat-icon>
-            <span>Ingresos</span>
-          </a>
-          <a class="sheet-link" routerLink="/creditos" routerLinkActive="active" (click)="cerrarMenu()">
-            <mat-icon>credit_card</mat-icon>
-            <span>Créditos</span>
+          <a class="sheet-link" routerLink="/presupuestos" routerLinkActive="active" (click)="cerrarMenu()">
+            <mat-icon>pie_chart</mat-icon>
+            <span>Presupuestos</span>
           </a>
           <a class="sheet-link" routerLink="/comprobantes" routerLinkActive="active" (click)="cerrarMenu()">
             <mat-icon>receipt_long</mat-icon>

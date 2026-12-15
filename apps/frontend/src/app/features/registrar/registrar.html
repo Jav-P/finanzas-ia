@@ -1,0 +1,135 @@
+@if (reg.abierto()) {
+  <div class="hoja-fondo" (click)="cerrar()">
+    <div class="hoja" role="dialog" aria-modal="true" aria-labelledby="h-reg" (click)="$event.stopPropagation()">
+      <div class="asa" aria-hidden="true"></div>
+
+      @if (vista() === 'inicio') {
+        <div class="hoja-cab">
+          <h2 id="h-reg">Registrar</h2>
+          <button type="button" class="icono-btn" aria-label="Cerrar" (click)="cerrar()"><mat-icon>close</mat-icon></button>
+        </div>
+
+        <div class="campo">
+          <label for="frase">Cuéntame qué pasó</label>
+          <form class="frase" (ngSubmit)="interpretar()">
+            <input id="frase" name="frase" type="text" autocomplete="off" maxlength="300" placeholder="mercado 85 mil con tarjeta" [(ngModel)]="frase" />
+            <button type="submit" class="enviar" aria-label="Enviar" [disabled]="interpretando() || !frase.trim()">
+              <mat-icon>{{ interpretando() ? 'hourglass_top' : 'arrow_upward' }}</mat-icon>
+            </button>
+          </form>
+          <div class="chips">
+            @for (e of ejemplos; track e) {
+              <button type="button" class="chip" (click)="usarEjemplo(e)">{{ e }}</button>
+            }
+          </div>
+        </div>
+
+        <div class="separador"><span>o elige otra forma</span></div>
+
+        <div class="tiles">
+          <button type="button" class="tile" (click)="irAFoto()">
+            <span class="tile-ico"><mat-icon>photo_camera</mat-icon></span>
+            <strong>Foto del comprobante</strong>
+            <small>Leo el monto y la fecha por ti</small>
+          </button>
+          <button type="button" class="tile" (click)="abrirFormulario()">
+            <span class="tile-ico"><mat-icon>edit_note</mat-icon></span>
+            <strong>Formulario rápido</strong>
+            <small>Monto, categoría y listo</small>
+          </button>
+        </div>
+
+        @if (recientes().length) {
+          <div class="recientes">
+            <div class="etiqueta">Repetir uno reciente</div>
+            @for (g of recientes(); track g.id) {
+              <div class="reciente">
+                <mat-icon>repeat</mat-icon>
+                <div class="txt">
+                  <strong>{{ g.descripcion }}</strong>
+                  <small>{{ g.montoTotal | number: '1.0-0' }} · {{ g.fecha }}</small>
+                </div>
+                <button type="button" class="repetir" (click)="repetir(g)">Repetir</button>
+              </div>
+            }
+          </div>
+        }
+      } @else {
+        <div class="hoja-cab">
+          <div class="cab-izq">
+            <button type="button" class="icono-btn" aria-label="Volver" (click)="vista.set('inicio')"><mat-icon>arrow_back</mat-icon></button>
+            <h2 id="h-reg">{{ entendi() ? 'Confirmar' : 'Registro rápido' }}</h2>
+          </div>
+          <button type="button" class="icono-btn" aria-label="Cerrar" (click)="cerrar()"><mat-icon>close</mat-icon></button>
+        </div>
+
+        @if (entendi(); as t) {
+          <div class="entendi"><mat-icon>auto_awesome</mat-icon><span>Lo entendí así: “{{ t }}”. Revísalo antes de guardar.</span></div>
+        }
+
+        <div class="chips" role="group" aria-label="Qué registrar">
+          <button type="button" class="chip" [class.on]="tipo === 'gasto'" (click)="cambiarTipo('gasto')">Gasto</button>
+          <button type="button" class="chip" [class.on]="tipo === 'pago'" (click)="cambiarTipo('pago')">Pago</button>
+          <button type="button" class="chip" [class.on]="tipo === 'ingreso'" (click)="cambiarTipo('ingreso')">Ingreso</button>
+        </div>
+
+        <div class="campo">
+          <label for="r-monto">Monto</label>
+          <input id="r-monto" class="monto" appMonto inputmode="numeric" name="monto" [(ngModel)]="monto" />
+        </div>
+
+        @if (tipo === 'pago') {
+          <div class="campo">
+            <label for="r-inst">Obligación</label>
+            <select id="r-inst" name="instancia" [(ngModel)]="instanciaId" (ngModelChange)="alElegirInstancia()">
+              <option value="">Elige cuál pagaste</option>
+              @for (i of instancias(); track i.id) {
+                <option [value]="i.id">{{ i.obligacion.descripcion }} · vence {{ i.fechaVencimiento }}</option>
+              }
+            </select>
+          </div>
+        } @else {
+          <div class="campo">
+            <label for="r-desc">Descripción</label>
+            <input id="r-desc" type="text" name="desc" maxlength="120" [(ngModel)]="descripcion" [placeholder]="tipo === 'gasto' ? 'Mercado, uber…' : 'Sueldo, venta…'" />
+          </div>
+        }
+
+        @if (tipo === 'gasto') {
+          <div class="campo">
+            <label for="r-cat">Categoría</label>
+            <select id="r-cat" name="categoria" [(ngModel)]="categoriaId">
+              <option value="">Elige una categoría</option>
+              @for (c of listaCategorias(); track c.id) {
+                <option [value]="c.id">{{ c.nombre }}</option>
+              }
+            </select>
+          </div>
+        }
+
+        <div class="campo">
+          <label for="r-cuenta">{{ tipo === 'ingreso' ? 'Entró a' : 'Pagó con' }}</label>
+          <select id="r-cuenta" name="cuenta" [(ngModel)]="cuentaId">
+            @if (tipo !== 'ingreso') {
+              <option value="">Sin cuenta</option>
+            } @else {
+              <option value="">Elige la cuenta</option>
+            }
+            @for (c of tipo === 'ingreso' ? cuentasDeposito() : cuentasPago(); track c.id) {
+              <option [value]="c.id">{{ c.nombre }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="r-fecha">Fecha</label>
+          <input id="r-fecha" type="date" name="fecha" [(ngModel)]="fecha" />
+        </div>
+
+        <button type="button" class="boton-grande" [disabled]="!puedeGuardar()" (click)="guardar()">
+          <mat-icon>check</mat-icon>{{ guardando() ? 'Guardando…' : tipo === 'gasto' ? 'Guardar gasto' : tipo === 'pago' ? 'Guardar pago' : 'Guardar ingreso' }}
+        </button>
+      }
+    </div>
+  </div>
+}

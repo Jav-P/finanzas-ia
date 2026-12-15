@@ -95,7 +95,7 @@ export class InstanciasService {
     hogarId: string,
     instanciaId: string,
     dto: RegistrarPagoDto,
-    file: Express.Multer.File,
+    file?: Express.Multer.File,
   ): Promise<Pago> {
     const { instanciaRow, obligacionRow } = await this.buscarDelHogar(hogarId, instanciaId);
     await asegurarDelHogar(this.supabase.client, hogarId, {
@@ -113,11 +113,15 @@ export class InstanciasService {
       );
     }
 
-    const path = `${instanciaId}/${Date.now()}-${file.originalname}`;
-    const { error: uploadError } = await this.supabase.client.storage
-      .from(BUCKET)
-      .upload(path, file.buffer, { contentType: file.mimetype });
-    throwIfError(uploadError);
+    // La foto es opcional: se puede marcar como pagado sin comprobante.
+    let path: string | null = null;
+    if (file) {
+      path = `${instanciaId}/${Date.now()}-${file.originalname}`;
+      const { error: uploadError } = await this.supabase.client.storage
+        .from(BUCKET)
+        .upload(path, file.buffer, { contentType: file.mimetype });
+      throwIfError(uploadError);
+    }
 
     const { data: pagoRow, error: pagoError } = await this.supabase.client
       .from('pagos')
@@ -215,6 +219,7 @@ export class InstanciasService {
   }
 
   private async withSignedUrl(pago: Pago): Promise<Pago> {
+    if (!pago.urlComprobante) return pago;
     const { data, error } = await this.supabase.client.storage
       .from(BUCKET)
       .createSignedUrl(pago.urlComprobante, 3600);
@@ -225,7 +230,7 @@ export class InstanciasService {
   // Firma en lote (una sola llamada a Storage) los comprobantes de
   // todos los pagos de una lista de instancias, mutandolas in-place.
   private async withSignedUrls(instancias: InstanciaConDetalle[]): Promise<void> {
-    const paths = instancias.flatMap((i) => i.pagos.map((p) => p.urlComprobante)).filter(Boolean);
+    const paths = instancias.flatMap((i) => i.pagos.map((p) => p.urlComprobante)).filter((p): p is string => !!p);
     if (!paths.length) return;
 
     const { data, error } = await this.supabase.client.storage

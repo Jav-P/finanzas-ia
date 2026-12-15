@@ -59,7 +59,7 @@ export class Registro implements OnInit {
       await this.session.completarRegistro(
         token ? { nombre: this.nombre, invitacionToken: token } : { nombre: this.nombre, nombreHogar: this.nombreHogar },
       );
-      this.router.navigateByUrl(token ? `/invitacion/${token}` : '/dashboard');
+      this.router.navigateByUrl(token ? `/invitacion/${token}` : '/hoy');
     } catch (err) {
       this.error.set(err instanceof Error ? err.message : 'No se pudo completar el registro');
     } finally {

@@ -144,7 +144,40 @@
     border-left: 2px solid var(--line-strong);
   }
 
-  > .cuenta-acciones {
+  > .cuenta-acciones,
+  > .cuenta-edicion {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 760px) {
+  .cuenta-fila {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+
+    > .cuenta-acciones,
+    > .cuenta-edicion {
+      grid-column: auto;
+    }
+  }
+}
+
+.cuenta-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+
+  strong {
+    overflow-wrap: anywhere;
+  }
+}
+
+.cuenta-tipo {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+.cuenta-acciones {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

@@ -52,6 +52,8 @@ export class ObligacionDetalle implements OnInit {
   protected archivo: File | null = null;
   protected cuentaId = '';
 
+  protected readonly noEncontrada = signal(false);
+
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id')!;
     this.cargar(id);
@@ -130,11 +132,14 @@ export class ObligacionDetalle implements OnInit {
   }
 
   private cargar(id: string): void {
-    this.api.instancia(id).subscribe((instancia) => {
-      this.instancia.set(instancia);
-      this.montoPagado = instancia.saldoPendienteDePago;
-      this.archivo = null;
-      this.guardando.set(false);
+    this.api.instancia(id).subscribe({
+      next: (instancia) => {
+        this.instancia.set(instancia);
+        this.montoPagado = instancia.saldoPendienteDePago;
+        this.archivo = null;
+        this.guardando.set(false);
+      },
+      error: () => this.noEncontrada.set(true),
     });
   }
 }

@@ -118,3 +118,12 @@
     </mat-card>
   }
 }
+@if (noEncontrada()) {
+  <mat-card class="card-section">
+    <mat-card-content>
+      <h2>No pudimos abrir este pago</h2>
+      <p>Puede que ya no exista o que el enlace sea viejo.</p>
+      <button mat-flat-button (click)="volver()">Volver</button>
+    </mat-card-content>
+  </mat-card>
+}

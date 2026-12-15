@@ -3,6 +3,7 @@ import { Dashboard } from './features/dashboard/dashboard';
 import { Hoy } from './features/hoy/hoy';
 import { Pagos } from './features/pagos/pagos';
 import { DineroShell } from './features/dinero/dinero-shell';
+import { Divisas } from './features/divisas/divisas';
 import { CuentasShell } from './features/cuentas-shell/cuentas-shell';
 import { SubirPago } from './features/subir-pago/subir-pago';
 import { ObligacionForm } from './features/obligaciones/obligacion-form';
@@ -57,6 +58,7 @@ export const appRoutes: Route[] = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'lista' },
       { path: 'lista', component: Cuentas },
+      { path: 'divisas', component: Divisas },
       { path: 'creditos', component: Creditos },
     ],
   },

@@ -63,6 +63,9 @@ import type {
   UpdateObligacionDto,
   UpdateProductoDto,
   Usuario,
+  CompraDivisaDto,
+  Divisas,
+  VentaDivisaDto,
 } from '@finanzas-ia/shared-types';
 import { API_URL } from './config';
 
@@ -333,6 +336,18 @@ export class ApiService {
     let params = new HttpParams();
     if (cuentaId) params = params.set('cuentaId', cuentaId);
     return this.http.get<Movimiento[]>(`${API_URL}/movimientos`, { params });
+  }
+
+  divisas() {
+    return this.http.get<Divisas>(`${API_URL}/divisas`);
+  }
+
+  comprarDivisa(dto: CompraDivisaDto) {
+    return this.http.post<Divisas>(`${API_URL}/divisas/compras`, dto);
+  }
+
+  venderDivisa(dto: VentaDivisaDto) {
+    return this.http.post<{ resultado: number; divisas: Divisas }>(`${API_URL}/divisas/ventas`, dto);
   }
 
   transferir(dto: TransferenciaDto) {

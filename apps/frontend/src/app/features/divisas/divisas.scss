@@ -1,0 +1,20 @@
+:host { display: flex; flex-direction: column; gap: 16px; }
+.cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; h1 { margin: 0; font-size: 1.9rem; } }
+.acciones { display: flex; gap: 8px; }
+.btn { min-height: 44px; padding: 0 20px; border-radius: 12px; border: 1.5px solid var(--violet); background: var(--violet); color: #fff; font: 600 0.9rem 'Inter', sans-serif; cursor: pointer; &.sec { background: none; color: var(--violet-text); } }
+.resumen { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 700px) { .resumen { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tarjeta { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.fila-cab { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.tasa { color: var(--text-dim); font-size: 0.85rem; }
+.grande { font: 700 1.9rem 'Space Grotesk', sans-serif; small { font-size: 1rem; color: var(--text-dim); } }
+.dos { display: flex; flex-direction: column; gap: 2px; color: var(--text-dim); font-size: 0.9rem; b { color: var(--text); } }
+.res { font-size: 0.9rem; color: var(--text-dim); &.pos b { color: var(--ok); } &.neg b { color: var(--danger); } }
+.realizado { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); color: var(--text-dim); }
+.pos { color: var(--ok); } .neg { color: var(--danger); }
+h2 { margin: 0 0 8px; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); }
+.lote { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; .info { display: flex; flex-direction: column; min-width: 0; } small { color: var(--text-dim); } }
+.vacio { color: var(--text-dim); padding: 12px 0; }
+.esqueleto { height: 140px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); }
+.total { margin: 0; font-weight: 600; color: var(--violet-text); }
+.nota { margin: 0; color: var(--text-dim); font-size: 0.85rem; }

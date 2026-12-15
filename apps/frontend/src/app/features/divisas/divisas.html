@@ -1,0 +1,126 @@
+<header class="cab">
+  <h1>Divisas</h1>
+  <div class="acciones">
+    <button type="button" class="btn" (click)="abrir('comprar')">Comprar</button>
+    <button type="button" class="btn sec" (click)="abrir('vender')">Vender</button>
+  </div>
+</header>
+
+@if (datos(); as d) {
+  <div class="resumen">
+    @for (r of d.resumen; track r.moneda) {
+      <div class="tarjeta">
+        <div class="fila-cab">
+          <strong>{{ r.moneda === 'USD' ? 'Dólares' : 'Euros' }}</strong>
+          <span class="tasa">1 {{ r.moneda }} = ${{ r.tasaActual | number: '1.0-2' }}</span>
+        </div>
+        <div class="grande">{{ r.cantidad | number: '1.0-2' }} <small>{{ r.moneda }}</small></div>
+        <div class="dos">
+          <span>Pagaste <b><app-monto [valor]="r.pagado" /></b></span>
+          <span>Hoy vale <b><app-monto [valor]="r.valorActual" /></b></span>
+        </div>
+        <div class="res" [class.pos]="r.resultado > 0" [class.neg]="r.resultado < 0">
+          {{ r.resultado >= 0 ? 'Ganancia' : 'Pérdida' }} sin vender:
+          <b><app-monto [valor]="r.resultado < 0 ? -r.resultado : r.resultado" /></b>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="realizado">
+    <span>Resultado de lo que ya vendiste</span>
+    <b [class.pos]="d.resultadoRealizado > 0" [class.neg]="d.resultadoRealizado < 0">
+      {{ d.resultadoRealizado >= 0 ? '+' : '−' }}<app-monto [valor]="d.resultadoRealizado < 0 ? -d.resultadoRealizado : d.resultadoRealizado" />
+    </b>
+  </div>
+
+  <section>
+    <h2>Compras activas</h2>
+    @for (l of d.lotes; track l.id) {
+      <div class="lote">
+        <div class="info">
+          <strong>{{ l.restante | number: '1.0-2' }} {{ l.moneda }}</strong>
+          <small>{{ l.fecha }} · a ${{ l.tasa | number: '1.0-2' }}</small>
+        </div>
+        <b [class.pos]="l.resultado > 0" [class.neg]="l.resultado < 0">
+          {{ l.resultado >= 0 ? '+' : '−' }}<app-monto [valor]="l.resultado < 0 ? -l.resultado : l.resultado" />
+        </b>
+      </div>
+    } @empty {
+      <p class="vacio">Aún no has comprado divisas. Registra tu primera compra para seguir cuánto ganas o pierdes.</p>
+    }
+  </section>
+
+  @if (d.ventas.length) {
+    <section>
+      <h2>Ventas</h2>
+      @for (v of d.ventas; track v.id) {
+        <div class="lote">
+          <div class="info">
+            <strong>{{ v.cantidad | number: '1.0-2' }} {{ v.moneda }}</strong>
+            <small>{{ v.fecha }} · a ${{ v.tasa | number: '1.0-2' }}</small>
+          </div>
+          <b [class.pos]="v.resultado > 0" [class.neg]="v.resultado < 0">
+            {{ v.resultado >= 0 ? '+' : '−' }}<app-monto [valor]="v.resultado < 0 ? -v.resultado : v.resultado" />
+          </b>
+        </div>
+      }
+    </section>
+  }
+} @else {
+  <div class="esqueleto"></div>
+}
+
+@if (modo(); as m) {
+  <div class="hoja-fondo" (click)="modo.set(null)"></div>
+  <form class="hoja" role="dialog" aria-modal="true" [attr.aria-label]="m === 'comprar' ? 'Comprar divisas' : 'Vender divisas'" (ngSubmit)="guardar()">
+    <span class="asa"></span>
+    <div class="hoja-cab">
+      <h2>{{ m === 'comprar' ? 'Comprar divisas' : 'Vender divisas' }}</h2>
+      <button type="button" class="icono-btn" (click)="modo.set(null)" aria-label="Cerrar"><mat-icon>close</mat-icon></button>
+    </div>
+
+    <div class="chips">
+      <button type="button" class="chip" [class.on]="moneda === 'USD'" (click)="elegirMoneda('USD')">Dólares</button>
+      <button type="button" class="chip" [class.on]="moneda === 'EUR'" (click)="elegirMoneda('EUR')">Euros</button>
+    </div>
+
+    <div class="campo">
+      <label>Cantidad ({{ moneda }})</label>
+      <input type="number" inputmode="decimal" step="0.01" min="0" name="cantidad" [(ngModel)]="cantidad" required />
+    </div>
+    <div class="campo">
+      <label>{{ m === 'comprar' ? 'Tasa a la que compraste (COP)' : 'Tasa a la que vendes (COP)' }}</label>
+      <input type="number" inputmode="decimal" step="0.01" min="0" name="tasa" [(ngModel)]="tasa" required />
+    </div>
+    <div class="campo">
+      <label>Fecha</label>
+      <input type="date" name="fecha" [(ngModel)]="fecha" required />
+    </div>
+    @if (total() > 0) {
+      <p class="total">{{ m === 'comprar' ? 'Pagas' : 'Recibes' }} ${{ total() | number: '1.0-0' }} COP</p>
+    }
+
+    <div class="campo">
+      <label>{{ m === 'comprar' ? 'Sale de (cuenta en pesos)' : 'Llega a (cuenta en pesos)' }} — opcional</label>
+      <select name="cuentaCop" [(ngModel)]="cuentaCop">
+        <option value="">No mover saldos</option>
+        @for (c of cuentasCop(); track c.id) { <option [value]="c.id">{{ c.nombre }}</option> }
+      </select>
+    </div>
+    <div class="campo">
+      <label>{{ m === 'comprar' ? 'Llega a (cuenta en ' + moneda + ')' : 'Sale de (cuenta en ' + moneda + ')' }} — opcional</label>
+      <select name="cuentaDivisa" [(ngModel)]="cuentaDivisa">
+        <option value="">No mover saldos</option>
+        @for (c of cuentasDivisa(); track c.id) { <option [value]="c.id">{{ c.nombre }}</option> }
+      </select>
+    </div>
+    @if (!cuentasDivisa().length) {
+      <p class="nota">Para mover saldos crea antes una cuenta en {{ moneda }} (Cuentas → Nueva cuenta).</p>
+    }
+
+    <button type="submit" class="boton-grande" [disabled]="guardando() || !cantidad || !tasa">
+      {{ m === 'comprar' ? 'Guardar compra' : 'Guardar venta' }}
+    </button>
+  </form>
+}

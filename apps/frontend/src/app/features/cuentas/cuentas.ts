@@ -25,6 +25,7 @@ import { ApiService } from '../../core/api.service';
 import { MontoInputDirective } from '../../core/monto-input.directive';
 import { ChartDirective } from '../../core/chart.directive';
 import { dateToIso } from '../../core/date-utils';
+import { BANCOS, fichaBanco } from '../../core/bancos';
 
 const ETIQUETA_TIPO_CUENTA: Record<TipoCuenta, string> = {
   efectivo: 'Efectivo',
@@ -89,6 +90,9 @@ export class Cuentas implements OnInit {
   protected readonly mostrarTransferencia = signal(false);
   protected readonly etiquetaTipoMovimiento = ETIQUETA_TIPO_MOVIMIENTO;
 
+  protected readonly bancos = BANCOS;
+  protected readonly ficha = fichaBanco;
+  protected banco = '';
   protected tipo: TipoCuenta = 'ahorros';
   protected nombre = '';
   protected cuentaPadreId = '';
@@ -202,6 +206,7 @@ export class Cuentas implements OnInit {
         cuentaPadreId: this.tipo === 'bolsillo' ? this.cuentaPadreId : null,
         saldo: this.saldo ?? 0,
         moneda: this.moneda,
+        banco: this.banco || null,
         cupoTotal: this.tipo === 'tarjeta_credito' ? this.cupoTotal : null,
         diaCorte: this.tipo === 'tarjeta_credito' ? this.diaCorte : null,
         diaPago: this.tipo === 'tarjeta_credito' ? this.diaPago : null,

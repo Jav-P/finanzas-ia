@@ -123,6 +123,8 @@ export function toCuenta(row: any): Cuenta {
     cupoTotal: row.cupo_total != null ? Number(row.cupo_total) : null,
     diaCorte: row.dia_corte,
     diaPago: row.dia_pago,
+    banco: row.banco ?? null,
+    logoUrl: row.logo_url ?? null,
     createdAt: row.created_at,
   };
 }

@@ -329,6 +329,8 @@ export interface Cuenta {
   cupoTotal: number | null;
   diaCorte: number | null; // dia del mes en que corta el ciclo (1-28)
   diaPago: number | null; // dia del mes limite para pagar (1-28)
+  banco: string | null;
+  logoUrl: string | null;
   createdAt: string;
 }
 
@@ -338,6 +340,7 @@ export interface CreateCuentaDto {
   cuentaPadreId?: string | null;
   saldo: number;
   moneda?: Moneda;
+  banco?: string | null;
   cupoTotal?: number | null;
   diaCorte?: number | null;
   diaPago?: number | null;
@@ -345,6 +348,7 @@ export interface CreateCuentaDto {
 
 export interface UpdateCuentaDto {
   nombre?: string;
+  banco?: string | null;
   saldo?: number;
   cupoTotal?: number | null;
   diaCorte?: number | null;
@@ -612,4 +616,61 @@ export interface ExtractoOcrResultado {
 export interface ComprobantePagoOcrResultado {
   fecha: string | null; // YYYY-MM-DD
   monto: number | null;
+}
+
+export type MonedaExtranjera = 'USD' | 'EUR';
+
+export interface DivisaLote {
+  id: string;
+  moneda: MonedaExtranjera;
+  cantidad: number;
+  restante: number;
+  tasa: number; // COP pagados por unidad
+  fecha: string;
+  valorActual: number; // restante x tasa de hoy, en COP
+  pagado: number; // restante x tasa de compra, en COP
+  resultado: number; // valorActual - pagado
+}
+
+export interface DivisaVenta {
+  id: string;
+  moneda: MonedaExtranjera;
+  cantidad: number;
+  tasa: number;
+  fecha: string;
+  resultado: number; // ganancia (+) o perdida (-) realizada, en COP
+}
+
+export interface DivisaResumen {
+  moneda: MonedaExtranjera;
+  tasaActual: number;
+  cantidad: number; // lo que se tiene hoy
+  pagado: number;
+  valorActual: number;
+  resultado: number;
+}
+
+export interface Divisas {
+  resumen: DivisaResumen[];
+  lotes: DivisaLote[];
+  ventas: DivisaVenta[];
+  resultadoRealizado: number;
+}
+
+export interface CompraDivisaDto {
+  moneda: MonedaExtranjera;
+  cantidad: number;
+  tasa: number;
+  fecha: string;
+  cuentaOrigenId?: string | null; // cuenta en COP de donde sale la plata
+  cuentaDestinoId?: string | null; // cuenta en la divisa a donde llega
+}
+
+export interface VentaDivisaDto {
+  moneda: MonedaExtranjera;
+  cantidad: number;
+  tasa: number;
+  fecha: string;
+  cuentaOrigenId?: string | null; // cuenta en la divisa de donde sale
+  cuentaDestinoId?: string | null; // cuenta en COP a donde llega
 }

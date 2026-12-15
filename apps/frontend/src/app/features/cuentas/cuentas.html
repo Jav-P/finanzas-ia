@@ -41,14 +41,14 @@
           <b class="mono">{{ p.deudaTarjetas | number: '1.0-0' }}</b>
         </div>
         <div class="patrimonio-linea">
-          <span>− Deuda en <a class="auth-link" routerLink="/creditos">créditos</a></span>
+          <span>− Deuda en <a class="auth-link" routerLink="/cuentas/creditos">créditos</a></span>
           <b class="mono">{{ p.deudaCreditos | number: '1.0-0' }}</b>
         </div>
       </div>
       @if (p.creditosSinSaldo > 0) {
         <p class="hint-text">
           {{ p.creditosSinSaldo }} {{ p.creditosSinSaldo === 1 ? 'crédito no tiene' : 'créditos no tienen' }}
-          saldo registrado y no se está contando. Regístralo en <a class="auth-link" routerLink="/creditos">Créditos</a>.
+          saldo registrado y no se está contando. Regístralo en <a class="auth-link" routerLink="/cuentas/creditos">Créditos</a>.
         </p>
       }
     </mat-card-content>
@@ -157,6 +157,17 @@
           }
         }
 
+        @if (tipo !== 'bolsillo') {
+          <div class="banco-picker" role="group" aria-label="Banco">
+            @for (b of bancos; track b.nombre) {
+              <button type="button" class="banco-op" [class.on]="banco === b.nombre" (click)="banco = banco === b.nombre ? '' : b.nombre">
+                <span class="ficha" [style.background]="ficha(b.nombre, '').color" [style.color]="ficha(b.nombre, '').texto">{{ b.letras }}</span>
+                <small>{{ b.nombre }}</small>
+              </button>
+            }
+          </div>
+        }
+
         <mat-form-field appearance="outline">
           <mat-label>Nombre</mat-label>
           <input
@@ -218,6 +229,11 @@
       <div class="cuenta-lista">
         @for (cuenta of grupo.cuentas; track cuenta.id) {
           <div class="cuenta-fila" [class.cuenta-fila--bolsillo]="cuenta.tipo === 'bolsillo'">
+            @if (cuenta.logoUrl) {
+              <img class="ficha" [src]="cuenta.logoUrl" alt="" />
+            } @else {
+              <span class="ficha" [style.background]="ficha(cuenta.banco, cuenta.nombre).color" [style.color]="ficha(cuenta.banco, cuenta.nombre).texto" aria-hidden="true">{{ ficha(cuenta.banco, cuenta.nombre).letras }}</span>
+            }
             <div class="cuenta-info">
               <strong>{{ cuenta.nombre }}</strong>
               <span class="cuenta-tipo">{{ etiquetaTipo[cuenta.tipo] }} · actualizado {{ cuenta.saldoActualizadoEn }}</span>

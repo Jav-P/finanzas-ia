@@ -50,6 +50,7 @@ export class CuentasService {
         cuenta_padre_id: esBolsillo ? dto.cuentaPadreId : null,
         saldo: dto.saldo ?? 0,
         moneda: dto.moneda ?? 'COP',
+        banco: dto.banco?.trim().slice(0, 40) || null,
         cupo_total: dto.cupoTotal ?? null,
         dia_corte: dto.diaCorte ?? null,
         dia_pago: dto.diaPago ?? null,
@@ -64,6 +65,7 @@ export class CuentasService {
   async update(hogarId: string, id: string, dto: UpdateCuentaDto): Promise<Cuenta> {
     const patch: Record<string, unknown> = {};
     if (dto.nombre !== undefined) patch['nombre'] = dto.nombre;
+    if (dto.banco !== undefined) patch['banco'] = dto.banco?.trim().slice(0, 40) || null;
     if (dto.saldo !== undefined) {
       patch['saldo'] = dto.saldo;
       patch['saldo_actualizado_en'] = hoyColombia();

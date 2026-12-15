@@ -18,3 +18,10 @@ h2 { margin: 0 0 8px; font-size: 0.75rem; letter-spacing: 0.08em; text-transform
 .esqueleto { height: 140px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); }
 .total { margin: 0; font-weight: 600; color: var(--violet-text); }
 .nota { margin: 0; color: var(--text-dim); font-size: 0.85rem; }
+
+.tasa { display: inline-flex; align-items: center; gap: 4px; background: none; border: 0; padding: 4px 0; min-height: 32px; color: var(--violet-text); font: 600 0.85rem 'Inter', sans-serif; cursor: pointer; mat-icon { font-size: 16px; width: 16px; height: 16px; } small { color: var(--text-dim); font-weight: 400; } }
+.edit-tasa { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 14px; background: var(--panel-raised); border: 1px solid var(--line); .botones { display: flex; flex-wrap: wrap; gap: 8px; } small { color: var(--text-dim); } }
+.aviso { padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--text); font-size: 0.82rem; }
+.enlace { background: none; border: 0; min-height: 44px; padding: 0 4px; color: var(--violet-text); font: 600 0.85rem 'Inter', sans-serif; cursor: pointer; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 0.9rem; input { width: 20px; height: 20px; accent-color: var(--violet); } }
+.lote { flex-wrap: wrap; }

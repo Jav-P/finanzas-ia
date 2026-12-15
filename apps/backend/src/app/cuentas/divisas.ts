@@ -3,7 +3,7 @@
 export interface LoteFifo {
   id: string;
   restante: number;
-  tasa: number;
+  tasa: number | null; // null: no se sabe a cuanto se compro
 }
 
 export interface ResultadoFifo {
@@ -23,7 +23,8 @@ export function venderFifo(lotes: LoteFifo[], cantidad: number, tasaVenta: numbe
   for (const lote of lotes) {
     if (falta <= 0) break;
     const usar = Math.min(lote.restante, falta);
-    resultado += usar * (tasaVenta - lote.tasa);
+    // Sin tasa de compra no se puede calcular ganancia: aporta 0.
+    if (lote.tasa != null) resultado += usar * (tasaVenta - lote.tasa);
     consumos.push({ id: lote.id, restante: redondear(lote.restante - usar) });
     falta -= usar;
   }

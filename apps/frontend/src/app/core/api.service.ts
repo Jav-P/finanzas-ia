@@ -346,6 +346,18 @@ export class ApiService {
     return this.http.post<Divisas>(`${API_URL}/divisas/compras`, dto);
   }
 
+  fijarTasaDivisa(moneda: string, valor: number) {
+    return this.http.put<Divisas>(`${API_URL}/divisas/tasa/${moneda}`, { valor });
+  }
+
+  quitarTasaDivisa(moneda: string) {
+    return this.http.delete<Divisas>(`${API_URL}/divisas/tasa/${moneda}`);
+  }
+
+  corregirCompraDivisa(id: string, tasa: number) {
+    return this.http.patch<Divisas>(`${API_URL}/divisas/compras/${id}`, { tasa });
+  }
+
   venderDivisa(dto: VentaDivisaDto) {
     return this.http.post<{ resultado: number; divisas: Divisas }>(`${API_URL}/divisas/ventas`, dto);
   }

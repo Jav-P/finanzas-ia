@@ -35,6 +35,13 @@ export class Divisas {
   protected fecha = hoyIso();
   protected cuentaCop = '';
   protected cuentaDivisa = '';
+  protected sinTasa = false;
+
+  // Edicion de la TRM de hoy (por moneda) y de la tasa de un lote.
+  protected readonly editandoTasa = signal<MonedaExtranjera | null>(null);
+  protected tasaHoyEdit: number | null = null;
+  protected readonly editandoLote = signal<string | null>(null);
+  protected tasaLoteEdit: number | null = null;
 
   protected readonly cuentasCop = computed(() => this.cuentas().filter((c) => c.moneda === 'COP' && ['efectivo', 'ahorros', 'bolsillo'].includes(c.tipo)));
   protected readonly cuentasDivisa = computed(() => this.cuentas().filter((c) => c.moneda === this.moneda && ['efectivo', 'ahorros', 'bolsillo'].includes(c.tipo)));
@@ -61,6 +68,7 @@ export class Divisas {
     this.fecha = hoyIso();
     this.cuentaCop = '';
     this.cuentaDivisa = '';
+    this.sinTasa = false;
   }
 
   protected elegirMoneda(m: MonedaExtranjera): void {
@@ -71,15 +79,16 @@ export class Divisas {
 
   protected guardar(): void {
     const modo = this.modo();
-    if (!modo || !this.cantidad || !this.tasa) return;
+    const omitirTasa = modo === 'comprar' && this.sinTasa;
+    if (!modo || !this.cantidad || (!this.tasa && !omitirTasa)) return;
     this.guardando.set(true);
     const base = {
       moneda: this.moneda,
       cantidad: this.cantidad,
-      tasa: this.tasa,
+      tasa: omitirTasa ? null : this.tasa,
       fecha: this.fecha,
     };
-    const ambas = !!this.cuentaCop && !!this.cuentaDivisa;
+    const ambas = !omitirTasa && !!this.cuentaCop && !!this.cuentaDivisa;
     const falloMsg = (err: HttpErrorResponse) => {
       this.guardando.set(false);
       this.snack.open(err.error?.message ?? 'No se pudo guardar', 'OK', { duration: 5000 });
@@ -91,7 +100,7 @@ export class Divisas {
         .subscribe({ next: (d) => this.listo(d, 'Compra registrada'), error: falloMsg });
     } else {
       this.api
-        .venderDivisa({ ...base, cuentaOrigenId: ambas ? this.cuentaDivisa : null, cuentaDestinoId: ambas ? this.cuentaCop : null })
+        .venderDivisa({ ...base, tasa: this.tasa as number, cuentaOrigenId: ambas ? this.cuentaDivisa : null, cuentaDestinoId: ambas ? this.cuentaCop : null })
         .subscribe({
           next: (r) => {
             const signo = r.resultado >= 0 ? 'Ganaste' : 'Perdiste';
@@ -100,6 +109,38 @@ export class Divisas {
           error: falloMsg,
         });
     }
+  }
+
+  protected editarTasaHoy(r: { moneda: MonedaExtranjera; tasaActual: number }): void {
+    this.editandoTasa.set(r.moneda);
+    this.tasaHoyEdit = Math.round(r.tasaActual * 100) / 100;
+  }
+
+  protected guardarTasaHoy(): void {
+    const m = this.editandoTasa();
+    if (!m || !this.tasaHoyEdit) return;
+    this.api.fijarTasaDivisa(m, this.tasaHoyEdit).subscribe({
+      next: (d) => { this.datos.set(d); this.editandoTasa.set(null); },
+      error: (err: HttpErrorResponse) => this.snack.open(err.error?.message ?? 'No se pudo guardar la TRM', 'OK', { duration: 5000 }),
+    });
+  }
+
+  protected usarMercado(m: MonedaExtranjera): void {
+    this.api.quitarTasaDivisa(m).subscribe((d) => { this.datos.set(d); this.editandoTasa.set(null); });
+  }
+
+  protected editarLote(id: string, tasa: number | null): void {
+    this.editandoLote.set(id);
+    this.tasaLoteEdit = tasa;
+  }
+
+  protected guardarLote(): void {
+    const id = this.editandoLote();
+    if (!id || !this.tasaLoteEdit) return;
+    this.api.corregirCompraDivisa(id, this.tasaLoteEdit).subscribe({
+      next: (d) => { this.datos.set(d); this.editandoLote.set(null); },
+      error: (err: HttpErrorResponse) => this.snack.open(err.error?.message ?? 'No se pudo guardar la TRM', 'OK', { duration: 5000 }),
+    });
   }
 
   private listo(d: DivisasData, mensaje: string): void {

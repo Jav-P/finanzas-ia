@@ -12,13 +12,34 @@
       <div class="tarjeta">
         <div class="fila-cab">
           <strong>{{ r.moneda === 'USD' ? 'Dólares' : 'Euros' }}</strong>
-          <span class="tasa">1 {{ r.moneda }} = ${{ r.tasaActual | number: '1.0-2' }}</span>
+          <button type="button" class="tasa" (click)="editarTasaHoy(r)" aria-label="Editar la TRM de hoy">
+            1 {{ r.moneda }} = ${{ r.tasaActual | number: '1.0-2' }}
+            <small>{{ r.tasaManual ? '(la tuya)' : '(mercado)' }}</small>
+            <mat-icon>edit</mat-icon>
+          </button>
         </div>
+        @if (editandoTasa() === r.moneda) {
+          <div class="edit-tasa">
+            <div class="campo">
+              <label [for]="'th-' + r.moneda">TRM de hoy (COP por {{ r.moneda }})</label>
+              <input [id]="'th-' + r.moneda" type="number" inputmode="decimal" step="0.01" min="0" name="tasaHoy" [(ngModel)]="tasaHoyEdit" />
+              <small>Ponla según la app o casa de cambio donde compras o vendes. Vale solo por hoy.</small>
+            </div>
+            <div class="botones">
+              <button type="button" class="btn" (click)="guardarTasaHoy()" [disabled]="!tasaHoyEdit">Guardar</button>
+              @if (r.tasaManual) { <button type="button" class="btn sec" (click)="usarMercado(r.moneda)">Usar la del mercado</button> }
+              <button type="button" class="btn sec" (click)="editandoTasa.set(null)">Cancelar</button>
+            </div>
+          </div>
+        }
         <div class="grande">{{ r.cantidad | number: '1.0-2' }} <small>{{ r.moneda }}</small></div>
         <div class="dos">
           <span>Pagaste <b><app-monto [valor]="r.pagado" /></b></span>
           <span>Hoy vale <b><app-monto [valor]="r.valorActual" /></b></span>
         </div>
+        @if (r.cantidadSinTasa > 0) {
+          <div class="aviso">{{ r.cantidadSinTasa | number: '1.0-2' }} {{ r.moneda }} sin TRM de compra: no se cuentan en la ganancia. Agrégala abajo en "Compras activas".</div>
+        }
         <div class="res" [class.pos]="r.resultado > 0" [class.neg]="r.resultado < 0">
           {{ r.resultado >= 0 ? 'Ganancia' : 'Pérdida' }} sin vender:
           <b><app-monto [valor]="r.resultado < 0 ? -r.resultado : r.resultado" /></b>
@@ -40,12 +61,30 @@
       <div class="lote">
         <div class="info">
           <strong>{{ l.restante | number: '1.0-2' }} {{ l.moneda }}</strong>
-          <small>{{ l.fecha }} · a ${{ l.tasa | number: '1.0-2' }}</small>
+          <small>
+            {{ l.fecha }} ·
+            @if (l.tasa != null) { a ${{ l.tasa | number: '1.0-2' }} } @else { sin TRM de compra }
+          </small>
         </div>
-        <b [class.pos]="l.resultado > 0" [class.neg]="l.resultado < 0">
-          {{ l.resultado >= 0 ? '+' : '−' }}<app-monto [valor]="l.resultado < 0 ? -l.resultado : l.resultado" />
-        </b>
+        @if (l.tasa != null) {
+          <b [class.pos]="l.resultado > 0" [class.neg]="l.resultado < 0">
+            {{ l.resultado >= 0 ? '+' : '−' }}<app-monto [valor]="l.resultado < 0 ? -l.resultado : l.resultado" />
+          </b>
+        }
+        <button type="button" class="enlace" (click)="editarLote(l.id, l.tasa)">{{ l.tasa != null ? 'Cambiar TRM' : 'Agregar TRM' }}</button>
       </div>
+      @if (editandoLote() === l.id) {
+        <div class="edit-tasa">
+          <div class="campo">
+            <label for="tasa-lote">TRM a la que compraste (COP por {{ l.moneda }})</label>
+            <input id="tasa-lote" type="number" inputmode="decimal" step="0.01" min="0" name="tasaLote" [(ngModel)]="tasaLoteEdit" />
+          </div>
+          <div class="botones">
+            <button type="button" class="btn" (click)="guardarLote()" [disabled]="!tasaLoteEdit">Guardar</button>
+            <button type="button" class="btn sec" (click)="editandoLote.set(null)">Cancelar</button>
+          </div>
+        </div>
+      }
     } @empty {
       <p class="vacio">Aún no has comprado divisas. Registra tu primera compra para seguir cuánto ganas o pierdes.</p>
     }
@@ -72,8 +111,8 @@
 }
 
 @if (modo(); as m) {
-  <div class="hoja-fondo" (click)="modo.set(null)"></div>
-  <form class="hoja" role="dialog" aria-modal="true" [attr.aria-label]="m === 'comprar' ? 'Comprar divisas' : 'Vender divisas'" (ngSubmit)="guardar()">
+  <div class="hoja-fondo" (click)="modo.set(null)">
+  <form class="hoja" role="dialog" aria-modal="true" [attr.aria-label]="m === 'comprar' ? 'Comprar divisas' : 'Vender divisas'" (ngSubmit)="guardar()" (click)="$event.stopPropagation()">
     <span class="asa"></span>
     <div class="hoja-cab">
       <h2>{{ m === 'comprar' ? 'Comprar divisas' : 'Vender divisas' }}</h2>
@@ -89,18 +128,28 @@
       <label>Cantidad ({{ moneda }})</label>
       <input type="number" inputmode="decimal" step="0.01" min="0" name="cantidad" [(ngModel)]="cantidad" required />
     </div>
-    <div class="campo">
-      <label>{{ m === 'comprar' ? 'Tasa a la que compraste (COP)' : 'Tasa a la que vendes (COP)' }}</label>
-      <input type="number" inputmode="decimal" step="0.01" min="0" name="tasa" [(ngModel)]="tasa" required />
-    </div>
+    @if (!(m === 'comprar' && sinTasa)) {
+      <div class="campo">
+        <label>{{ m === 'comprar' ? 'TRM a la que compraste (COP)' : 'TRM a la que vendes (COP)' }}</label>
+        <input type="number" inputmode="decimal" step="0.01" min="0" name="tasa" [(ngModel)]="tasa" required />
+        <small class="nota">Puedes cambiarla: pon la de la app o casa de cambio que usaste.</small>
+      </div>
+    }
+    @if (m === 'comprar') {
+      <label class="check">
+        <input type="checkbox" name="sinTasa" [(ngModel)]="sinTasa" />
+        <span>No recuerdo la TRM de compra (ya los tenía)</span>
+      </label>
+    }
     <div class="campo">
       <label>Fecha</label>
       <input type="date" name="fecha" [(ngModel)]="fecha" required />
     </div>
-    @if (total() > 0) {
+    @if (total() > 0 && !(m === 'comprar' && sinTasa)) {
       <p class="total">{{ m === 'comprar' ? 'Pagas' : 'Recibes' }} ${{ total() | number: '1.0-0' }} COP</p>
     }
 
+    @if (!(m === 'comprar' && sinTasa)) {
     <div class="campo">
       <label>{{ m === 'comprar' ? 'Sale de (cuenta en pesos)' : 'Llega a (cuenta en pesos)' }} — opcional</label>
       <select name="cuentaCop" [(ngModel)]="cuentaCop">
@@ -115,12 +164,15 @@
         @for (c of cuentasDivisa(); track c.id) { <option [value]="c.id">{{ c.nombre }}</option> }
       </select>
     </div>
-    @if (!cuentasDivisa().length) {
+    @if (!cuentasDivisa().length && !sinTasa) {
       <p class="nota">Para mover saldos crea antes una cuenta en {{ moneda }} (Cuentas → Nueva cuenta).</p>
     }
 
-    <button type="submit" class="boton-grande" [disabled]="guardando() || !cantidad || !tasa">
+    }
+
+    <button type="submit" class="boton-grande" [disabled]="guardando() || !cantidad || (!tasa && !(m === 'comprar' && sinTasa))">
       {{ m === 'comprar' ? 'Guardar compra' : 'Guardar venta' }}
     </button>
   </form>
+  </div>
 }

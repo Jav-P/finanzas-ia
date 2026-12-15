@@ -25,4 +25,9 @@ describe('venderFifo', () => {
   it('rechaza vender mas de lo que hay', () => {
     expect(() => venderFifo(lotes, 151, 4000)).toThrow();
   });
+
+  it('los lotes sin tasa no aportan ganancia ni perdida', () => {
+    const r = venderFifo([{ id: 'x', restante: 10, tasa: null }, { id: 'y', restante: 10, tasa: 4000 }], 15, 4100);
+    expect(r.resultado).toBe(500);
+  });
 });

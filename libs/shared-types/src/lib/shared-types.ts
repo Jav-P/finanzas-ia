@@ -625,11 +625,11 @@ export interface DivisaLote {
   moneda: MonedaExtranjera;
   cantidad: number;
   restante: number;
-  tasa: number; // COP pagados por unidad
+  tasa: number | null; // COP pagados por unidad; null si no se recuerda
   fecha: string;
   valorActual: number; // restante x tasa de hoy, en COP
   pagado: number; // restante x tasa de compra, en COP
-  resultado: number; // valorActual - pagado
+  resultado: number; // valorActual - pagado (0 si no hay tasa de compra)
 }
 
 export interface DivisaVenta {
@@ -644,7 +644,9 @@ export interface DivisaVenta {
 export interface DivisaResumen {
   moneda: MonedaExtranjera;
   tasaActual: number;
+  tasaManual: boolean; // true si es la TRM que puso el hogar para hoy
   cantidad: number; // lo que se tiene hoy
+  cantidadSinTasa: number; // parte de la cantidad sin tasa de compra
   pagado: number;
   valorActual: number;
   resultado: number;
@@ -660,7 +662,7 @@ export interface Divisas {
 export interface CompraDivisaDto {
   moneda: MonedaExtranjera;
   cantidad: number;
-  tasa: number;
+  tasa?: number | null; // null/omitida: no se recuerda la TRM de compra
   fecha: string;
   cuentaOrigenId?: string | null; // cuenta en COP de donde sale la plata
   cuentaDestinoId?: string | null; // cuenta en la divisa a donde llega

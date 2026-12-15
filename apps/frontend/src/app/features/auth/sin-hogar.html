@@ -1,11 +1,30 @@
-<mat-card class="auth-card-centered">
-  <mat-card-content>
-    <h2>Todavía no perteneces a ningún hogar</h2>
-    <p>
-      Si alguien te invitó, pídele que te reenvíe el link de invitación.
-      Si quieres empezar de cero, cierra sesión y crea una cuenta nueva
-      con un hogar propio.
-    </p>
-    <button mat-stroked-button (click)="cerrarSesion()">Cerrar sesión</button>
-  </mat-card-content>
-</mat-card>
+<div class="auth-shell">
+  <mat-card class="auth-card-centered">
+    <mat-card-content>
+      <div class="auth-brand">
+        <div class="auth-brand-icon">
+          <mat-icon>savings</mat-icon>
+        </div>
+        <span>Finanzas en pareja</span>
+      </div>
+
+      <h2>Todavía no tienes un hogar</h2>
+      <p>Si tu pareja ya usa la app, pídele el link de invitación y pégalo aquí.</p>
+
+      <form class="form-grid" (ngSubmit)="unirse()">
+        <mat-form-field appearance="outline">
+          <mat-label>Link o código de invitación</mat-label>
+          <input matInput name="codigo" [(ngModel)]="codigo" autocomplete="off" />
+          <mat-icon matPrefix>link</mat-icon>
+        </mat-form-field>
+        @if (error()) {
+          <p class="error-text">{{ error() }}</p>
+        }
+        <button mat-flat-button type="submit" style="width:100%;" [disabled]="!codigo.trim()">Unirme al hogar</button>
+      </form>
+
+      <p class="hint-text">Si quieres un hogar nuevo, cierra sesión y crea una cuenta nueva con el nombre de tu hogar.</p>
+      <button mat-stroked-button (click)="cerrarSesion()">Cerrar sesión</button>
+    </mat-card-content>
+  </mat-card>
+</div>

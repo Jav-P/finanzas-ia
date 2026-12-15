@@ -1,6 +1,14 @@
+<div class="auth-shell">
 @if (invitacion(); as inv) {
   <mat-card class="auth-card-centered">
     <mat-card-content>
+      <div class="auth-brand">
+        <div class="auth-brand-icon">
+          <mat-icon>savings</mat-icon>
+        </div>
+        <span>Finanzas en pareja</span>
+      </div>
+
       <h2>Te invitaron a un hogar</h2>
       <p>
         Te invitaron a unirte al hogar <strong>{{ inv.hogarNombre }}</strong>.
@@ -17,3 +25,4 @@
 @if (error()) {
   <p class="error-text" style="text-align:center;">{{ error() }}</p>
 }
+</div>

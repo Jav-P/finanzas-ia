@@ -8,18 +8,19 @@
         <span>Finanzas en pareja</span>
       </div>
 
-      <h2 style="text-align:center;">Iniciar sesión</h2>
+      <h2 style="text-align:center; margin-bottom:0.25rem;">Bienvenidos de vuelta</h2>
+      <p class="hint-text" style="text-align:center; margin-top:0;">Sus finanzas, en un solo lugar.</p>
 
       <form class="form-grid" (ngSubmit)="ingresar()">
         <mat-form-field appearance="outline">
           <mat-label>Correo</mat-label>
-          <input matInput name="email" type="email" [(ngModel)]="email" required />
+          <input matInput name="email" type="email" autocomplete="email" [(ngModel)]="email" required />
           <mat-icon matPrefix>mail_outline</mat-icon>
         </mat-form-field>
 
         <mat-form-field appearance="outline">
           <mat-label>Contraseña</mat-label>
-          <input matInput name="password" [type]="mostrarPassword() ? 'text' : 'password'" [(ngModel)]="password" required />
+          <input matInput name="password" autocomplete="current-password" [type]="mostrarPassword() ? 'text' : 'password'" [(ngModel)]="password" required />
           <mat-icon matPrefix>lock_outline</mat-icon>
           <button
             mat-icon-button

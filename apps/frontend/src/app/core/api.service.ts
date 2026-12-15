@@ -66,6 +66,10 @@ import type {
   CompraDivisaDto,
   Divisas,
   VentaDivisaDto,
+  FondoTercero,
+  MovimientoTercero,
+  CreateFondoTerceroDto,
+  CreateMovimientoTerceroDto,
 } from '@finanzas-ia/shared-types';
 import { map } from 'rxjs';
 import { API_URL } from './config';
@@ -343,6 +347,30 @@ export class ApiService {
     let params = new HttpParams();
     if (cuentaId) params = params.set('cuentaId', cuentaId);
     return this.http.get<Movimiento[]>(`${API_URL}/movimientos`, { params });
+  }
+
+  fondosTerceros() {
+    return this.http.get<FondoTercero[]>(`${API_URL}/terceros`);
+  }
+
+  crearFondoTercero(dto: CreateFondoTerceroDto) {
+    return this.http.post<FondoTercero[]>(`${API_URL}/terceros`, dto);
+  }
+
+  eliminarFondoTercero(id: string) {
+    return this.http.delete<FondoTercero[]>(`${API_URL}/terceros/${id}`);
+  }
+
+  movimientosTercero(id: string) {
+    return this.http.get<MovimientoTercero[]>(`${API_URL}/terceros/${id}/movimientos`);
+  }
+
+  registrarMovimientoTercero(id: string, dto: CreateMovimientoTerceroDto) {
+    return this.http.post<FondoTercero[]>(`${API_URL}/terceros/${id}/movimientos`, dto);
+  }
+
+  eliminarMovimientoTercero(id: string) {
+    return this.http.delete<FondoTercero[]>(`${API_URL}/terceros/movimientos/${id}`);
   }
 
   divisas() {

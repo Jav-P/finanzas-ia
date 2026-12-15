@@ -1,0 +1,98 @@
+<header class="cab">
+  <h1>Dinero de terceros</h1>
+  <button type="button" class="btn" (click)="creando.set(true)"><mat-icon>add</mat-icon>Nuevo</button>
+</header>
+
+<p class="intro">
+  Plata que entra a tus cuentas pero no es tuya (por ejemplo, arriendos que cobras para otra persona).
+  Se lleva aparte: no cuenta como ingreso ni gasto y se descuenta de tu patrimonio.
+</p>
+
+@if (fondos(); as lista) {
+  @if (lista.length) {
+    <div class="total">
+      <span>Guardas de terceros</span>
+      <b><app-monto [valor]="total()" /></b>
+    </div>
+  }
+
+  @for (f of lista; track f.id) {
+    <section class="fondo">
+      <button type="button" class="cabecera" (click)="alternar(f)" [attr.aria-expanded]="abierto() === f.id">
+        <div class="info">
+          <strong>{{ f.nombre }}</strong>
+          <small>
+            @if (f.montoEsperado) { Fijo: ${{ f.montoEsperado | number: '1.0-0' }}@if (f.diaPago) { · día {{ f.diaPago }} } } @else { Sin monto fijo }
+          </small>
+        </div>
+        <div class="saldo"><b><app-monto [valor]="f.saldo" /></b><small>guardado</small></div>
+        <mat-icon>{{ abierto() === f.id ? 'expand_less' : 'expand_more' }}</mat-icon>
+      </button>
+
+      @if (f.pendienteMes) {
+        <div class="aviso">Este mes todavía no registras la entrada de ${{ f.montoEsperado | number: '1.0-0' }}.</div>
+      }
+
+      <div class="botones">
+        <button type="button" class="btn" (click)="abrirHoja(f, 'entrada')">Registrar entrada</button>
+        <button type="button" class="btn sec" (click)="abrirHoja(f, 'salida')">Registrar salida</button>
+      </div>
+
+      @if (abierto() === f.id) {
+        <div class="movs">
+          @for (m of movimientos(); track m.id) {
+            <div class="mov">
+              <div class="info">
+                <strong>{{ m.descripcion }}</strong>
+                <small>{{ m.fecha }}</small>
+              </div>
+              <b [class.ok]="m.tipo === 'entrada'" [class.neg]="m.tipo === 'salida'">{{ m.tipo === 'entrada' ? '+' : '−' }}<app-monto [valor]="m.monto" /></b>
+              <button type="button" class="icono-btn" (click)="quitarMovimiento(m)" aria-label="Eliminar movimiento"><mat-icon>delete</mat-icon></button>
+            </div>
+          } @empty {
+            <p class="vacio">Sin movimientos todavía.</p>
+          }
+          <button type="button" class="enlace rojo" (click)="quitarFondo(f)">Eliminar este fondo</button>
+        </div>
+      }
+    </section>
+  } @empty {
+    <p class="vacio">Aún no tienes dinero de terceros. Crea uno, por ejemplo "Arriendos de [nombre]".</p>
+  }
+} @else {
+  <div class="esqueleto"></div>
+}
+
+@if (creando()) {
+  <div class="hoja-fondo" (click)="creando.set(false)">
+    <form class="hoja" role="dialog" aria-modal="true" aria-label="Nuevo dinero de terceros" (ngSubmit)="crear()" (click)="$event.stopPropagation()">
+      <span class="asa"></span>
+      <div class="hoja-cab"><h2>Nuevo dinero de terceros</h2><button type="button" class="icono-btn" (click)="creando.set(false)" aria-label="Cerrar"><mat-icon>close</mat-icon></button></div>
+      <div class="campo"><label for="t-nombre">¿De quién o de qué es?</label><input id="t-nombre" name="nombre" maxlength="80" placeholder="Arriendos de mamá" [(ngModel)]="nombre" required /></div>
+      <div class="campo"><label for="t-esp">Entrada fija mensual (opcional)</label><input id="t-esp" appMonto inputmode="numeric" name="esperado" [(ngModel)]="esperado" /></div>
+      <div class="campo"><label for="t-dia">Día del mes en que llega (opcional)</label><input id="t-dia" type="number" min="1" max="31" name="dia" [(ngModel)]="diaPago" /></div>
+      <button type="submit" class="boton-grande" [disabled]="guardando() || !nombre.trim()">Crear</button>
+    </form>
+  </div>
+}
+
+@if (hoja(); as h) {
+  <div class="hoja-fondo" (click)="hoja.set(null)">
+    <form class="hoja" role="dialog" aria-modal="true" [attr.aria-label]="h.tipo === 'entrada' ? 'Registrar entrada' : 'Registrar salida'" (ngSubmit)="guardar()" (click)="$event.stopPropagation()">
+      <span class="asa"></span>
+      <div class="hoja-cab"><h2>{{ h.tipo === 'entrada' ? 'Entrada' : 'Salida' }} · {{ h.fondo.nombre }}</h2><button type="button" class="icono-btn" (click)="hoja.set(null)" aria-label="Cerrar"><mat-icon>close</mat-icon></button></div>
+      <div class="campo"><label for="h-monto">Monto</label><input id="h-monto" appMonto inputmode="numeric" name="monto" [(ngModel)]="monto" required /></div>
+      <div class="campo"><label for="h-fecha">Fecha</label><input id="h-fecha" type="date" name="fecha" [(ngModel)]="fecha" required /></div>
+      <div class="campo"><label for="h-desc">Descripción (opcional)</label><input id="h-desc" name="desc" maxlength="120" [placeholder]="h.tipo === 'entrada' ? 'Arriendo apto 301' : 'Giro al dueño'" [(ngModel)]="descripcion" /></div>
+      <div class="campo">
+        <label for="h-cuenta">{{ h.tipo === 'entrada' ? 'Entró a la cuenta' : 'Salió de la cuenta' }} (opcional)</label>
+        <select id="h-cuenta" name="cuenta" [(ngModel)]="cuentaId">
+          <option value="">No mover el saldo de ninguna cuenta</option>
+          @for (c of cuentasDeposito(); track c.id) { <option [value]="c.id">{{ c.nombre }}</option> }
+        </select>
+        <small class="nota">Si eliges una cuenta, su saldo sube o baja con este movimiento. Si ya actualizaste el saldo a mano, déjalo sin cuenta.</small>
+      </div>
+      <button type="submit" class="boton-grande" [disabled]="guardando() || !monto">Guardar</button>
+    </form>
+  </div>
+}

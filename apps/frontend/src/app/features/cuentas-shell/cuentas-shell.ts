@@ -10,6 +10,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
       <a routerLink="/cuentas/lista" routerLinkActive="on">Cuentas</a>
       <a routerLink="/cuentas/divisas" routerLinkActive="on">Divisas</a>
       <a routerLink="/cuentas/creditos" routerLinkActive="on">Créditos</a>
+      <a routerLink="/cuentas/terceros" routerLinkActive="on">Terceros</a>
     </nav>
     <router-outlet />
   `,

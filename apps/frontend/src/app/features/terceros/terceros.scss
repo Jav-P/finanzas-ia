@@ -1,0 +1,17 @@
+:host { display: flex; flex-direction: column; gap: 14px; }
+.cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; h1 { margin: 0; font-size: 1.7rem; } }
+.intro { margin: 0; color: var(--text-dim); font-size: 0.9rem; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1.5px solid var(--violet); background: var(--violet); color: #fff; font: 600 0.9rem 'Inter', sans-serif; cursor: pointer; &.sec { background: none; color: var(--violet-text); } mat-icon { font-size: 18px; width: 18px; height: 18px; } }
+.total { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-radius: 16px; background: var(--tint-violet); b { font: 700 1.4rem 'Space Grotesk', sans-serif; } }
+.fondo { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); }
+.cabecera { display: flex; align-items: center; gap: 12px; width: 100%; background: none; border: 0; padding: 0; color: inherit; text-align: left; cursor: pointer; min-height: 44px; }
+.info { flex: 1; min-width: 0; display: flex; flex-direction: column; strong { overflow-wrap: anywhere; } small { color: var(--text-dim); } }
+.saldo { display: flex; flex-direction: column; align-items: flex-end; b { font-size: 1.15rem; } small { color: var(--text-dim); } }
+.aviso { padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--warn) 16%, transparent); font-size: 0.85rem; }
+.botones { display: flex; gap: 8px; flex-wrap: wrap; .btn { flex: 1 1 140px; } }
+.movs { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 10px; }
+.mov { display: flex; align-items: center; gap: 10px; .ok { color: var(--ok); } .neg { color: var(--danger); } }
+.vacio { color: var(--text-dim); margin: 0; }
+.enlace { align-self: flex-start; background: none; border: 0; min-height: 44px; font: 600 0.85rem 'Inter', sans-serif; cursor: pointer; &.rojo { color: var(--danger); } }
+.nota { color: var(--text-dim); font-size: 0.8rem; }
+.esqueleto { height: 120px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); }

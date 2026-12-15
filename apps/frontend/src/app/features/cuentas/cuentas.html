@@ -25,7 +25,7 @@
       </div>
       <div class="patrimonio-lineas">
         <div class="patrimonio-linea">
-          <span>Disponible</span>
+          <span>Disponible (nuestro)</span>
           <b class="mono">{{ p.disponible | number: '1.0-0' }}</b>
         </div>
         <div class="patrimonio-linea">
@@ -45,6 +45,12 @@
           <b class="mono">{{ p.deudaCreditos | number: '1.0-0' }}</b>
         </div>
       </div>
+      @if (p.dineroDeTerceros > 0) {
+        <p class="hint-text">
+          No incluye {{ p.dineroDeTerceros | number: '1.0-0' }} que guardas de terceros
+          (<a class="auth-link" routerLink="/cuentas/terceros">ver</a>): están en tus cuentas, pero no son tuyos.
+        </p>
+      }
       @if (p.creditosSinSaldo > 0) {
         <p class="hint-text">
           {{ p.creditosSinSaldo }} {{ p.creditosSinSaldo === 1 ? 'crédito no tiene' : 'créditos no tienen' }}

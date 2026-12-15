@@ -268,6 +268,26 @@ export class MovimientosService {
     return toMovimiento(data);
   }
 
+  // Entrada o salida de una cuenta por dinero de terceros (arriendos de
+  // otra persona, etc.): mueve el saldo de la cuenta sin ser ingreso ni
+  // gasto del hogar.
+  async registrarDeTercero(m: { hogarId: string; cuentaId: string; entrada: boolean; monto: number; fecha: string; descripcion: string }): Promise<string> {
+    const mov = await this.registrar({
+      hogarId: m.hogarId,
+      fecha: m.fecha,
+      tipo: m.entrada ? 'ingreso' : 'gasto',
+      destinoId: m.entrada ? m.cuentaId : null,
+      origenId: m.entrada ? null : m.cuentaId,
+      monto: m.monto,
+      descripcion: m.descripcion,
+    });
+    return mov.id;
+  }
+
+  async eliminarMovimientoDeTercero(id: string): Promise<void> {
+    await this.eliminarPorId(id);
+  }
+
   private async eliminarPorId(id: string): Promise<void> {
     const { error } = await this.supabase.client.rpc('eliminar_movimiento', { p_id: id });
     throwIfError(error);

@@ -111,7 +111,9 @@ export class CuentasService {
     const aCop = (c: Cuenta) => (c.moneda === 'COP' ? c.saldo : c.saldo * (tasas[c.moneda as 'USD' | 'EUR'] || 0));
     const sumar = (tipos: string[]) =>
       cuentas.filter((c) => tipos.includes(c.tipo)).reduce((suma, c) => suma + aCop(c), 0);
-    const disponible = sumar(TIPOS_DISPONIBLES);
+    const dineroDeTerceros = await this.dineroDeTerceros(hogarId);
+    // La plata de terceros esta en nuestras cuentas pero no es nuestra.
+    const disponible = sumar(TIPOS_DISPONIBLES) - dineroDeTerceros;
     const inversiones = sumar(['inversion']);
     const bienes = sumar(['bien']);
     const deudaTarjetas = sumar(['tarjeta_credito']);
@@ -129,6 +131,7 @@ export class CuentasService {
 
     return {
       disponible,
+      dineroDeTerceros,
       inversiones,
       bienes,
       deudaTarjetas,
@@ -136,6 +139,15 @@ export class CuentasService {
       creditosSinSaldo: (creditos ?? []).length - conSaldo.length,
       patrimonioNeto: disponible + inversiones + bienes - deudaTarjetas - deudaCreditos,
     };
+  }
+
+  private async dineroDeTerceros(hogarId: string): Promise<number> {
+    const { data, error } = await this.supabase.client
+      .from('terceros_movimientos')
+      .select('tipo, monto')
+      .eq('hogar_id', hogarId);
+    throwIfError(error);
+    return (data ?? []).reduce((s: number, m: any) => s + (m.tipo === 'entrada' ? 1 : -1) * Number(m.monto), 0);
   }
 
   // Guarda (o reescribe) el patrimonio del mes en curso. Lo llama el cron

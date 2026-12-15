@@ -6,6 +6,7 @@ import { GestionDetalle } from './features/gestion/gestion-detalle';
 import { Pagos } from './features/pagos/pagos';
 import { DineroShell } from './features/dinero/dinero-shell';
 import { Divisas } from './features/divisas/divisas';
+import { Terceros } from './features/terceros/terceros';
 import { CuentasShell } from './features/cuentas-shell/cuentas-shell';
 import { SubirPago } from './features/subir-pago/subir-pago';
 import { ObligacionForm } from './features/obligaciones/obligacion-form';
@@ -61,6 +62,7 @@ export const appRoutes: Route[] = [
       { path: '', pathMatch: 'full', redirectTo: 'lista' },
       { path: 'lista', component: Cuentas },
       { path: 'divisas', component: Divisas },
+      { path: 'terceros', component: Terceros },
       { path: 'creditos', component: Creditos },
     ],
   },

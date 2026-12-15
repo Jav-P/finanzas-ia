@@ -360,7 +360,8 @@ export interface UpdateCuentaDto {
 }
 
 export interface Patrimonio {
-  disponible: number; // efectivo + ahorros + bolsillos (convertido a COP)
+  disponible: number; // efectivo + ahorros + bolsillos (COP), sin el dinero de terceros
+  dineroDeTerceros: number; // plata en las cuentas que no es del hogar (ya descontada)
   inversiones: number;
   bienes: number;
   deudaTarjetas: number;
@@ -679,4 +680,40 @@ export interface VentaDivisaDto {
   fecha: string;
   cuentaOrigenId?: string | null; // cuenta en la divisa de donde sale
   cuentaDestinoId?: string | null; // cuenta en COP a donde llega
+}
+
+// Dinero de terceros: plata en nuestras cuentas que no nos pertenece.
+export interface FondoTercero {
+  id: string;
+  nombre: string;
+  montoEsperado: number | null; // entrada fija mensual
+  diaPago: number | null;
+  activo: boolean;
+  saldo: number; // entradas - salidas: lo que estamos guardando
+  entradasMes: number;
+  pendienteMes: boolean; // hay monto esperado y no se ha registrado la entrada del mes
+}
+
+export interface MovimientoTercero {
+  id: string;
+  fondoId: string;
+  tipo: 'entrada' | 'salida';
+  monto: number;
+  fecha: string;
+  descripcion: string;
+  cuentaId: string | null;
+}
+
+export interface CreateFondoTerceroDto {
+  nombre: string;
+  montoEsperado?: number | null;
+  diaPago?: number | null;
+}
+
+export interface CreateMovimientoTerceroDto {
+  tipo: 'entrada' | 'salida';
+  monto: number;
+  fecha: string;
+  descripcion?: string;
+  cuentaId?: string | null; // si se pone, tambien mueve el saldo de esa cuenta
 }

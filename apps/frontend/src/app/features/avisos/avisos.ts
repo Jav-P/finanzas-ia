@@ -25,7 +25,18 @@ import { PushService } from '../../core/push.service';
       } @else if (push.bloqueado()) {
         <div class="caja">
           <mat-icon>block</mat-icon>
-          <p>Bloqueaste las notificaciones para este sitio. Actívalas desde los ajustes del navegador y vuelve aquí.</p>
+          <div>
+            <p><strong>Las notificaciones están bloqueadas para este sitio.</strong> El navegador no deja que la app las pida otra vez; hay que permitirlas una vez a mano:</p>
+            <ol>
+              <li>Toca el candado junto a la dirección (arriba en Chrome).</li>
+              <li>Toca <strong>Permisos</strong> → <strong>Notificaciones</strong>.</li>
+              <li>Cámbialo a <strong>Permitir</strong>.</li>
+              <li>Vuelve aquí y toca el botón de abajo.</li>
+            </ol>
+          </div>
+        </div>
+        <div class="acciones">
+          <button mat-flat-button type="button" (click)="comprobar()">Ya lo permití, comprobar</button>
         </div>
       } @else if (push.activo()) {
         <div class="caja ok">
@@ -58,6 +69,7 @@ import { PushService } from '../../core/push.service';
       .caja { display: flex; gap: 12px; align-items: flex-start; padding: 16px; border-radius: 16px; border: 1px solid rgba(128, 128, 128, 0.3); }
       .caja p { margin: 0; }
       .caja.ok { border-color: #0b6b57; }
+      ol { margin: 8px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
       .acciones { display: flex; flex-direction: column; gap: 10px; }
       .acciones button { min-height: 48px; }
     `,
@@ -77,6 +89,14 @@ export class Avisos implements OnInit {
       if (this.push.activo()) await this.push.probar();
     } catch (e) {
       this.notification.error(e instanceof Error ? e.message : 'No se pudieron activar los avisos');
+    }
+  }
+
+  protected async comprobar(): Promise<void> {
+    try {
+      await this.push.cargarEstado();
+    } catch {
+      this.notification.error('No se pudo consultar el estado de los avisos');
     }
   }
 

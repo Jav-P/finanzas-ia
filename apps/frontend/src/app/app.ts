@@ -5,11 +5,13 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { filter } from 'rxjs';
 import { SessionService } from './core/session.service';
 import { NotificationService } from './core/notification.service';
+import { PushService } from './core/push.service';
+import { InvitacionAvisos } from './core/invitacion-avisos';
 
 const RUTAS_MENU_MAS = ['/analisis', '/cuentas', '/ingresos', '/creditos', '/comprobantes', '/catalogos', '/invitar', '/avisos', '/cambiar-password'];
 
 @Component({
-  imports: [RouterModule, MatIconModule],
+  imports: [RouterModule, MatIconModule, InvitacionAvisos],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -17,6 +19,7 @@ const RUTAS_MENU_MAS = ['/analisis', '/cuentas', '/ingresos', '/creditos', '/com
 export class App {
   protected readonly session = inject(SessionService);
   protected readonly notification = inject(NotificationService);
+  private readonly push = inject(PushService);
   private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
 
@@ -30,6 +33,10 @@ export class App {
         this.snackBar.open(mensaje, 'Cerrar', { duration: 6000 });
         this.notification.cerrar();
       }
+    });
+
+    effect(() => {
+      if (this.session.usuario()?.hogarId) this.push.cargarEstado().catch(() => undefined);
     });
 
     effect(() => {

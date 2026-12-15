@@ -29,6 +29,20 @@ export class PushService {
   // En iPhone solo funciona con la app instalada; en Android basta Chrome.
   readonly instalada = window.matchMedia('(display-mode: standalone)').matches;
 
+  // Invitacion en la parte de arriba de la app mientras no tengan avisos.
+  // "Ahora no" la oculta 7 dias (no se vuelve a molestar cada visita).
+  readonly invitacionVisible = signal(false);
+
+  descartarInvitacion(): void {
+    localStorage.setItem('avisos-descartado', String(Date.now()));
+    this.invitacionVisible.set(false);
+  }
+
+  private invitacionDescartada(): boolean {
+    const t = Number(localStorage.getItem('avisos-descartado') ?? 0);
+    return Date.now() - t < 7 * 24 * 60 * 60 * 1000;
+  }
+
   async cargarEstado(): Promise<void> {
     this.bloqueado.set(this.soportado && Notification.permission === 'denied');
     const estado = await firstValueFrom(this.http.get<EstadoPush>(`${API_URL}/push/estado`));
@@ -37,6 +51,7 @@ export class PushService {
     const registro = await navigator.serviceWorker.getRegistration();
     const local = registro ? await registro.pushManager.getSubscription() : null;
     this.activo.set(estado.activado && !!local);
+    this.invitacionVisible.set(estado.disponible && !this.activo() && !this.invitacionDescartada());
   }
 
   async activar(): Promise<void> {
@@ -53,6 +68,7 @@ export class PushService {
         (await registro.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: aUint8(estado.clavePublica) }));
       await firstValueFrom(this.http.post(`${API_URL}/push/suscribir`, suscripcion.toJSON()));
       this.activo.set(true);
+      this.invitacionVisible.set(false);
     } finally {
       this.cargando.set(false);
     }

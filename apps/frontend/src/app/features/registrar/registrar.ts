@@ -62,7 +62,7 @@ export class Registrar {
 
   protected readonly listaCategorias = computed(() => this.categorias());
   protected esTarjeta(): boolean {
-    return this.tipo === 'gasto' && this.todasCuentas().find((c) => c.id === this.cuentaId)?.tipo === 'tarjeta_credito';
+    return (this.tipo === 'gasto' || this.tipo === 'pago') && this.todasCuentas().find((c) => c.id === this.cuentaId)?.tipo === 'tarjeta_credito';
   }
 
   protected readonly cuentasPago = computed(() => this.todasCuentas().filter((c) => esCuentaDePago(c) && c.moneda === 'COP'));
@@ -196,7 +196,7 @@ export class Registrar {
         .subscribe({ next: terminar, error: fallar });
     } else if (this.tipo === 'pago') {
       this.api
-        .registrarPago(this.instanciaId, { usuarioPagoId: usuario.id, fechaPago: this.fecha, montoPagado: monto, cuentaId: this.cuentaId || null })
+        .registrarPago(this.instanciaId, { usuarioPagoId: usuario.id, fechaPago: this.fecha, montoPagado: monto, cuentaId: this.cuentaId || null, cuotas: this.esTarjeta() ? this.cuotas : 1 })
         .subscribe({ next: terminar, error: fallar });
     } else {
       this.api

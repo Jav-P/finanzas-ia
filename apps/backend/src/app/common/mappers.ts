@@ -84,6 +84,7 @@ export function toPago(row: any): Pago {
     montoPagado: row.monto_pagado,
     urlComprobante: row.url_comprobante,
     cuentaId: row.cuenta_id ?? null,
+    cuotas: row.cuotas ?? 1,
     createdAt: row.created_at,
   };
 }

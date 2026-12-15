@@ -50,6 +50,20 @@ import { SessionService } from '../../core/session.service';
             </select>
           </div>
 
+          @if (esTarjeta()) {
+            <div class="campo">
+              <label for="cuotas-pago">¿En cuántas cuotas?</label>
+              <select id="cuotas-pago" [(ngModel)]="cuotas" name="cuotas">
+                @for (n of opcionesCuotas; track n) {
+                  <option [ngValue]="n">{{ n === 1 ? 'De contado (1 cuota)' : n + ' cuotas' }}</option>
+                }
+              </select>
+              @if (cuotas > 1 && monto) {
+                <small class="nota">≈ {{ monto / cuotas | number: '1.0-0' }} por cuota, en cada corte de la tarjeta.</small>
+              }
+            </div>
+          }
+
           <div class="campo">
             <span class="etiqueta">Comprobante (opcional)</span>
             <label class="foto">
@@ -71,6 +85,7 @@ import { SessionService } from '../../core/session.service';
       .resumen { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 14px; background: var(--tint-violet); }
       .resumen span { color: var(--text-dim); font-size: 0.85rem; }
       .foto { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1.5px dashed var(--line-strong); color: var(--text-dim); cursor: pointer; }
+      .nota { color: var(--text-dim); font-size: 0.8rem; }
       .foto span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     `,
   ],
@@ -84,6 +99,8 @@ export class Pagar {
 
   protected monto: number | null = null;
   protected cuentaId = '';
+  protected cuotas = 1;
+  protected readonly opcionesCuotas = [1, 2, 3, 4, 6, 9, 12, 18, 24, 36, 48];
   protected readonly archivo = signal<File | null>(null);
   protected readonly guardando = signal(false);
   private readonly todasCuentas = signal<Cuenta[]>([]);
@@ -95,9 +112,14 @@ export class Pagar {
       if (!i) return;
       this.monto = i.saldoPendienteDePago;
       this.cuentaId = '';
+      this.cuotas = 1;
       this.archivo.set(null);
       this.api.cuentas().subscribe((c) => this.todasCuentas.set(c));
     });
+  }
+
+  protected esTarjeta(): boolean {
+    return this.todasCuentas().find((c) => c.id === this.cuentaId)?.tipo === 'tarjeta_credito';
   }
 
   protected elegirArchivo(e: Event): void {
@@ -114,7 +136,7 @@ export class Pagar {
     if (!i || !usuario || !this.monto) return;
     this.guardando.set(true);
     this.api
-      .registrarPago(i.id, { usuarioPagoId: usuario.id, fechaPago: hoyIso(), montoPagado: this.monto, cuentaId: this.cuentaId || null }, this.archivo())
+      .registrarPago(i.id, { usuarioPagoId: usuario.id, fechaPago: hoyIso(), montoPagado: this.monto, cuentaId: this.cuentaId || null, cuotas: this.esTarjeta() ? this.cuotas : 1 }, this.archivo())
       .subscribe({
         next: () => {
           this.guardando.set(false);

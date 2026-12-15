@@ -39,6 +39,14 @@ export class TarjetasService {
           .gte('fecha', desde)
       : { data: [] as any[] };
 
+    const { data: pagos } = tarjetas.length
+      ? await this.supabase.client
+          .from('pagos')
+          .select('cuenta_id, fecha_pago, monto_pagado, cuotas')
+          .in('cuenta_id', tarjetas.map((t) => t.id))
+          .gte('fecha_pago', desde)
+      : { data: [] as any[] };
+
     return tarjetas.map((c) => ({
         cuentaId: c.id,
         cupoTotal: c.cupoTotal,
@@ -50,7 +58,12 @@ export class TarjetasService {
             ? proyectarCobros(
                 (gastos ?? [])
                   .filter((g: any) => g.cuenta_id === c.id)
-                  .map((g: any) => ({ fecha: g.fecha, montoTotal: Number(g.monto_total), cuotas: g.cuotas ?? 1 })),
+                  .map((g: any) => ({ fecha: g.fecha, montoTotal: Number(g.monto_total), cuotas: g.cuotas ?? 1 }))
+                  .concat(
+                    (pagos ?? [])
+                      .filter((p: any) => p.cuenta_id === c.id)
+                      .map((p: any) => ({ fecha: p.fecha_pago, montoTotal: Number(p.monto_pagado), cuotas: p.cuotas ?? 1 })),
+                  ),
                 c.diaCorte,
                 hoy,
               )

@@ -51,6 +51,12 @@ export class ObligacionDetalle implements OnInit {
   protected montoPagado: number | null = null;
   protected archivo: File | null = null;
   protected cuentaId = '';
+  protected cuotas = 1;
+  protected readonly opcionesCuotas = [1, 2, 3, 4, 6, 9, 12, 18, 24, 36, 48];
+
+  protected esTarjeta(): boolean {
+    return this.cuentas().find((c) => c.id === this.cuentaId)?.tipo === 'tarjeta_credito';
+  }
 
   protected readonly noEncontrada = signal(false);
 
@@ -90,7 +96,7 @@ export class ObligacionDetalle implements OnInit {
     this.api
       .registrarPago(
         instancia.id,
-        { usuarioPagoId: usuarioId, fechaPago, montoPagado: this.montoPagado, cuentaId: this.cuentaId || null },
+        { usuarioPagoId: usuarioId, fechaPago, montoPagado: this.montoPagado, cuentaId: this.cuentaId || null, cuotas: this.esTarjeta() ? this.cuotas : 1 },
         this.archivo,
       )
       .subscribe({

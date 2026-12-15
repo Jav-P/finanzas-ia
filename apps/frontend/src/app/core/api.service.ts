@@ -233,6 +233,7 @@ export class ApiService {
     form.set('fechaPago', dto.fechaPago);
     form.set('montoPagado', String(dto.montoPagado));
     if (dto.cuentaId) form.set('cuentaId', dto.cuentaId);
+    if (dto.cuotas && dto.cuotas > 1) form.set('cuotas', String(dto.cuotas));
     if (comprobante) form.set('comprobante', comprobante);
     return this.http.post<Pago>(`${API_URL}/instancias/${instanciaId}/pago`, form);
   }

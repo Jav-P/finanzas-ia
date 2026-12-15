@@ -141,6 +141,7 @@ export interface Pago {
   montoPagado: number;
   urlComprobante: string | null; // null = se marco como pagado sin foto
   cuentaId: string | null; // cuenta de la que salio la plata, si se registro
+  cuotas: number; // en cuantas cuotas, si se pago con tarjeta de credito
   createdAt: string;
 }
 
@@ -214,6 +215,7 @@ export interface RegistrarPagoDto {
   fechaPago: string;
   montoPagado: number;
   cuentaId?: string | null;
+  cuotas?: number; // solo si se paga con tarjeta de credito
 }
 
 // --- Fase 2: ingresos, gastos variables, presupuestos ---

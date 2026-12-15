@@ -103,6 +103,16 @@
               </mat-select>
             </mat-form-field>
           }
+          @if (esTarjeta()) {
+            <mat-form-field appearance="outline">
+              <mat-label>¿En cuántas cuotas?</mat-label>
+              <mat-select name="cuotas" [(ngModel)]="cuotas">
+                @for (n of opcionesCuotas; track n) {
+                  <mat-option [value]="n">{{ n === 1 ? 'De contado (1 cuota)' : n + ' cuotas' }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          }
           <label class="file-field">
             Comprobante (imagen o PDF)
             <input name="comprobante" type="file" accept="image/*,.pdf" (change)="onArchivoSeleccionado($event)" required />

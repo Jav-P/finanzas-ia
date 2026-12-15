@@ -135,6 +135,7 @@ export class InstanciasService {
         monto_pagado: dto.montoPagado,
         url_comprobante: path,
         cuenta_id: dto.cuentaId ?? null,
+        cuotas: await this.cuotasValidas(hogarId, dto.cuentaId, dto.cuotas),
       })
       .select()
       .single();
@@ -187,6 +188,20 @@ export class InstanciasService {
   // Elimina un comprobante puntual (y su archivo en Storage). Si la
   // instancia estaba marcada pagado (porque este comprobante era el que
   // completaba el total), vuelve a pendiente.
+  // Las cuotas solo aplican si se paga con tarjeta de credito (1..60).
+  private async cuotasValidas(hogarId: string, cuentaId: string | null | undefined, cuotas?: number | null): Promise<number> {
+    const n = Math.round(Number(cuotas ?? 1));
+    if (!cuentaId || !Number.isFinite(n) || n <= 1) return 1;
+    const { data, error } = await this.supabase.client
+      .from('cuentas')
+      .select('tipo')
+      .eq('id', cuentaId)
+      .eq('hogar_id', hogarId)
+      .maybeSingle();
+    throwIfError(error);
+    return data?.tipo === 'tarjeta_credito' ? Math.min(60, n) : 1;
+  }
+
   // El estimado de una obligacion variable pasa a ser el promedio de
   // sus ultimas 3 cuotas pagadas, para que la proxima ya salga cercana.
   private async actualizarEstimado(obligacionId: string): Promise<void> {

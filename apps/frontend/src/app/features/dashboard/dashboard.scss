@@ -40,7 +40,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, transparent, rgba(237, 235, 245, 0.08), transparent);
+    background: linear-gradient(90deg, transparent, var(--tint-text), transparent);
     animation: skeleton-shimmer 1.4s ease-in-out infinite;
   }
 }
@@ -80,7 +80,7 @@
 }
 
 .hero-total {
-  background: linear-gradient(160deg, #1a1530 0%, #150f22 55%, #170f2a 100%);
+  background: linear-gradient(160deg, var(--panel-raised) 0%, var(--panel) 100%);
 
   &::after {
     content: '';
@@ -88,7 +88,7 @@
     inset: -40% -20% auto auto;
     width: 220px;
     height: 220px;
-    background: radial-gradient(circle, rgba(138, 77, 255, 0.35), transparent 70%);
+    background: radial-gradient(circle, color-mix(in srgb, var(--violet) 35%, transparent), transparent 70%);
     filter: blur(10px);
   }
 }
@@ -509,7 +509,7 @@
 .urgency-track {
   height: 6px;
   border-radius: 999px;
-  background: rgba(237, 235, 245, 0.06);
+  background: var(--tint-text);
   overflow: hidden;
 }
 
@@ -527,7 +527,7 @@
 
   &.due {
     background: linear-gradient(90deg, var(--violet), var(--magenta));
-    box-shadow: 0 0 10px rgba(239, 78, 227, 0.5);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--magenta) 50%, transparent);
   }
 }
 
@@ -537,8 +537,8 @@
   gap: 0.35rem;
   color: var(--text-faint);
   font-size: 0.78rem;
-  background: rgba(51, 230, 224, 0.08);
-  border: 1px solid rgba(51, 230, 224, 0.2);
+  background: var(--tint-cyan);
+  border: 1px solid color-mix(in srgb, var(--cyan) 25%, transparent);
   padding: 0.3rem 0.7rem;
   border-radius: 999px;
   width: fit-content;

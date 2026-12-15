@@ -8,7 +8,7 @@ import { NotificationService } from './core/notification.service';
 import { PushService } from './core/push.service';
 import { InvitacionAvisos } from './core/invitacion-avisos';
 
-const RUTAS_MENU_MAS = ['/analisis', '/cuentas', '/ingresos', '/creditos', '/comprobantes', '/catalogos', '/invitar', '/avisos', '/cambiar-password'];
+const RUTAS_MENU_MAS = ['/analisis', '/cuentas', '/ingresos', '/creditos', '/comprobantes', '/catalogos', '/invitar', '/avisos', '/apariencia', '/cambiar-password'];
 
 @Component({
   imports: [RouterModule, MatIconModule, InvitacionAvisos],

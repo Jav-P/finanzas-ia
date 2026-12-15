@@ -9,7 +9,7 @@ html {
   height: 100%;
   @include mat.theme((
     color: (
-      theme-type: dark,
+      theme-type: color-scheme,
       primary: mat.$violet-palette,
       tertiary: mat.$magenta-palette,
     ),
@@ -24,51 +24,110 @@ html {
 // redeclare the ones that matter with exact brand hex. `:root` outranks the
 // `html { }` selector the mixin writes into, so these always win.
 :root {
-  --bg: #08070c;
-  --panel: #130f1e;
-  --panel-raised: #1a1530;
-  --panel-hover: #211a3a;
-  --line: rgba(237, 235, 245, 0.08);
-  --line-strong: #362d52;
-  --text: #edebf5;
-  --text-dim: #9c94b8;
-  --text-faint: #635c7f;
-  --cyan: #33e6e0;
-  --violet: #8a4dff;
-  --violet-deep: #6229a6;
-  --magenta: #ef4ee3;
-  --danger: #ff5a7a;
   --radius: 14px;
   --radius-sm: 9px;
+  --violet: #5b3fd0;
+  --violet-deep: #4630a8;
+  --magenta: #0e7490; // petroleo: segundo color de la marca (degradados y detalles)
+}
+
+// Oscuro (por defecto)
+@mixin tema-oscuro {
+  color-scheme: dark;
+  --bg: #0f1217;
+  --panel: #1a1e26;
+  --panel-raised: #232834;
+  --panel-hover: #2a303b;
+  --sidebar: #12161c;
+  --line: #2b313c;
+  --line-strong: #3a4150;
+  --text: #eceff4;
+  --text-dim: #9aa3b2;
+  --text-faint: #6c7585;
+  --cyan: #4fc3de;
+  --violet-text: #b0a2ff;
+  --danger: #ff8f85;
+  --ok: #4ade9a;
+  --warn: #f5b84a;
+  --scrim: rgba(5, 6, 10, 0.7);
+  --shadow: rgba(0, 0, 0, 0.5);
+}
+
+// Claro
+@mixin tema-claro {
+  color-scheme: light;
+  --bg: #f5f2ea;
+  --panel: #ffffff;
+  --panel-raised: #faf8f2;
+  --panel-hover: #f0ece2;
+  --sidebar: #ffffff;
+  --line: #e4dfd3;
+  --line-strong: #cfc9ba;
+  --text: #17211f;
+  --text-dim: #5b6764;
+  --text-faint: #8a9390;
+  --cyan: #0e7490;
+  --violet-text: #5b3fd0;
+  --danger: #b42318;
+  --ok: #0b6b57;
+  --warn: #8a4b00;
+  --scrim: rgba(23, 33, 31, 0.5);
+  --shadow: rgba(23, 33, 31, 0.18);
+}
+
+:root {
+  @include tema-oscuro;
+}
+
+// "Automatico": sigue el modo del celular mientras no se haya elegido uno.
+@media (prefers-color-scheme: light) {
+  :root:not([data-tema]) {
+    @include tema-claro;
+  }
+}
+
+:root[data-tema='claro'] {
+  @include tema-claro;
+}
+
+:root[data-tema='oscuro'] {
+  @include tema-oscuro;
+}
+
+:root {
+  --tint-cyan: color-mix(in srgb, var(--cyan) 14%, transparent);
+  --tint-violet: color-mix(in srgb, var(--violet) 18%, transparent);
+  --tint-danger: color-mix(in srgb, var(--danger) 14%, transparent);
+  --tint-text: color-mix(in srgb, var(--text) 8%, transparent);
 
   --mat-sys-primary: var(--violet);
   --mat-sys-on-primary: #ffffff;
-  --mat-sys-primary-container: var(--panel-raised);
-  --mat-sys-on-primary-container: var(--text);
+  --mat-sys-primary-container: var(--tint-violet);
+  --mat-sys-on-primary-container: var(--violet-text);
 
   --mat-sys-secondary: var(--cyan);
-  --mat-sys-on-secondary: #06201f;
-  --mat-sys-secondary-container: rgba(51, 230, 224, 0.14);
+  --mat-sys-on-secondary: var(--bg);
+  --mat-sys-secondary-container: var(--tint-cyan);
   --mat-sys-on-secondary-container: var(--cyan);
 
   --mat-sys-tertiary: var(--magenta);
-  --mat-sys-on-tertiary: #2a0a28;
-  --mat-sys-tertiary-container: rgba(239, 78, 227, 0.14);
-  --mat-sys-on-tertiary-container: var(--magenta);
+  --mat-sys-on-tertiary: #ffffff;
+  --mat-sys-tertiary-container: var(--tint-cyan);
+  --mat-sys-on-tertiary-container: var(--cyan);
 
   --mat-sys-error: var(--danger);
-  --mat-sys-on-error: #2a0410;
-  --mat-sys-error-container: rgba(255, 90, 122, 0.14);
+  --mat-sys-on-error: var(--bg);
+  --mat-sys-error-container: var(--tint-danger);
   --mat-sys-on-error-container: var(--danger);
 
   --mat-sys-surface: var(--bg);
-  --mat-sys-surface-dim: #050409;
+  --mat-sys-surface-dim: var(--bg);
   --mat-sys-surface-bright: var(--panel-raised);
-  --mat-sys-surface-container-lowest: #050409;
+  --mat-sys-surface-container-lowest: var(--bg);
   --mat-sys-surface-container-low: var(--bg);
   --mat-sys-surface-container: var(--panel);
   --mat-sys-surface-container-high: var(--panel-raised);
-  --mat-sys-surface-container-highest: #221a3c;
+  --mat-sys-surface-container-highest: var(--panel-hover);
   --mat-sys-on-surface: var(--text);
   --mat-sys-on-surface-variant: var(--text-dim);
   --mat-sys-inverse-surface: var(--text);
@@ -83,7 +142,6 @@ html {
 body {
   height: 100%;
   margin: 0;
-  color-scheme: dark;
   background-color: var(--bg);
   color: var(--text);
   font: var(--mat-sys-body-medium);
@@ -253,22 +311,22 @@ th.sortable:hover {
 }
 
 .badge.pendiente {
-  background: rgba(51, 230, 224, 0.12);
+  background: var(--tint-cyan);
   color: var(--cyan);
 }
 
 .badge.proximo {
-  background: rgba(138, 77, 255, 0.16);
-  color: #b79bff;
+  background: var(--tint-violet);
+  color: var(--violet-text);
 }
 
 .badge.vencido {
-  background: rgba(239, 78, 227, 0.16);
-  color: var(--magenta);
+  background: var(--tint-danger);
+  color: var(--danger);
 }
 
 .badge.pagado {
-  background: rgba(237, 235, 245, 0.08);
+  background: var(--tint-text);
   color: var(--text-faint);
 }
 
@@ -296,7 +354,7 @@ th.sortable:hover {
 .form-subsection {
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: rgba(138, 77, 255, 0.06);
+  background: color-mix(in srgb, var(--violet) 6%, transparent);
   padding: 1rem 1rem 0.25rem;
   margin: 0.25rem 0 0.5rem;
   display: flex;
@@ -358,8 +416,8 @@ th.sortable:hover {
 }
 
 .btn-primary {
-  background: linear-gradient(120deg, var(--cyan), var(--violet) 60%, var(--magenta));
-  color: #0a0810;
+  background: var(--violet);
+  color: #ffffff;
 }
 
 .btn-primary:hover {
@@ -404,9 +462,8 @@ th.sortable:hover {
     inset: 0;
     pointer-events: none;
     background:
-      radial-gradient(600px 500px at 18% 20%, rgba(51, 230, 224, 0.16), transparent 60%),
-      radial-gradient(700px 600px at 82% 28%, rgba(138, 77, 255, 0.2), transparent 60%),
-      radial-gradient(650px 550px at 55% 92%, rgba(239, 78, 227, 0.14), transparent 60%);
+      radial-gradient(600px 500px at 18% 20%, color-mix(in srgb, var(--magenta) 18%, transparent), transparent 60%),
+      radial-gradient(700px 600px at 82% 28%, color-mix(in srgb, var(--violet) 20%, transparent), transparent 60%);
   }
 
   .auth-card,
@@ -415,7 +472,7 @@ th.sortable:hover {
     margin: 0;
     width: 100%;
     background: var(--panel);
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 30px 80px var(--shadow);
     border-radius: 18px !important;
     border: 1px solid var(--line-strong);
   }
@@ -443,12 +500,12 @@ th.sortable:hover {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--cyan), var(--violet) 55%, var(--magenta));
+  background: linear-gradient(135deg, var(--violet), var(--magenta));
 
   mat-icon {
     font-size: 26px;
     width: 26px;
     height: 26px;
-    color: #0a0810;
+    color: #ffffff;
   }
 }

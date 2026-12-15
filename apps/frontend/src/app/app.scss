@@ -19,7 +19,7 @@ main {
 }
 
 .sidebar {
-  background: #0b0912;
+  background: var(--sidebar);
   border-right: 1px solid var(--line);
   padding: 1.5rem 1rem;
   display: flex;
@@ -206,7 +206,7 @@ main {
     justify-content: space-between;
     gap: 0.75rem;
     padding: 0.6rem 1rem;
-    background: #0b0912;
+    background: var(--sidebar);
     border-bottom: 1px solid var(--line);
     position: sticky;
     top: 0;
@@ -246,7 +246,7 @@ main {
     right: 0;
     bottom: 0;
     z-index: 20;
-    background: #0b0912;
+    background: var(--sidebar);
     border-top: 1px solid var(--line);
     padding: 0.3rem 0.25rem calc(0.3rem + env(safe-area-inset-bottom));
   }
@@ -292,7 +292,7 @@ main {
     width: 100%;
     border: none;
     padding: 0;
-    background: rgba(5, 4, 9, 0.65);
+    background: var(--scrim);
     z-index: 29;
     cursor: default;
   }
@@ -313,7 +313,7 @@ main {
     border-bottom: none;
     border-radius: 20px 20px 0 0;
     padding: 0.6rem 1.1rem calc(1.4rem + env(safe-area-inset-bottom));
-    box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 -20px 60px var(--shadow);
     animation: sheet-in 0.2s ease-out;
   }
 

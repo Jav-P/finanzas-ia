@@ -76,9 +76,17 @@ export class Creditos implements OnInit {
     this.cargar();
   }
 
+  // Las graficas solo muestran los creditos activos, salvo que se pida
+  // incluir los terminados (para comparar el historial).
+  protected readonly incluirTerminados = signal(false);
+  protected readonly hayTerminados = computed(() => this.creditos().some((c) => !c.activa));
+  private readonly creditosGrafica = computed(() =>
+    this.incluirTerminados() ? this.creditos() : this.creditos().filter((c) => c.activa),
+  );
+
   // Saldo pendiente por credito, de mayor a menor.
   protected readonly chartSaldos = computed<ChartConfiguration | undefined>(() => {
-    const conSaldo = this.creditos()
+    const conSaldo = this.creditosGrafica()
       .filter((c) => c.saldoPendiente != null)
       .sort((a, b) => (b.saldoPendiente ?? 0) - (a.saldoPendiente ?? 0));
     if (!conSaldo.length) return undefined;
@@ -105,7 +113,7 @@ export class Creditos implements OnInit {
   // Tasa de interes E.A. por credito, de mayor a menor (el primero es
   // el que mas conviene priorizar pagar segun el metodo avalancha).
   protected readonly chartTasas = computed<ChartConfiguration | undefined>(() => {
-    const conTasa = this.creditos()
+    const conTasa = this.creditosGrafica()
       .filter((c) => c.tasaInteres != null)
       .sort((a, b) => (b.tasaInteres ?? 0) - (a.tasaInteres ?? 0));
     if (!conTasa.length) return undefined;
@@ -133,7 +141,7 @@ export class Creditos implements OnInit {
   // cuotas definido (los indefinidos no tienen un total contra el cual
   // mostrar progreso).
   protected readonly chartCuotas = computed<ChartConfiguration | undefined>(() => {
-    const conCuotas = this.creditos().filter((c) => c.numeroCuotas != null);
+    const conCuotas = this.creditosGrafica().filter((c) => c.numeroCuotas != null);
     if (!conCuotas.length) return undefined;
 
     return {

@@ -1,3 +1,10 @@
+@if (hayTerminados()) {
+  <label class="filtro-terminados">
+    <input type="checkbox" [checked]="incluirTerminados()" (change)="incluirTerminados.set(!incluirTerminados())" />
+    <span>Incluir créditos terminados en las gráficas</span>
+  </label>
+}
+
 @if (chartSaldos(); as config) {
   <mat-card class="card-section">
     <mat-card-content>

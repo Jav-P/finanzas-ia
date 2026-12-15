@@ -1,0 +1,42 @@
+<header class="cab">
+  <h1>Gestión de obligaciones</h1>
+  <a class="nueva" routerLink="/obligaciones/nueva"><mat-icon>add</mat-icon><span>Nueva</span></a>
+</header>
+
+<div class="chips" role="group" aria-label="Filtrar">
+  <button type="button" class="chip" [class.on]="filtro() === 'todas'" (click)="filtrar('todas')">Todas · {{ conteo().todas }}</button>
+  <button type="button" class="chip" [class.on]="filtro() === 'activas'" (click)="filtrar('activas')">Activas · {{ conteo().activas }}</button>
+  <button type="button" class="chip" [class.on]="filtro() === 'vencidas'" (click)="filtrar('vencidas')">Vencidas · {{ conteo().vencidas }}</button>
+  <button type="button" class="chip" [class.on]="filtro() === 'pagadas'" (click)="filtrar('pagadas')">Pagadas · {{ conteo().pagadas }}</button>
+</div>
+
+@if (cargando()) {
+  <div class="esqueleto"></div>
+  <div class="esqueleto"></div>
+} @else {
+  <div class="lista">
+    @for (r of lista(); track r.id) {
+      <a class="tarjeta" [routerLink]="['/gestion', r.id]">
+        <div class="arriba">
+          <div class="nombre">
+            <strong>{{ r.descripcion }}</strong>
+            <small>{{ r.categoria }} · {{ etiquetaRecurrencia[r.recurrencia] }} · {{ quien(r.responsableId) }}@if (r.esCredito) { · Crédito }</small>
+          </div>
+          <span [class]="'tag ' + r.estado">{{ textoEstado(r) }}</span>
+        </div>
+        <div class="abajo">
+          <span>Cuota <b><app-monto [valor]="r.monto" /></b></span>
+          <span>
+            @if (r.numeroCuotas) { {{ r.pagadas }} de {{ r.numeroCuotas }} pagadas } @else { {{ r.pagadas }} {{ r.pagadas === 1 ? 'pago' : 'pagos' }} }
+          </span>
+        </div>
+        @if (r.numeroCuotas) {
+          <div class="barra" role="progressbar" [attr.aria-valuenow]="progreso(r)" aria-valuemin="0" aria-valuemax="100"><div [style.width.%]="progreso(r)"></div></div>
+        }
+        @if (!r.activa) { <small class="inactiva">Desactivada</small> }
+      </a>
+    } @empty {
+      <div class="vacio"><mat-icon>inbox</mat-icon><span>No hay obligaciones en esta vista.</span></div>
+    }
+  </div>
+}

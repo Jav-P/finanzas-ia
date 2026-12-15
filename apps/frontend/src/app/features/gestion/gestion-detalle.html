@@ -1,0 +1,64 @@
+<button type="button" class="volver" (click)="volver()"><mat-icon>arrow_back</mat-icon>Volver</button>
+
+@if (cargando()) {
+  <div class="esqueleto"></div>
+} @else if (noExiste()) {
+  <div class="vacio">No encontramos esta obligación.</div>
+} @else if (obligacion(); as o) {
+  <header class="cab">
+    <div>
+      <h1>{{ o.descripcion }}</h1>
+      <p>{{ resumen()?.categoria }} · {{ etiquetaRecurrencia[o.recurrencia] }} · {{ quien() }}@if (!o.activa) { · Desactivada }</p>
+    </div>
+    <div class="acciones">
+      <a class="btn sec" [routerLink]="['/obligaciones', o.id, 'editar']"><mat-icon>edit</mat-icon>Editar</a>
+      @if (o.activa) { <button type="button" class="btn sec" (click)="desactivar()">Desactivar</button> }
+    </div>
+  </header>
+
+  <div class="datos">
+    <div><span>Cuota</span><b><app-monto [valor]="o.monto" /></b></div>
+    <div><span>Total pagado</span><b class="ok"><app-monto [valor]="resumen()!.totalPagado" /></b></div>
+    <div><span>Por pagar</span><b [class.rojo]="resumen()!.vencidas > 0"><app-monto [valor]="totalPorPagar()" /></b></div>
+    @if (o.numeroCuotas) { <div><span>Cuotas</span><b>{{ resumen()!.pagadas }} de {{ o.numeroCuotas }}</b></div> }
+    @if (o.banco) {
+      <div><span>Banco</span><b>{{ o.banco }}</b></div>
+      @if (o.tasaInteres != null) { <div><span>Tasa E.A.</span><b>{{ o.tasaInteres | number: '1.2-2' }}%</b></div> }
+      @if (o.saldoPendiente != null) { <div><span>Saldo pendiente</span><b><app-monto [valor]="o.saldoPendiente" /></b></div> }
+    }
+    <div><span>Desde</span><b>{{ o.fechaInicio }}</b></div>
+    @if (o.diaVencimiento) { <div><span>Vence el día</span><b>{{ o.diaVencimiento }} de cada mes</b></div> }
+  </div>
+
+  @if (porPagar().length) {
+    <section>
+      <h2>Por pagar · {{ porPagar().length }}</h2>
+      @for (c of porPagar(); track c.id) {
+        <div class="fila">
+          <a class="info" [routerLink]="['/obligaciones', c.id]">
+            <strong>{{ c.fechaVencimiento }}</strong>
+            <small><span [class]="'tag ' + vence(c).tono">{{ vence(c).texto }}</span></small>
+          </a>
+          <b><app-monto [valor]="c.saldoPendienteDePago" /></b>
+          <button type="button" class="pagar" (click)="pagarCuota(c)">Pagar</button>
+        </div>
+      }
+    </section>
+  }
+
+  <section>
+    <h2>Pagadas · {{ pagadas().length }}</h2>
+    @for (c of pagadas(); track c.id) {
+      <a class="fila pagada" [routerLink]="['/obligaciones', c.id]">
+        <div class="info">
+          <strong>{{ c.fechaVencimiento }}</strong>
+          <small>{{ c.pagos.length }} {{ c.pagos.length === 1 ? 'pago' : 'pagos' }}@if (c.pagos[0]) { · {{ c.pagos[0].fechaPago }} }</small>
+        </div>
+        <b><app-monto [valor]="c.totalPagado" /></b>
+        <mat-icon class="chev">chevron_right</mat-icon>
+      </a>
+    } @empty {
+      <p class="vacio">Todavía no hay pagos registrados.</p>
+    }
+  </section>
+}

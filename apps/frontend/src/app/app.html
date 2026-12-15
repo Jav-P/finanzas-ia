@@ -43,6 +43,10 @@
           <mat-icon>pie_chart</mat-icon>
           <span class="label">Presupuestos</span>
         </a>
+        <a class="nav-item" routerLink="/gestion" routerLinkActive="active">
+          <mat-icon>assignment</mat-icon>
+          <span class="label">Obligaciones</span>
+        </a>
         <a class="nav-item" routerLink="/catalogos" routerLinkActive="active">
           <mat-icon>sell</mat-icon>
           <span class="label">Catálogos</span>
@@ -154,6 +158,10 @@
           <a class="sheet-link" routerLink="/comprobantes" routerLinkActive="active" (click)="cerrarMenu()">
             <mat-icon>receipt_long</mat-icon>
             <span>Comprobantes</span>
+          </a>
+          <a class="sheet-link" routerLink="/gestion" routerLinkActive="active" (click)="cerrarMenu()">
+            <mat-icon>assignment</mat-icon>
+            <span>Obligaciones</span>
           </a>
           <a class="sheet-link" routerLink="/catalogos" routerLinkActive="active" (click)="cerrarMenu()">
             <mat-icon>sell</mat-icon>

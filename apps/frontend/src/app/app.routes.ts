@@ -1,6 +1,8 @@
 import { Route } from '@angular/router';
 import { Dashboard } from './features/dashboard/dashboard';
 import { Hoy } from './features/hoy/hoy';
+import { Gestion } from './features/gestion/gestion';
+import { GestionDetalle } from './features/gestion/gestion-detalle';
 import { Pagos } from './features/pagos/pagos';
 import { DineroShell } from './features/dinero/dinero-shell';
 import { Divisas } from './features/divisas/divisas';
@@ -64,6 +66,8 @@ export const appRoutes: Route[] = [
   },
   { path: 'dashboard', component: Dashboard, canActivate: [hogarGuard] },
   { path: 'subir-pago', component: SubirPago, canActivate: [hogarGuard] },
+  { path: 'gestion', component: Gestion, canActivate: [hogarGuard] },
+  { path: 'gestion/:id', component: GestionDetalle, canActivate: [hogarGuard] },
   { path: 'obligaciones/nueva', component: ObligacionForm, canActivate: [hogarGuard] },
   { path: 'obligaciones/:id/editar', component: ObligacionForm, canActivate: [hogarGuard] },
   { path: 'obligaciones/:id', component: ObligacionDetalle, canActivate: [hogarGuard] },

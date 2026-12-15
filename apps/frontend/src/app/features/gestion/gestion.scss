@@ -1,0 +1,18 @@
+:host { display: flex; flex-direction: column; gap: 16px; }
+.cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; h1 { margin: 0; font-size: 1.7rem; } }
+.nueva { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 12px; background: var(--violet); color: #fff; font-weight: 600; font-size: 0.9rem; text-decoration: none; }
+.lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 900px) { .lista { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.tarjeta { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); color: inherit; text-decoration: none; }
+.arriba { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.nombre { min-width: 0; display: flex; flex-direction: column; gap: 2px; strong { font-size: 1.02rem; overflow-wrap: anywhere; } small { color: var(--text-dim); font-size: 0.8rem; } }
+.abajo { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; color: var(--text-dim); font-size: 0.88rem; b { color: var(--text); } }
+.barra { height: 8px; border-radius: 4px; background: var(--tint-text); overflow: hidden; div { height: 100%; background: var(--cyan); } }
+.inactiva { color: var(--text-faint); }
+.tag { flex: none; padding: 3px 10px; border-radius: 10px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; background: var(--tint-text); color: var(--text-dim); }
+.tag.vencida { background: var(--tint-danger); color: var(--danger); }
+.tag.pendiente { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+.tag.al_dia, .tag.pagada { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.vacio { display: flex; align-items: center; gap: 10px; padding: 16px; color: var(--text-dim); }
+.esqueleto { height: 90px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); animation: pulso 1.2s ease-in-out infinite; }
+@keyframes pulso { 50% { opacity: 0.5; } }

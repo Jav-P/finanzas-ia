@@ -1,0 +1,17 @@
+:host { display: flex; flex-direction: column; gap: 16px; }
+.volver { align-self: flex-start; display: flex; align-items: center; gap: 4px; min-height: 44px; background: none; border: 0; color: var(--violet-text); font: 600 0.9rem 'Inter', sans-serif; cursor: pointer; }
+.cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; h1 { margin: 0; font-size: 1.6rem; overflow-wrap: anywhere; } p { margin: 4px 0 0; color: var(--text-dim); } }
+.acciones { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1.5px solid var(--violet); background: none; color: var(--violet-text); font: 600 0.9rem 'Inter', sans-serif; text-decoration: none; cursor: pointer; mat-icon { font-size: 18px; width: 18px; height: 18px; } }
+.datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 800px) { .datos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.datos > div { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); span { color: var(--text-dim); font-size: 0.78rem; } b { font-size: 1.05rem; overflow-wrap: anywhere; } .ok { color: var(--ok); } .rojo { color: var(--danger); } }
+h2 { margin: 0 0 8px; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); }
+.fila { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; color: inherit; text-decoration: none; .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; color: inherit; text-decoration: none; } small { color: var(--text-dim); } }
+.pagar { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 0; background: var(--violet); color: #fff; font: 600 0.9rem 'Inter', sans-serif; cursor: pointer; }
+.chev { color: var(--text-faint); }
+.tag { padding: 2px 8px; border-radius: 8px; font-size: 0.72rem; font-weight: 700; background: var(--tint-text); color: var(--text-dim); }
+.tag.rojo { background: var(--tint-danger); color: var(--danger); }
+.tag.ambar { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+.vacio { color: var(--text-dim); padding: 8px 0; }
+.esqueleto { height: 140px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); }

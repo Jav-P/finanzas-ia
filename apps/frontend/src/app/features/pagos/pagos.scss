@@ -1,5 +1,5 @@
 :host { display: flex; flex-direction: column; gap: 16px; }
-.cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; h1 { margin: 0; font-size: 1.9rem; } }
+.cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; h1 { margin: 0; font-size: 1.9rem; } }
 .nueva { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 12px; background: var(--violet); color: #fff; font-weight: 600; font-size: 0.9rem; text-decoration: none; white-space: nowrap; }
 
 .stats { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
@@ -32,3 +32,6 @@
 .vacio { display: flex; align-items: center; gap: 10px; padding: 16px; border-radius: 16px; background: color-mix(in srgb, var(--ok) 12%, transparent); color: var(--ok); }
 .esqueleto { height: 72px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); animation: pulso 1.2s ease-in-out infinite; }
 @keyframes pulso { 50% { opacity: 0.5; } }
+
+.gestionar { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--violet); color: var(--violet-text); font-weight: 600; font-size: 0.9rem; text-decoration: none; margin-left: auto; }
+.cab .nueva { margin-left: 0; }

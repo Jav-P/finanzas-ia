@@ -12,7 +12,7 @@ import { Registrar } from './features/registrar/registrar';
 import { IndicadorCarga } from './core/indicador-carga';
 import { Pagar } from './features/pagar/pagar';
 
-const RUTAS_MENU_MAS = ['/analisis', '/presupuestos', '/comprobantes', '/catalogos', '/invitar', '/avisos', '/apariencia', '/cambiar-password'];
+const RUTAS_MENU_MAS = ['/analisis', '/presupuestos', '/comprobantes', '/catalogos', '/gestion', '/invitar', '/avisos', '/apariencia', '/cambiar-password'];
 
 @Component({
   imports: [RouterModule, MatIconModule, InvitacionAvisos, Registrar, Pagar, IndicadorCarga],

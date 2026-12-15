@@ -61,6 +61,20 @@ export class GastosService {
     return gasto;
   }
 
+  // Las cuotas solo aplican a compras con tarjeta de credito (1..60).
+  private async cuotasValidas(hogarId: string, cuentaId: string | null | undefined, cuotas?: number | null): Promise<number> {
+    const n = Math.round(Number(cuotas ?? 1));
+    if (!cuentaId || !Number.isFinite(n) || n <= 1) return 1;
+    const { data, error } = await this.supabase.client
+      .from('cuentas')
+      .select('tipo')
+      .eq('id', cuentaId)
+      .eq('hogar_id', hogarId)
+      .maybeSingle();
+    throwIfError(error);
+    return data?.tipo === 'tarjeta_credito' ? Math.min(60, n) : 1;
+  }
+
   async create(hogarId: string, dto: CreateGastoDto): Promise<GastoConItems> {
     await this.validarReferencias(hogarId, dto);
     const { data: gastoRow, error } = await this.supabase.client
@@ -72,6 +86,7 @@ export class GastosService {
         lugar_id: dto.lugarId ?? null,
         medio_pago_id: dto.medioPagoId ?? null,
         cuenta_id: dto.cuentaId ?? null,
+        cuotas: await this.cuotasValidas(hogarId, dto.cuentaId, dto.cuotas),
         descripcion: dto.descripcion,
         monto_total: dto.montoTotal,
         fecha: dto.fecha,
@@ -155,6 +170,11 @@ export class GastosService {
     if (dto.lugarId !== undefined) patch['lugar_id'] = dto.lugarId;
     if (dto.medioPagoId !== undefined) patch['medio_pago_id'] = dto.medioPagoId;
     if (dto.cuentaId !== undefined) patch['cuenta_id'] = dto.cuentaId;
+    if (dto.cuotas !== undefined || dto.cuentaId !== undefined) {
+      const previo = await this.buscarDelHogar(hogarId, id);
+      const actual = dto.cuentaId !== undefined ? dto.cuentaId : (previo.cuenta_id as string | null);
+      patch['cuotas'] = await this.cuotasValidas(hogarId, actual, dto.cuotas ?? previo.cuotas);
+    }
     if (dto.descripcion !== undefined) patch['descripcion'] = dto.descripcion;
     if (dto.montoTotal !== undefined) patch['monto_total'] = dto.montoTotal;
     if (dto.fecha !== undefined) patch['fecha'] = dto.fecha;

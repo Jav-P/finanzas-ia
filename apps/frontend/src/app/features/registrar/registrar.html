@@ -121,6 +121,20 @@
           </select>
         </div>
 
+        @if (esTarjeta()) {
+          <div class="campo">
+            <label for="r-cuotas">¿En cuántas cuotas?</label>
+            <select id="r-cuotas" name="cuotas" [(ngModel)]="cuotas">
+              @for (n of opcionesCuotas; track n) {
+                <option [ngValue]="n">{{ n === 1 ? 'De contado (1 cuota)' : n + ' cuotas' }}</option>
+              }
+            </select>
+            @if (cuotas > 1 && monto) {
+              <small class="nota">≈ {{ monto / cuotas | number: '1.0-0' }} por cuota, en cada corte de la tarjeta.</small>
+            }
+          </div>
+        }
+
         <div class="campo">
           <label for="r-fecha">Fecha</label>
           <input id="r-fecha" type="date" name="fecha" [(ngModel)]="fecha" />

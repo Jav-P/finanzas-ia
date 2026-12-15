@@ -382,6 +382,8 @@ export interface TarjetaCiclo {
   cupoDisponible: number | null;
   proximaFechaCorte: string | null;
   proximaFechaPago: string | null;
+  // Lo que cobra cada uno de los proximos cortes (compras del ciclo + cuotas).
+  cobros: { corte: string; monto: number }[];
 }
 
 export interface TasaCambio {
@@ -511,6 +513,7 @@ export interface Gasto {
   fecha: string;
   urlComprobante: string | null;
   cuentaId: string | null; // cuenta de la que salio la plata, si se registro
+  cuotas: number; // en cuantas cuotas se paga (solo con tarjeta de credito; 1 = de contado)
   createdAt: string;
 }
 
@@ -523,6 +526,7 @@ export interface CreateGastoDto {
   descripcion: string;
   montoTotal: number;
   fecha: string;
+  cuotas?: number;
   items?: CreateGastoItemDto[];
 }
 

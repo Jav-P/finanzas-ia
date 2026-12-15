@@ -55,10 +55,16 @@ export class Registrar {
   protected descripcion = '';
   protected categoriaId = '';
   protected cuentaId = '';
+  protected cuotas = 1;
+  protected readonly opcionesCuotas = [1, 2, 3, 4, 6, 9, 12, 18, 24, 36, 48];
   protected instanciaId = '';
   protected fecha = hoyIso();
 
   protected readonly listaCategorias = computed(() => this.categorias());
+  protected esTarjeta(): boolean {
+    return this.tipo === 'gasto' && this.todasCuentas().find((c) => c.id === this.cuentaId)?.tipo === 'tarjeta_credito';
+  }
+
   protected readonly cuentasPago = computed(() => this.todasCuentas().filter((c) => esCuentaDePago(c) && c.moneda === 'COP'));
   protected readonly cuentasDeposito = computed(() => this.todasCuentas().filter((c) => esCuentaDeDeposito(c) && c.moneda === 'COP'));
 
@@ -75,6 +81,7 @@ export class Registrar {
 
   private alAbrir(): void {
     this.vista.set('inicio');
+    this.cuotas = 1;
     this.frase = '';
     this.entendi.set(null);
     this.api.categorias().subscribe((c) => this.categorias.set(c));
@@ -181,6 +188,7 @@ export class Registrar {
           usuarioId: usuario.id,
           categoriaId: this.categoriaId,
           cuentaId: this.cuentaId || null,
+          cuotas: this.esTarjeta() ? this.cuotas : 1,
           descripcion: this.descripcion.trim() || 'Gasto',
           montoTotal: monto,
           fecha: this.fecha,

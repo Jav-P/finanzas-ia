@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import type { TarjetaCiclo } from '@finanzas-ia/shared-types';
 import { CuentasService } from './cuentas.service';
+import { SupabaseService } from '../supabase/supabase.service';
+import { proyectarCobros } from './cobros-tarjeta';
 import { hoyColombia } from '../common/period';
 
 // Dado un dia del mes (1-28, ver check de la columna), la proxima vez
@@ -16,20 +18,43 @@ export function proximaFechaDelMes(dia: number, hoy: string): string {
 
 @Injectable()
 export class TarjetasService {
-  constructor(private readonly cuentas: CuentasService) {}
+  constructor(
+    private readonly cuentas: CuentasService,
+    private readonly supabase: SupabaseService,
+  ) {}
 
   async ciclos(hogarId: string): Promise<TarjetaCiclo[]> {
     const cuentas = await this.cuentas.findByHogar(hogarId);
     const hoy = hoyColombia();
 
-    return cuentas
-      .filter((c) => c.tipo === 'tarjeta_credito')
-      .map((c) => ({
+    const tarjetas = cuentas.filter((c) => c.tipo === 'tarjeta_credito');
+    // Una compra a 60 cuotas puede venir de hace 5 anios.
+    const desde = new Date(Date.now() - 62 * 31 * 86_400_000).toLocaleDateString('en-CA');
+    const { data: gastos } = tarjetas.length
+      ? await this.supabase.client
+          .from('gastos')
+          .select('cuenta_id, fecha, monto_total, cuotas')
+          .eq('hogar_id', hogarId)
+          .in('cuenta_id', tarjetas.map((t) => t.id))
+          .gte('fecha', desde)
+      : { data: [] as any[] };
+
+    return tarjetas.map((c) => ({
         cuentaId: c.id,
         cupoTotal: c.cupoTotal,
         cupoDisponible: c.cupoTotal != null ? c.cupoTotal - c.saldo : null,
         proximaFechaCorte: c.diaCorte != null ? proximaFechaDelMes(c.diaCorte, hoy) : null,
         proximaFechaPago: c.diaPago != null ? proximaFechaDelMes(c.diaPago, hoy) : null,
+        cobros:
+          c.diaCorte != null
+            ? proyectarCobros(
+                (gastos ?? [])
+                  .filter((g: any) => g.cuenta_id === c.id)
+                  .map((g: any) => ({ fecha: g.fecha, montoTotal: Number(g.monto_total), cuotas: g.cuotas ?? 1 })),
+                c.diaCorte,
+                hoy,
+              )
+            : [],
       }));
   }
 }

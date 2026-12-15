@@ -183,6 +183,7 @@ export function toGasto(row: any): Gasto {
     fecha: row.fecha,
     urlComprobante: row.url_comprobante,
     cuentaId: row.cuenta_id ?? null,
+    cuotas: row.cuotas ?? 1,
     createdAt: row.created_at,
   };
 }

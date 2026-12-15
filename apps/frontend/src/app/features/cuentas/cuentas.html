@@ -255,6 +255,18 @@
                     · paga antes del {{ ciclo.proximaFechaPago }}
                   }
                 </span>
+                @if (ciclo.cobros.length) {
+                  <div class="cobros-tarjeta">
+                    <strong>
+                      Te cobran en el corte del {{ ciclo.cobros[0].corte }}: {{ ciclo.cobros[0].monto | number: '1.0-0' }}
+                    </strong>
+                    @for (c of ciclo.cobros.slice(1); track c.corte) {
+                      @if (c.monto > 0) {
+                        <span class="cuenta-tipo">Corte del {{ c.corte }}: {{ c.monto | number: '1.0-0' }}</span>
+                      }
+                    }
+                  </div>
+                }
               }
             </div>
 

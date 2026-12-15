@@ -79,7 +79,7 @@ export class Registrar {
     this.entendi.set(null);
     this.api.categorias().subscribe((c) => this.categorias.set(c));
     this.api.cuentas().subscribe((c) => this.todasCuentas.set(c));
-    this.api.instancias(undefined, 'pendiente').subscribe((i) => this.instancias.set(i));
+    this.api.instanciasPorPagar().subscribe((i) => this.instancias.set(i));
     const hasta = hoyIso();
     const desde = new Date(Date.now() - 30 * 86_400_000).toLocaleDateString('en-CA');
     this.api.gastos(desde, hasta).subscribe((g) => this.recientes.set([...g].sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 2)));

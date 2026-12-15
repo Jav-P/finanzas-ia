@@ -116,7 +116,7 @@ export class Hoy implements OnInit {
   }
 
   private cargar(): void {
-    this.api.instancias(undefined, 'pendiente').subscribe({
+    this.api.instanciasPorPagar().subscribe({
       next: (i) => {
         this.instancias.set(i);
         this.cargando.set(false);

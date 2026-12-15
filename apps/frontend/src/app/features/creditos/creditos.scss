@@ -11,3 +11,6 @@
 }
 
 .filtro-terminados { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-bottom: 8px; color: var(--text-dim); font-size: 0.9rem; cursor: pointer; input { width: 20px; height: 20px; accent-color: var(--violet); } }
+
+.alerta-vencidos { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; margin-bottom: 12px; border-radius: 14px; background: var(--tint-danger); border: 1px solid var(--danger); color: var(--text); text-decoration: none; font-size: 0.92rem; mat-icon { color: var(--danger); flex: none; } }
+.badge.vencido { background: var(--tint-danger); color: var(--danger); margin-left: 6px; white-space: nowrap; }

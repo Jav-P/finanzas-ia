@@ -225,7 +225,7 @@ export class SubirPago implements OnInit {
   }
 
   private cargarPendientes(): void {
-    this.api.instancias(undefined, 'pendiente').subscribe((pendientes) => this.pendientes.set(pendientes));
+    this.api.instanciasPorPagar().subscribe((pendientes) => this.pendientes.set(pendientes));
   }
 
   // Tras registrar un comprobante, recarga las pendientes. Si la
@@ -238,7 +238,7 @@ export class SubirPago implements OnInit {
     this.guardando.set(false);
     this.ocrFallo.set(false);
 
-    this.api.instancias(undefined, 'pendiente').subscribe((pendientes) => {
+    this.api.instanciasPorPagar().subscribe((pendientes) => {
       this.pendientes.set(pendientes);
       const sigueConSaldo = pendientes.find((i) => i.id === instanciaIdPagada);
       if (sigueConSaldo) {

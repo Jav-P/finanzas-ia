@@ -1,3 +1,14 @@
+@if (vencidos().length) {
+  <a class="alerta-vencidos" routerLink="/pagos" role="alert">
+    <mat-icon>warning</mat-icon>
+    <span>
+      <strong>{{ vencidos().length === 1 ? 'Un crédito tiene' : vencidos().length + ' créditos tienen' }} cuotas vencidas:</strong>
+      @for (c of vencidos(); track c.obligacionId; let ultimo = $last) {{{ c.descripcion }}{{ ultimo ? '' : ', ' }}}
+      Toca para pagarlas.
+    </span>
+  </a>
+}
+
 @if (hayTerminados()) {
   <label class="filtro-terminados">
     <input type="checkbox" [checked]="incluirTerminados()" (change)="incluirTerminados.set(!incluirTerminados())" />
@@ -80,7 +91,12 @@
                 {{ credito.cuotasPagadas }} pagadas (indefinido)
               }
             </td>
-            <td data-label="Próximo vencimiento">{{ credito.proximaFechaVencimiento ?? '—' }}</td>
+            <td data-label="Próximo vencimiento">
+              {{ credito.proximaFechaVencimiento ?? '—' }}
+              @if (credito.activa && credito.proximaFechaVencimiento && credito.proximaFechaVencimiento < hoy) {
+                <span class="badge vencido">Vencida hace {{ -diasHasta(credito.proximaFechaVencimiento) }} días</span>
+              }
+            </td>
             <td class="cell-block" data-label="Saldo pendiente">
               @if (editandoId() === credito.obligacionId) {
                 <div style="display:flex; gap:0.5rem; align-items:start;">

@@ -5,10 +5,13 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { RouterLink } from '@angular/router';
 import type { ChartConfiguration } from 'chart.js';
 import type { CreditoResumen } from '@finanzas-ia/shared-types';
 import { ApiService } from '../../core/api.service';
 import { MontoInputDirective } from '../../core/monto-input.directive';
+import { hoyIso, diasHasta } from '../../core/fechas';
 import { ChartDirective } from '../../core/chart.directive';
 
 const CYAN = '#33e6e0';
@@ -30,6 +33,8 @@ type ColumnaOrden =
 @Component({
   selector: 'app-creditos',
   imports: [
+    RouterLink,
+    MatIconModule,
     DecimalPipe,
     FormsModule,
     MatCardModule,
@@ -71,6 +76,14 @@ export class Creditos implements OnInit {
       return ((va as number) - (vb as number)) * factor;
     });
   });
+
+  protected readonly hoy = hoyIso();
+  protected readonly diasHasta = diasHasta;
+
+  // Creditos activos cuya cuota mas antigua sin pagar ya paso.
+  protected readonly vencidos = computed(() =>
+    this.creditos().filter((c) => c.activa && c.proximaFechaVencimiento != null && c.proximaFechaVencimiento < this.hoy),
+  );
 
   ngOnInit(): void {
     this.cargar();

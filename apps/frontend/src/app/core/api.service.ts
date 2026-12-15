@@ -67,6 +67,7 @@ import type {
   Divisas,
   VentaDivisaDto,
 } from '@finanzas-ia/shared-types';
+import { map } from 'rxjs';
 import { API_URL } from './config';
 
 // hogarId ya no se manda desde aca: el backend lo saca del token de
@@ -210,6 +211,12 @@ export class ApiService {
     if (usuarioId) params = params.set('usuarioId', usuarioId);
     if (estado) params = params.set('estado', estado);
     return this.http.get<InstanciaConDetalle[]>(`${API_URL}/instancias`, { params });
+  }
+
+  // Todo lo que falta por pagar: las pendientes y las vencidas (el backend
+  // marca como "vencido" lo pendiente cuya fecha ya paso).
+  instanciasPorPagar() {
+    return this.instancias().pipe(map((lista) => lista.filter((i) => i.estado !== 'pagado')));
   }
 
   instancia(id: string) {

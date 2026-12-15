@@ -76,7 +76,7 @@ export class Pagos {
   }
 
   private cargar(): void {
-    this.api.instancias(undefined, 'pendiente').subscribe({
+    this.api.instanciasPorPagar().subscribe({
       next: (i) => {
         this.pendientes.set(i);
         this.cargando.set(false);

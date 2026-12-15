@@ -74,6 +74,7 @@ export class ObligacionDetalle implements OnInit {
   excedeSaldo(): boolean {
     const instancia = this.instancia();
     if (!instancia || this.montoPagado == null) return false;
+    if (instancia.obligacion.montoVariable) return false;
     return this.montoPagado > instancia.saldoPendienteDePago;
   }
 

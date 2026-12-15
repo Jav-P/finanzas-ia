@@ -10,11 +10,21 @@
         </mat-form-field>
 
         <mat-form-field appearance="outline" style="flex: 1; min-width: 160px;">
-          <mat-label>Monto</mat-label>
+          <mat-label>{{ montoVariable ? 'Valor estimado' : 'Monto' }}</mat-label>
           <mat-icon matPrefix>attach_money</mat-icon>
           <input matInput appMonto name="monto" [(ngModel)]="monto" required />
         </mat-form-field>
       </div>
+
+      <mat-checkbox name="montoVariable" [(ngModel)]="montoVariable">
+        Valor variable (servicios públicos, etc.): el valor real lo escribo al pagar
+      </mat-checkbox>
+      @if (montoVariable) {
+        <p class="hint-text" style="margin: 0;">
+          El valor de arriba es solo un estimado; se va ajustando solo con el promedio de tus últimos pagos.
+          Lo que pagues cuenta contra el presupuesto de su categoría.
+        </p>
+      }
 
       <div class="form-row">
         <mat-form-field appearance="outline" style="flex: 1; min-width: 200px;">
@@ -57,6 +67,21 @@
           </mat-form-field>
         }
       </div>
+
+      @if (recurrencia === 'mensual') {
+        <mat-form-field appearance="outline" style="max-width: 320px;">
+          <mat-label>Se paga cada</mat-label>
+          <mat-icon matPrefix>event_repeat</mat-icon>
+          <mat-select name="cadaMeses" [(ngModel)]="cadaMeses">
+            <mat-option [value]="1">Mes (todos los meses)</mat-option>
+            <mat-option [value]="2">2 meses</mat-option>
+            <mat-option [value]="3">3 meses</mat-option>
+            <mat-option [value]="4">4 meses</mat-option>
+            <mat-option [value]="6">6 meses</mat-option>
+            <mat-option [value]="12">12 meses (anual)</mat-option>
+          </mat-select>
+        </mat-form-field>
+      }
 
       <div class="form-row">
         @if (recurrencia !== 'unica') {

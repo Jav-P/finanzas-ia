@@ -20,12 +20,12 @@
         <div class="arriba">
           <div class="nombre">
             <strong>{{ r.descripcion }}</strong>
-            <small>{{ r.categoria }} · {{ etiquetaRecurrencia[r.recurrencia] }} · {{ quien(r.responsableId) }}@if (r.esCredito) { · Crédito }</small>
+            <small>{{ r.categoria }} · {{ frecuencia(r) }} · {{ quien(r.responsableId) }}@if (r.esCredito) { · Crédito }@if (r.variable) { · Valor variable }</small>
           </div>
           <span [class]="'tag ' + r.estado">{{ textoEstado(r) }}</span>
         </div>
         <div class="abajo">
-          <span>Cuota <b><app-monto [valor]="r.monto" /></b></span>
+          <span>{{ r.variable ? 'Estimado' : 'Cuota' }} <b><app-monto [valor]="r.monto" /></b></span>
           <span>
             @if (r.numeroCuotas) { {{ r.pagadas }} de {{ r.numeroCuotas }} pagadas } @else { {{ r.pagadas }} {{ r.pagadas === 1 ? 'pago' : 'pagos' }} }
           </span>

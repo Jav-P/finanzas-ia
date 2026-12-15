@@ -20,6 +20,8 @@ export interface ResumenObligacion {
   recurrencia: string;
   activa: boolean;
   esCredito: boolean;
+  variable: boolean;
+  cadaMeses: number;
   responsableId: string | null;
   cuotas: number; // instancias generadas
   numeroCuotas: number | null;
@@ -49,6 +51,8 @@ export function resumir(todas: InstanciaConDetalle[]): ResumenObligacion[] {
       recurrencia: o.recurrencia,
       activa: o.activa,
       esCredito: !!o.banco,
+      variable: o.montoVariable,
+      cadaMeses: o.cadaMeses,
       responsableId: o.usuarioResponsableId,
       cuotas: lista.length,
       numeroCuotas: o.numeroCuotas,
@@ -59,6 +63,11 @@ export function resumir(todas: InstanciaConDetalle[]): ResumenObligacion[] {
       estado,
     };
   });
+}
+
+export function frecuencia(r: { recurrencia: string; cadaMeses: number }): string {
+  if (r.recurrencia === 'mensual' && r.cadaMeses > 1) return `Cada ${r.cadaMeses} meses`;
+  return ETIQUETA_RECURRENCIA[r.recurrencia];
 }
 
 export const ETIQUETA_RECURRENCIA: Record<string, string> = { unica: 'Única vez', mensual: 'Mensual', diaria: 'Diaria' };
@@ -74,7 +83,7 @@ export class Gestion {
   private readonly cambios = inject(CambiosService);
   protected readonly session = inject(SessionService);
 
-  protected readonly etiquetaRecurrencia = ETIQUETA_RECURRENCIA;
+  protected readonly frecuencia = frecuencia;
   protected readonly cargando = signal(true);
   private readonly resumenes = signal<ResumenObligacion[]>([]);
   protected readonly filtro = signal<Filtro>('todas');

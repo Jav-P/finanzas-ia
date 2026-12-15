@@ -106,6 +106,11 @@ export class PresupuestosService {
       const acumulado = gastadoPorCategoria.get(gasto.categoria_id) ?? 0;
       gastadoPorCategoria.set(gasto.categoria_id, acumulado + Number(gasto.monto_total));
     }
+    // Lo pagado de obligaciones variables (servicios) tambien gasta del
+    // presupuesto de su categoria.
+    for (const pago of await this.fetchPagosVariables(hogarId, inicio, fin)) {
+      gastadoPorCategoria.set(pago.categoriaId, (gastadoPorCategoria.get(pago.categoriaId) ?? 0) + pago.monto);
+    }
 
     // Por categoria: un presupuesto puntual para este mes exacto gana
     // sobre uno fijo (permite "este mes en particular quiero mas para
@@ -141,6 +146,39 @@ export class PresupuestosService {
         presupuestoId: presupuesto?.id ?? null,
       };
     });
+  }
+
+  private async fetchPagosVariables(hogarId: string, inicio: string, fin: string): Promise<{ categoriaId: string; monto: number }[]> {
+    const { data: obligaciones, error } = await this.supabase.client
+      .from('obligaciones')
+      .select('id, categoria_id')
+      .eq('hogar_id', hogarId)
+      .eq('monto_variable', true);
+    throwIfError(error);
+    if (!obligaciones?.length) return [];
+
+    const { data: instancias, error: errorInstancias } = await this.supabase.client
+      .from('obligacion_instancias')
+      .select('id, obligacion_id')
+      .in('obligacion_id', obligaciones.map((o) => o.id));
+    throwIfError(errorInstancias);
+    if (!instancias?.length) return [];
+
+    const { data: pagos, error: errorPagos } = await this.supabase.client
+      .from('pagos')
+      .select('instancia_id, monto_pagado')
+      .in('instancia_id', instancias.map((i) => i.id))
+      .gte('fecha_pago', inicio)
+      .lte('fecha_pago', fin);
+    throwIfError(errorPagos);
+
+    const categoriaPorInstancia = new Map(
+      instancias.map((i) => [i.id, obligaciones.find((o) => o.id === i.obligacion_id)!.categoria_id as string]),
+    );
+    return (pagos ?? []).map((p) => ({
+      categoriaId: categoriaPorInstancia.get(p.instancia_id)!,
+      monto: Number(p.monto_pagado),
+    }));
   }
 
   private async buscarFijo(hogarId: string, categoriaId: string): Promise<Presupuesto | null> {

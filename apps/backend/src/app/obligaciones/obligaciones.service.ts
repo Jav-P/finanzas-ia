@@ -59,6 +59,8 @@ export class ObligacionesService {
         dia_vencimiento: dto.diaVencimiento ?? null,
         numero_cuotas: dto.numeroCuotas ?? null,
         fecha_inicio: dto.fechaInicio,
+        monto_variable: dto.montoVariable ?? false,
+        cada_meses: dto.recurrencia === 'mensual' ? this.cadaMeses(dto.cadaMeses) : 1,
         banco: dto.banco ?? null,
         tasa_interes: dto.tasaInteres ?? null,
         saldo_pendiente: dto.saldoPendiente ?? null,
@@ -88,6 +90,12 @@ export class ObligacionesService {
     return toObligacion(obligacionRow);
   }
 
+  // Cada cuantos meses se repite: entero entre 1 y 12.
+  private cadaMeses(valor?: number | null): number {
+    const n = Math.round(Number(valor ?? 1));
+    return Number.isFinite(n) ? Math.min(12, Math.max(1, n)) : 1;
+  }
+
   async findOne(hogarId: string, id: string): Promise<Obligacion> {
     const { data, error } = await this.supabase.client
       .from('obligaciones')
@@ -112,6 +120,8 @@ export class ObligacionesService {
     if (dto.diaVencimiento !== undefined) patch['dia_vencimiento'] = dto.diaVencimiento;
     if (dto.numeroCuotas !== undefined) patch['numero_cuotas'] = dto.numeroCuotas;
     if (dto.fechaInicio !== undefined) patch['fecha_inicio'] = dto.fechaInicio;
+    if (dto.montoVariable !== undefined) patch['monto_variable'] = dto.montoVariable;
+    if (dto.cadaMeses !== undefined) patch['cada_meses'] = this.cadaMeses(dto.cadaMeses);
     if (dto.banco !== undefined) patch['banco'] = dto.banco;
     if (dto.tasaInteres !== undefined) patch['tasa_interes'] = dto.tasaInteres;
     if (dto.saldoPendiente !== undefined) {
@@ -294,7 +304,7 @@ export class ObligacionesService {
 
     for (let i = 0; i < TOPE_ITERACIONES; i++) {
       const siguienteFecha =
-        obligacion.recurrencia === 'diaria' ? addDays(ultimaFecha, 1) : addMonths(ultimaFecha, 1);
+        obligacion.recurrencia === 'diaria' ? addDays(ultimaFecha, 1) : addMonths(ultimaFecha, obligacion.cadaMeses || 1);
 
       if (siguienteFecha > hoy) break;
 

@@ -10,7 +10,7 @@ import { PagarService } from '../../core/pagar.service';
 import { SessionService } from '../../core/session.service';
 import { MontoOculto } from '../../core/monto-oculto';
 import { textoVence } from '../../core/fechas';
-import { ETIQUETA_RECURRENCIA, resumir } from './gestion';
+import { frecuencia, resumir } from './gestion';
 
 @Component({
   selector: 'app-gestion-detalle',
@@ -27,7 +27,7 @@ export class GestionDetalle {
   private readonly snack = inject(MatSnackBar);
   private readonly session = inject(SessionService);
 
-  protected readonly etiquetaRecurrencia = ETIQUETA_RECURRENCIA;
+  protected readonly frecuencia = frecuencia;
   private readonly id = this.route.snapshot.paramMap.get('id')!;
   protected readonly cargando = signal(true);
   protected readonly noExiste = signal(false);

@@ -113,6 +113,8 @@ export interface Obligacion {
   numeroCuotas: number | null; // solo si recurrencia != 'unica'; null = indefinida
   fechaInicio: string;
   activa: boolean;
+  montoVariable: boolean; // el monto es un estimado; el real se pone al pagar
+  cadaMeses: number; // cada cuantos meses se repite (1 = mensual)
   banco: string | null; // solo si es un credito
   tasaInteres: number | null; // tasa efectiva anual (%), solo si es un credito
   saldoPendiente: number | null; // se actualiza a mano, no se calcula
@@ -170,6 +172,8 @@ export interface CreateObligacionDto {
   diaVencimiento?: number | null;
   numeroCuotas?: number | null;
   fechaInicio: string;
+  montoVariable?: boolean;
+  cadaMeses?: number;
   banco?: string | null;
   tasaInteres?: number | null;
   saldoPendiente?: number | null;

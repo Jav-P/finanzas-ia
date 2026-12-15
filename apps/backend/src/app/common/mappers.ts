@@ -52,6 +52,8 @@ export function toObligacion(row: any): Obligacion {
     numeroCuotas: row.numero_cuotas,
     fechaInicio: row.fecha_inicio,
     activa: row.activa,
+    montoVariable: row.monto_variable ?? false,
+    cadaMeses: row.cada_meses ?? 1,
     banco: row.banco,
     tasaInteres: row.tasa_interes,
     saldoPendiente: row.saldo_pendiente,

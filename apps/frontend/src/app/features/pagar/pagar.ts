@@ -29,11 +29,14 @@ import { SessionService } from '../../core/session.service';
 
           <div class="resumen">
             <strong>{{ i.obligacion.descripcion }}</strong>
-            <span>Vence el {{ i.fechaVencimiento }} · faltan {{ i.saldoPendienteDePago | number: '1.0-0' }}</span>
+            <span>
+              Vence el {{ i.fechaVencimiento }} ·
+              @if (i.obligacion.montoVariable) { estimado {{ i.monto | number: '1.0-0' }} (valor variable) } @else { faltan {{ i.saldoPendienteDePago | number: '1.0-0' }} }
+            </span>
           </div>
 
           <div class="campo">
-            <label for="monto-pago">Monto pagado</label>
+            <label for="monto-pago">{{ i.obligacion.montoVariable ? 'Valor real de la factura' : 'Monto pagado' }}</label>
             <input id="monto-pago" appMonto inputmode="numeric" [(ngModel)]="monto" name="monto" />
           </div>
 

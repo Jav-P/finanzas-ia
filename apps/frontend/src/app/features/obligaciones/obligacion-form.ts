@@ -49,6 +49,8 @@ export class ObligacionForm implements OnInit {
   protected diaVencimiento: number | null = null;
   protected numeroCuotas: number | null = null;
   protected fechaInicio: Date | null = null;
+  protected montoVariable = false;
+  protected cadaMeses = 1;
   protected esCredito = false;
   protected banco = '';
   protected tasaInteres: number | null = null;
@@ -72,6 +74,8 @@ export class ObligacionForm implements OnInit {
         this.diaVencimiento = obligacion.diaVencimiento;
         this.numeroCuotas = obligacion.numeroCuotas;
         this.fechaInicio = isoToDate(obligacion.fechaInicio);
+        this.montoVariable = obligacion.montoVariable;
+        this.cadaMeses = obligacion.cadaMeses;
         this.esCredito = !!obligacion.banco;
         this.banco = obligacion.banco ?? '';
         this.tasaInteres = obligacion.tasaInteres;
@@ -92,6 +96,8 @@ export class ObligacionForm implements OnInit {
       recurrencia: this.recurrencia,
       diaVencimiento: this.recurrencia === 'mensual' ? this.diaVencimiento : null,
       numeroCuotas: this.recurrencia !== 'unica' ? this.numeroCuotas : null,
+      montoVariable: this.montoVariable,
+      cadaMeses: this.recurrencia === 'mensual' ? this.cadaMeses : 1,
       fechaInicio: dateToIso(this.fechaInicio)!,
       banco: this.esCredito ? this.banco || null : null,
       tasaInteres: this.esCredito ? this.tasaInteres : null,

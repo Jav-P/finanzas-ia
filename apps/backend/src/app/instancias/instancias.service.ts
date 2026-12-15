@@ -105,8 +105,11 @@ export class InstanciasService {
 
     const yaPagado = await this.totalPagado(instanciaId);
     const restante = Number(instanciaRow.monto) - yaPagado;
+    // En las de valor variable el monto de la obligacion es solo un
+    // estimado: lo que se paga define el valor real de esa cuota.
+    const variable = !!obligacionRow.monto_variable;
 
-    if (dto.montoPagado > restante + 0.01) {
+    if (!variable && dto.montoPagado > restante + 0.01) {
       throw new BadRequestException(
         `El monto pagado (${dto.montoPagado}) supera lo que falta por pagar de esta obligación (${restante}). ` +
           'Si vas a dividir el pago en varios comprobantes, entre todos no pueden sumar más del total.',
@@ -149,7 +152,14 @@ export class InstanciasService {
     }
 
     const nuevoTotal = yaPagado + dto.montoPagado;
-    if (nuevoTotal >= Number(instanciaRow.monto) - 0.01) {
+    if (variable) {
+      const { error: updateError } = await this.supabase.client
+        .from('obligacion_instancias')
+        .update({ estado: 'pagado', monto: nuevoTotal })
+        .eq('id', instanciaId);
+      throwIfError(updateError);
+      await this.actualizarEstimado(obligacionRow.id);
+    } else if (nuevoTotal >= Number(instanciaRow.monto) - 0.01) {
       const { error: updateError } = await this.supabase.client
         .from('obligacion_instancias')
         .update({ estado: 'pagado' })
@@ -163,8 +173,24 @@ export class InstanciasService {
   // Elimina un comprobante puntual (y su archivo en Storage). Si la
   // instancia estaba marcada pagado (porque este comprobante era el que
   // completaba el total), vuelve a pendiente.
+  // El estimado de una obligacion variable pasa a ser el promedio de
+  // sus ultimas 3 cuotas pagadas, para que la proxima ya salga cercana.
+  private async actualizarEstimado(obligacionId: string): Promise<void> {
+    const { data } = await this.supabase.client
+      .from('obligacion_instancias')
+      .select('monto')
+      .eq('obligacion_id', obligacionId)
+      .eq('estado', 'pagado')
+      .order('fecha_vencimiento', { ascending: false })
+      .limit(3);
+    const montos = (data ?? []).map((r) => Number(r.monto));
+    if (!montos.length) return;
+    const promedio = Math.round(montos.reduce((a, b) => a + b, 0) / montos.length);
+    await this.supabase.client.from('obligaciones').update({ monto: promedio }).eq('id', obligacionId);
+  }
+
   async revertirPago(hogarId: string, instanciaId: string, pagoId: string): Promise<void> {
-    await this.buscarDelHogar(hogarId, instanciaId);
+    const { obligacionRow } = await this.buscarDelHogar(hogarId, instanciaId);
 
     const { data: pagoRow, error } = await this.supabase.client
       .from('pagos')
@@ -184,9 +210,10 @@ export class InstanciasService {
       await this.supabase.client.storage.from(BUCKET).remove([pagoRow.url_comprobante]);
     }
 
+    // En una variable, al quedar pendiente vuelve al estimado.
     const { error: updateError } = await this.supabase.client
       .from('obligacion_instancias')
-      .update({ estado: 'pendiente' })
+      .update(obligacionRow.monto_variable ? { estado: 'pendiente', monto: obligacionRow.monto } : { estado: 'pendiente' })
       .eq('id', instanciaId);
     throwIfError(updateError);
   }

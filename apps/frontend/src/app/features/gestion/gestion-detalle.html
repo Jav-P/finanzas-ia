@@ -8,7 +8,7 @@
   <header class="cab">
     <div>
       <h1>{{ o.descripcion }}</h1>
-      <p>{{ resumen()?.categoria }} · {{ etiquetaRecurrencia[o.recurrencia] }} · {{ quien() }}@if (!o.activa) { · Desactivada }</p>
+      <p>{{ resumen()?.categoria }} · {{ frecuencia(o) }}@if (o.montoVariable) { · Valor variable } · {{ quien() }}@if (!o.activa) { · Desactivada }</p>
     </div>
     <div class="acciones">
       <a class="btn sec" [routerLink]="['/obligaciones', o.id, 'editar']"><mat-icon>edit</mat-icon>Editar</a>
@@ -17,7 +17,7 @@
   </header>
 
   <div class="datos">
-    <div><span>Cuota</span><b><app-monto [valor]="o.monto" /></b></div>
+    <div><span>{{ o.montoVariable ? 'Estimado' : 'Cuota' }}</span><b><app-monto [valor]="o.monto" /></b></div>
     <div><span>Total pagado</span><b class="ok"><app-monto [valor]="resumen()!.totalPagado" /></b></div>
     <div><span>Por pagar</span><b [class.rojo]="resumen()!.vencidas > 0"><app-monto [valor]="totalPorPagar()" /></b></div>
     @if (o.numeroCuotas) { <div><span>Cuotas</span><b>{{ resumen()!.pagadas }} de {{ o.numeroCuotas }}</b></div> }

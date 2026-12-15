@@ -118,7 +118,7 @@
     </mat-form-field>
 
     @if (historico(); as h) {
-      <table>
+      <table class="table-cards">
         <tr>
           <th>Fecha</th>
           <th>Lugar</th>
@@ -127,10 +127,10 @@
         </tr>
         @for (item of h; track $index) {
           <tr>
-            <td>{{ item.fecha }}</td>
-            <td>{{ item.lugarNombre ?? '—' }}</td>
-            <td>{{ item.cantidad }}</td>
-            <td>{{ item.precioUnitario | number: '1.0-0' }}</td>
+            <td class="cell-title">{{ item.fecha }}</td>
+            <td data-label="Lugar">{{ item.lugarNombre ?? '—' }}</td>
+            <td data-label="Cantidad">{{ item.cantidad }}</td>
+            <td data-label="Precio unitario">{{ item.precioUnitario | number: '1.0-0' }}</td>
           </tr>
         }
       </table>
@@ -144,7 +144,7 @@
 <mat-card class="card-section">
   <mat-card-content>
     <h2>Gastos recientes</h2>
-    <table>
+    <table class="table-cards">
       <tr>
         <th>Fecha</th>
         <th>Descripción</th>
@@ -155,33 +155,33 @@
       @for (gasto of gastos(); track gasto.id) {
         <tr>
           @if (editandoId() === gasto.id) {
-            <td>
+            <td class="cell-block" data-label="Fecha">
               <mat-form-field appearance="outline" style="width:100%;">
                 <input matInput [matDatepicker]="pickerFechaEdit" [(ngModel)]="fechaEdit" name="fechaGastoEdit" />
                 <mat-datepicker-toggle matIconSuffix [for]="pickerFechaEdit"></mat-datepicker-toggle>
                 <mat-datepicker #pickerFechaEdit></mat-datepicker>
               </mat-form-field>
             </td>
-            <td>
+            <td class="cell-block" data-label="Descripción">
               <mat-form-field appearance="outline" style="width:100%;">
                 <input matInput [(ngModel)]="descripcionEdit" name="descripcionGastoEdit" />
               </mat-form-field>
             </td>
-            <td>
+            <td class="cell-block" data-label="Monto">
               <mat-form-field appearance="outline" style="width:100%;">
                 <input matInput appMonto [(ngModel)]="montoTotalEdit" name="montoGastoEdit" />
               </mat-form-field>
             </td>
             <td></td>
-            <td>
+            <td class="cell-block">
               <button mat-stroked-button (click)="guardarEdicionGasto(gasto.id)">Guardar</button>
               <button mat-button (click)="cancelarEdicionGasto()">Cancelar</button>
             </td>
           } @else {
-            <td>{{ gasto.fecha }}</td>
-            <td>{{ gasto.descripcion }}</td>
-            <td>{{ gasto.montoTotal | number: '1.0-0' }}</td>
-            <td>
+            <td class="cell-title">{{ gasto.descripcion }}</td>
+            <td data-label="Fecha">{{ gasto.fecha }}</td>
+            <td data-label="Monto">{{ gasto.montoTotal | number: '1.0-0' }}</td>
+            <td class="cell-block" data-label="Items">
               @for (item of gasto.items; track item.id) {
                 <div>{{ nombreProducto(item.productoId) }}: {{ item.precioUnitario | number: '1.0-0' }}</div>
               }
@@ -189,7 +189,7 @@
                 <a class="auth-link" [href]="gasto.urlComprobante" target="_blank">Ver comprobante</a>
               }
             </td>
-            <td>
+            <td class="cell-block">
               <button mat-button (click)="editarGasto(gasto)">Editar</button>
               <button mat-button color="warn" (click)="eliminarGasto(gasto.id)">Eliminar</button>
             </td>

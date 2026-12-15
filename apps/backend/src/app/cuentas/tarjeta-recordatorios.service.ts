@@ -3,6 +3,8 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import { SupabaseService } from '../supabase/supabase.service';
 import { UsuariosService } from '../usuarios/usuarios.service';
 import { MailService } from '../mail/mail.service';
+import { PushService } from '../push/push.service';
+import { textoVencimiento } from '../push/textos';
 import { CuentasService } from './cuentas.service';
 import { proximaFechaDelMes } from './tarjetas.service';
 import { hoyColombia, addDiasIso } from '../common/period';
@@ -20,6 +22,7 @@ export class TarjetaRecordatoriosService {
     private readonly supabase: SupabaseService,
     private readonly usuarios: UsuariosService,
     private readonly mail: MailService,
+    private readonly push: PushService,
     private readonly cuentas: CuentasService,
   ) {}
 
@@ -66,6 +69,12 @@ export class TarjetaRecordatoriosService {
     const miembros = await this.usuarios.findByHogar(hogarId);
     for (const usuario of miembros) {
       await this.mail.enviarRecordatorioTarjeta(usuario.email, nombreTarjeta, fechaPago, diasRestantes);
+      await this.push.enviarAUsuario(usuario.id, {
+        titulo: `Pago de ${nombreTarjeta} ${textoVencimiento(diasRestantes)}`,
+        cuerpo: 'Fecha límite de pago de la tarjeta.',
+        url: '/cuentas',
+        tag: `tarjeta-${cuentaId}`,
+      });
     }
     this.logger.log(`Recordatorio de tarjeta (${diasRestantes}d) enviado para ${cuentaId}`);
   }

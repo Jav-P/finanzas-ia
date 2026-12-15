@@ -12,6 +12,7 @@ import { Analisis } from './features/analisis/analisis';
 import { Cuentas } from './features/cuentas/cuentas';
 import { Comprobantes } from './features/comprobantes/comprobantes';
 import { CambiarPassword } from './features/cambiar-password/cambiar-password';
+import { Avisos } from './features/avisos/avisos';
 import { Login } from './features/auth/login';
 import { Registro } from './features/auth/registro';
 import { OlvidePassword } from './features/auth/olvide-password';
@@ -43,6 +44,7 @@ export const appRoutes: Route[] = [
   { path: 'analisis', component: Analisis, canActivate: [hogarGuard] },
   { path: 'cuentas', component: Cuentas, canActivate: [hogarGuard] },
   { path: 'comprobantes', component: Comprobantes, canActivate: [hogarGuard] },
+  { path: 'avisos', component: Avisos, canActivate: [hogarGuard] },
   { path: 'cambiar-password', component: CambiarPassword, canActivate: [hogarGuard] },
   { path: 'gastos', component: Gastos, canActivate: [hogarGuard] },
   { path: 'catalogos', component: Catalogos, canActivate: [hogarGuard] },

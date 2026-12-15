@@ -63,6 +63,10 @@
           <div class="who-avatar">{{ iniciales() }}</div>
           <strong class="label">{{ session.usuario()?.nombre }}</strong>
         </div>
+        <a class="signout" routerLink="/avisos" routerLinkActive="active" [title]="'Avisos en el celular'">
+          <mat-icon>notifications</mat-icon>
+          <span class="label">Avisos</span>
+        </a>
         <a class="signout" routerLink="/cambiar-password" routerLinkActive="active" [title]="'Cambiar contraseña'">
           <mat-icon>lock_reset</mat-icon>
           <span class="label">Cambiar contraseña</span>
@@ -166,6 +170,10 @@
           <a class="sheet-link" routerLink="/invitar" routerLinkActive="active" (click)="cerrarMenu()">
             <mat-icon>person_add</mat-icon>
             <span>Invitar</span>
+          </a>
+          <a class="sheet-link" routerLink="/avisos" routerLinkActive="active" (click)="cerrarMenu()">
+            <mat-icon>notifications</mat-icon>
+            <span>Avisos</span>
           </a>
           <a class="sheet-link" routerLink="/cambiar-password" routerLinkActive="active" (click)="cerrarMenu()">
             <mat-icon>lock_reset</mat-icon>

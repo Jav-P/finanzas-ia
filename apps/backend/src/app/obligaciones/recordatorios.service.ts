@@ -3,6 +3,8 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import { SupabaseService } from '../supabase/supabase.service';
 import { UsuariosService } from '../usuarios/usuarios.service';
 import { MailService } from '../mail/mail.service';
+import { PushService } from '../push/push.service';
+import { pesos, textoVencimiento } from '../push/textos';
 import { hoyColombia, addDiasIso } from '../common/period';
 
 // Avisa 3 dias y 1 dia antes de que venza una instancia pendiente.
@@ -16,6 +18,7 @@ export class RecordatoriosService {
     private readonly supabase: SupabaseService,
     private readonly usuarios: UsuariosService,
     private readonly mail: MailService,
+    private readonly push: PushService,
   ) {}
 
   @Cron(CronExpression.EVERY_DAY_AT_8AM)
@@ -54,6 +57,12 @@ export class RecordatoriosService {
           instancia.fecha_vencimiento,
           diasRestantes,
         );
+        await this.push.enviarAUsuario(usuario.id, {
+          titulo: `${obligacion.descripcion} ${textoVencimiento(diasRestantes)}`,
+          cuerpo: `${pesos(Number(instancia.monto))}. ¿Ya lo pagaste?`,
+          url: '/pagos',
+          tag: `instancia-${instancia.id}`,
+        });
       }
 
       await this.supabase.client.from('obligacion_instancias').update({ [columnaAviso]: true }).eq('id', instancia.id);

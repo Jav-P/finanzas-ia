@@ -1,0 +1,98 @@
+import { Component, OnInit, inject } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { NotificationService } from '../../core/notification.service';
+import { PushService } from '../../core/push.service';
+
+@Component({
+  selector: 'app-avisos',
+  imports: [MatButtonModule, MatIconModule],
+  template: `
+    <section class="avisos">
+      <h1>Avisos en el celular</h1>
+      <p class="intro">Te avisamos antes de cada vencimiento, aunque la app esté cerrada.</p>
+
+      @if (!push.soportado) {
+        <div class="caja">
+          <mat-icon>info</mat-icon>
+          <p>Este navegador no permite avisos. En Android usa Chrome; en iPhone, instala la app desde Compartir → Agregar a inicio.</p>
+        </div>
+      } @else if (!push.servidorListo()) {
+        <div class="caja">
+          <mat-icon>info</mat-icon>
+          <p>Los avisos todavía no están configurados en el servidor.</p>
+        </div>
+      } @else if (push.bloqueado()) {
+        <div class="caja">
+          <mat-icon>block</mat-icon>
+          <p>Bloqueaste las notificaciones para este sitio. Actívalas desde los ajustes del navegador y vuelve aquí.</p>
+        </div>
+      } @else if (push.activo()) {
+        <div class="caja ok">
+          <mat-icon>notifications_active</mat-icon>
+          <p>Activados en este celular.</p>
+        </div>
+        <div class="acciones">
+          <button mat-flat-button type="button" (click)="probar()">Enviar un aviso de prueba</button>
+          <button mat-stroked-button type="button" [disabled]="push.cargando()" (click)="desactivar()">Desactivar en este celular</button>
+        </div>
+      } @else {
+        <div class="caja">
+          <mat-icon>notifications_off</mat-icon>
+          <p>Los avisos están apagados en este celular.</p>
+        </div>
+        <div class="acciones">
+          <button mat-flat-button type="button" [disabled]="push.cargando()" (click)="activar()">Activar avisos</button>
+        </div>
+        @if (!push.instalada) {
+          <p class="nota">Para que lleguen siempre, instala la app: en Chrome, menú ⋮ → Instalar aplicación.</p>
+        }
+      }
+    </section>
+  `,
+  styles: [
+    `
+      .avisos { max-width: 560px; margin: 0 auto; padding: 24px 20px; display: flex; flex-direction: column; gap: 16px; }
+      h1 { margin: 0; font-size: 28px; }
+      .intro, .nota { margin: 0; color: var(--mat-sys-on-surface-variant, #5b6764); }
+      .caja { display: flex; gap: 12px; align-items: flex-start; padding: 16px; border-radius: 16px; border: 1px solid rgba(128, 128, 128, 0.3); }
+      .caja p { margin: 0; }
+      .caja.ok { border-color: #0b6b57; }
+      .acciones { display: flex; flex-direction: column; gap: 10px; }
+      .acciones button { min-height: 48px; }
+    `,
+  ],
+})
+export class Avisos implements OnInit {
+  protected readonly push = inject(PushService);
+  private readonly notification = inject(NotificationService);
+
+  ngOnInit(): void {
+    this.push.cargarEstado().catch(() => this.notification.error('No se pudo consultar el estado de los avisos'));
+  }
+
+  protected async activar(): Promise<void> {
+    try {
+      await this.push.activar();
+      if (this.push.activo()) await this.push.probar();
+    } catch (e) {
+      this.notification.error(e instanceof Error ? e.message : 'No se pudieron activar los avisos');
+    }
+  }
+
+  protected async desactivar(): Promise<void> {
+    try {
+      await this.push.desactivar();
+    } catch {
+      this.notification.error('No se pudieron desactivar los avisos');
+    }
+  }
+
+  protected async probar(): Promise<void> {
+    try {
+      await this.push.probar();
+    } catch {
+      this.notification.error('No se pudo enviar el aviso de prueba');
+    }
+  }
+}

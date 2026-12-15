@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { SupabaseModule } from '../supabase/supabase.module';
 import { UsuariosModule } from '../usuarios/usuarios.module';
 import { MailModule } from '../mail/mail.module';
+import { PushModule } from '../push/push.module';
 import { CuentasController } from './cuentas.controller';
 import { CuentasService } from './cuentas.service';
 import { CuentasSchedulerService } from './cuentas-scheduler.service';
@@ -12,7 +13,7 @@ import { TarjetasService } from './tarjetas.service';
 import { TarjetaRecordatoriosService } from './tarjeta-recordatorios.service';
 
 @Module({
-  imports: [SupabaseModule, UsuariosModule, MailModule],
+  imports: [SupabaseModule, UsuariosModule, MailModule, PushModule],
   controllers: [CuentasController, MovimientosController],
   providers: [
     CuentasService,

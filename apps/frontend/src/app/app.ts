@@ -9,12 +9,13 @@ import { PushService } from './core/push.service';
 import { InvitacionAvisos } from './core/invitacion-avisos';
 import { RegistrarService } from './core/registrar.service';
 import { Registrar } from './features/registrar/registrar';
+import { IndicadorCarga } from './core/indicador-carga';
 import { Pagar } from './features/pagar/pagar';
 
 const RUTAS_MENU_MAS = ['/analisis', '/presupuestos', '/comprobantes', '/catalogos', '/invitar', '/avisos', '/apariencia', '/cambiar-password'];
 
 @Component({
-  imports: [RouterModule, MatIconModule, InvitacionAvisos, Registrar, Pagar],
+  imports: [RouterModule, MatIconModule, InvitacionAvisos, Registrar, Pagar, IndicadorCarga],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.scss',

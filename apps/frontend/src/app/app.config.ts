@@ -9,13 +9,14 @@ import { provideNativeDateAdapter } from '@angular/material/core';
 import { MAT_DATE_LOCALE } from '@angular/material/core';
 import { appRoutes } from './app.routes';
 import { serviceUnavailableInterceptor } from './core/service-unavailable.interceptor';
+import { cargaInterceptor } from './core/carga.interceptor';
 import { authInterceptor } from './core/auth.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(appRoutes),
-    provideHttpClient(withInterceptors([authInterceptor, serviceUnavailableInterceptor])),
+    provideHttpClient(withInterceptors([cargaInterceptor, authInterceptor, serviceUnavailableInterceptor])),
     provideAnimationsAsync(),
     provideNativeDateAdapter(),
     { provide: MAT_DATE_LOCALE, useValue: 'es-CO' },

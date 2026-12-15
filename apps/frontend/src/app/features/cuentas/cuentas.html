@@ -255,6 +255,7 @@
             @if (editandoId() === cuenta.id) {
               <div class="cuenta-edicion">
                 <mat-form-field appearance="outline" class="cuenta-edicion-campo" subscriptSizing="dynamic">
+                  <mat-label>{{ etiquetaSaldo(cuenta.tipo) }}</mat-label>
                   <input
                     matInput
                     appMonto
@@ -269,16 +270,24 @@
             } @else if (editandoCicloId() === cuenta.id) {
               <div class="cuenta-edicion">
                 <mat-form-field appearance="outline" class="cuenta-edicion-campo" subscriptSizing="dynamic">
-                  <input matInput appMonto name="cupoTotalEdit" [(ngModel)]="cupoTotalEdit" aria-label="Cupo total" placeholder="Cupo total" />
+                  <mat-label>Cupo total</mat-label>
+                  <input matInput appMonto name="cupoTotalEdit" [(ngModel)]="cupoTotalEdit" />
+                  <mat-hint>Lo máximo que puedes gastar con la tarjeta</mat-hint>
                 </mat-form-field>
                 <mat-form-field appearance="outline" class="cuenta-edicion-campo" subscriptSizing="dynamic">
-                  <input matInput type="number" min="1" max="28" name="diaCorteEdit" [(ngModel)]="diaCorteEdit" aria-label="Día de corte" placeholder="Día corte" />
+                  <mat-label>Día de corte</mat-label>
+                  <input matInput type="number" min="1" max="28" name="diaCorteEdit" [(ngModel)]="diaCorteEdit" />
+                  <mat-hint>Día del mes en que cierra el extracto (1-28)</mat-hint>
                 </mat-form-field>
                 <mat-form-field appearance="outline" class="cuenta-edicion-campo" subscriptSizing="dynamic">
-                  <input matInput type="number" min="1" max="28" name="diaPagoEdit" [(ngModel)]="diaPagoEdit" aria-label="Día límite de pago" placeholder="Día pago" />
+                  <mat-label>Día límite de pago</mat-label>
+                  <input matInput type="number" min="1" max="28" name="diaPagoEdit" [(ngModel)]="diaPagoEdit" />
+                  <mat-hint>Último día para pagar sin intereses (1-28). Te avisamos 3 y 1 día antes.</mat-hint>
                 </mat-form-field>
-                <button mat-button (click)="guardarCiclo(cuenta.id)" [disabled]="guardando()">Guardar</button>
-                <button mat-button (click)="editandoCicloId.set(null)">Cancelar</button>
+                <div class="cuenta-edicion-botones">
+                  <button mat-flat-button (click)="guardarCiclo(cuenta.id)" [disabled]="guardando()">Guardar</button>
+                  <button mat-button (click)="editandoCicloId.set(null)">Cancelar</button>
+                </div>
               </div>
             } @else {
               <div class="cuenta-acciones">

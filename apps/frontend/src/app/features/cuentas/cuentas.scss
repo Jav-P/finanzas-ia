@@ -191,8 +191,14 @@
   gap: 0.5rem;
 
   .cuenta-edicion-campo {
-    flex: 1 1 120px;
+    flex: 1 1 100%;
     min-width: 0;
+  }
+
+  .cuenta-edicion-botones {
+    flex: 1 1 100%;
+    display: flex;
+    gap: 0.5rem;
   }
 }
 

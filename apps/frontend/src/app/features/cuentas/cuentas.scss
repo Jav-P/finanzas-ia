@@ -128,12 +128,11 @@
 }
 
 .cuenta-fila {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
   align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  padding: 0.7rem 0;
+  gap: 0.6rem 0.8rem;
+  padding: 0.8rem 0;
   border-bottom: 1px solid var(--line);
 
   &:last-child {
@@ -141,37 +140,32 @@
   }
 
   &--bolsillo {
-    padding-left: 1.25rem;
+    padding-left: 1rem;
     border-left: 2px solid var(--line-strong);
   }
-}
 
-.cuenta-info {
-  flex: 1;
-  min-width: 0;
+  > .cuenta-acciones {
   display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-
-.cuenta-tipo {
-  font-size: 0.75rem;
-  color: var(--text-dim);
-}
-
-.cuenta-acciones,
-.cuenta-edicion {
-  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem;
 }
 
-.cuenta-saldo {
-  margin-right: 0.5rem;
+.cuenta-edicion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+
+  .cuenta-edicion-campo {
+    flex: 1 1 120px;
+    min-width: 0;
+  }
 }
 
-.cuenta-edicion-campo {
-  width: 150px;
+.cuenta-saldo {
+  margin-right: auto;
+  font-size: 1.05rem;
 }
 
 .ficha { flex: none; width: 40px; height: 40px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font: 700 0.85rem 'Space Grotesk', sans-serif; object-fit: cover; }

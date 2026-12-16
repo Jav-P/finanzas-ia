@@ -26,6 +26,17 @@
               <mat-form-field appearance="outline" subscriptSizing="dynamic" style="width:100%;">
                 <input matInput [(ngModel)]="descripcionEdit" name="descripcionEdit" />
               </mat-form-field>
+              @if (fondos().length) {
+                <mat-form-field appearance="outline" subscriptSizing="dynamic" style="width:100%;">
+                  <mat-label>¿De quién es esta plata?</mat-label>
+                  <mat-select name="fondoEdit" [(ngModel)]="fondoEdit">
+                    <mat-option value="">Es nuestra</mat-option>
+                    @for (f of fondos(); track f.id) {
+                      <mat-option [value]="f.id">De terceros: {{ f.nombre }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+              }
             </td>
             <td class="cell-block" data-label="Monto">
               <mat-form-field appearance="outline" subscriptSizing="dynamic" style="width:100%;">

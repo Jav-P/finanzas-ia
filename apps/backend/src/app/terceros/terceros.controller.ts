@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
 import type { CreateFondoTerceroDto, CreateMovimientoTerceroDto } from '@finanzas-ia/shared-types';
 import { HogarActual } from '../auth/usuario-actual.decorator';
 import { TercerosService } from './terceros.service';
@@ -15,6 +15,12 @@ export class TercerosController {
   @Post()
   async crear(@HogarActual() hogarId: string, @Body() dto: CreateFondoTerceroDto) {
     await this.terceros.crearFondo(hogarId, dto);
+    return this.terceros.fondos(hogarId);
+  }
+
+  @Patch(':id')
+  async editar(@HogarActual() hogarId: string, @Param('id') id: string, @Body() dto: Partial<CreateFondoTerceroDto>) {
+    await this.terceros.editarFondo(hogarId, id, dto);
     return this.terceros.fondos(hogarId);
   }
 

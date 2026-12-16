@@ -1,6 +1,6 @@
 <header class="cab">
   <h1>Dinero de terceros</h1>
-  <button type="button" class="btn" (click)="creando.set(true)"><mat-icon>add</mat-icon>Nuevo</button>
+  <button type="button" class="btn" (click)="abrirNuevo()"><mat-icon>add</mat-icon>Nuevo</button>
 </header>
 
 <p class="intro">
@@ -52,6 +52,7 @@
           } @empty {
             <p class="vacio">Sin movimientos todavía.</p>
           }
+          <button type="button" class="enlace" (click)="abrirEdicion(f)">Editar nombre y monto fijo</button>
           <button type="button" class="enlace rojo" (click)="quitarFondo(f)">Eliminar este fondo</button>
         </div>
       }
@@ -65,13 +66,13 @@
 
 @if (creando()) {
   <div class="hoja-fondo" (click)="creando.set(false)">
-    <form class="hoja" role="dialog" aria-modal="true" aria-label="Nuevo dinero de terceros" (ngSubmit)="crear()" (click)="$event.stopPropagation()">
+    <form class="hoja" role="dialog" aria-modal="true" aria-label="Dinero de terceros" (ngSubmit)="crear()" (click)="$event.stopPropagation()">
       <span class="asa"></span>
-      <div class="hoja-cab"><h2>Nuevo dinero de terceros</h2><button type="button" class="icono-btn" (click)="creando.set(false)" aria-label="Cerrar"><mat-icon>close</mat-icon></button></div>
+      <div class="hoja-cab"><h2>{{ editando() ? 'Editar fondo' : 'Nuevo dinero de terceros' }}</h2><button type="button" class="icono-btn" (click)="creando.set(false)" aria-label="Cerrar"><mat-icon>close</mat-icon></button></div>
       <div class="campo"><label for="t-nombre">¿De quién o de qué es?</label><input id="t-nombre" name="nombre" maxlength="80" placeholder="Arriendos de mamá" [(ngModel)]="nombre" required /></div>
       <div class="campo"><label for="t-esp">Entrada fija mensual (opcional)</label><input id="t-esp" appMonto inputmode="numeric" name="esperado" [(ngModel)]="esperado" /></div>
       <div class="campo"><label for="t-dia">Día del mes en que llega (opcional)</label><input id="t-dia" type="number" min="1" max="31" name="dia" [(ngModel)]="diaPago" /></div>
-      <button type="submit" class="boton-grande" [disabled]="guardando() || !nombre.trim()">Crear</button>
+      <button type="submit" class="boton-grande" [disabled]="guardando() || !nombre.trim()">{{ editando() ? 'Guardar cambios' : 'Crear' }}</button>
     </form>
   </div>
 }

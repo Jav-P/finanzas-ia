@@ -1,5 +1,7 @@
 import { Component, OnInit, effect, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -34,6 +36,7 @@ import { dateToIso } from '../../core/date-utils';
 export class Ingresos implements OnInit {
   private readonly api = inject(ApiService);
   protected readonly session = inject(SessionService);
+  private readonly snack = inject(MatSnackBar);
 
   protected readonly ingresos = signal<Ingreso[]>([]);
   protected readonly guardando = signal(false);
@@ -51,6 +54,7 @@ export class Ingresos implements OnInit {
   protected readonly editandoId = signal<string | null>(null);
   protected descripcionEdit = '';
   protected montoEdit: number | null = null;
+  protected fondoEdit = '';
 
   constructor() {
     effect(() => {
@@ -103,6 +107,7 @@ export class Ingresos implements OnInit {
     this.editandoId.set(ingreso.id);
     this.descripcionEdit = ingreso.descripcion;
     this.montoEdit = ingreso.monto;
+    this.fondoEdit = ingreso.fondoTerceroId ?? '';
   }
 
   cancelarEdicion(): void {
@@ -112,15 +117,21 @@ export class Ingresos implements OnInit {
   guardarEdicion(id: string): void {
     if (!this.descripcionEdit || !this.montoEdit) return;
     this.api
-      .editarIngreso(id, { descripcion: this.descripcionEdit, monto: this.montoEdit })
-      .subscribe(() => {
-        this.editandoId.set(null);
-        this.cargar();
+      .editarIngreso(id, { descripcion: this.descripcionEdit, monto: this.montoEdit, fondoTerceroId: this.fondoEdit || null })
+      .subscribe({
+        next: () => {
+          this.editandoId.set(null);
+          this.cargar();
+        },
+        error: (err: HttpErrorResponse) => this.snack.open(err.error?.message ?? 'No se pudo guardar el cambio', 'OK', { duration: 5000 }),
       });
   }
 
   eliminar(id: string): void {
-    this.api.eliminarIngreso(id).subscribe(() => this.cargar());
+    this.api.eliminarIngreso(id).subscribe({
+      next: () => this.cargar(),
+      error: (err: HttpErrorResponse) => this.snack.open(err.error?.message ?? 'No se pudo eliminar', 'OK', { duration: 5000 }),
+    });
   }
 
   private cargar(): void {

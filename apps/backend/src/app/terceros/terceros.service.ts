@@ -75,6 +75,24 @@ export class TercerosService {
     throwIfError(error);
   }
 
+  async editarFondo(hogarId: string, id: string, dto: Partial<CreateFondoTerceroDto>): Promise<void> {
+    await this.buscarFondo(hogarId, id);
+    const patch: Record<string, unknown> = {};
+    if (dto.nombre !== undefined) {
+      const nombre = dto.nombre.trim();
+      if (!nombre) throw new BadRequestException('El nombre no puede quedar vacio');
+      patch['nombre'] = nombre.slice(0, 80);
+    }
+    if (dto.montoEsperado !== undefined) {
+      if (dto.montoEsperado != null && !(dto.montoEsperado > 0)) throw new BadRequestException('Monto no valido');
+      patch['monto_esperado'] = dto.montoEsperado;
+    }
+    if (dto.diaPago !== undefined) patch['dia_pago'] = dto.diaPago;
+    if (!Object.keys(patch).length) return;
+    const { error } = await this.supabase.client.from('terceros_fondos').update(patch).eq('id', id).eq('hogar_id', hogarId);
+    throwIfError(error);
+  }
+
   async eliminarFondo(hogarId: string, id: string): Promise<void> {
     await this.buscarFondo(hogarId, id);
     // Los movimientos de cuenta quedan: el saldo real de la cuenta no cambia por borrar el libro.

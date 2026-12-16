@@ -358,6 +358,10 @@ export class ApiService {
     return this.http.post<FondoTercero[]>(`${API_URL}/terceros`, dto);
   }
 
+  editarFondoTercero(id: string, dto: Partial<CreateFondoTerceroDto>) {
+    return this.http.patch<FondoTercero[]>(`${API_URL}/terceros/${id}`, dto);
+  }
+
   eliminarFondoTercero(id: string) {
     return this.http.delete<FondoTercero[]>(`${API_URL}/terceros/${id}`);
   }

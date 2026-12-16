@@ -33,6 +33,7 @@ export class Terceros {
 
   // Formulario de fondo nuevo
   protected readonly creando = signal(false);
+  protected readonly editando = signal<string | null>(null); // id del fondo que se edita
   protected nombre = '';
   protected esperado: number | null = null;
   protected diaPago: number | null = null;
@@ -65,16 +66,32 @@ export class Terceros {
     this.snack.open(err.error?.message ?? 'No se pudo guardar', 'OK', { duration: 5000 });
   }
 
+  protected abrirEdicion(f: FondoTercero): void {
+    this.editando.set(f.id);
+    this.nombre = f.nombre;
+    this.esperado = f.montoEsperado;
+    this.diaPago = f.diaPago;
+    this.creando.set(true);
+  }
+
+  protected abrirNuevo(): void {
+    this.editando.set(null);
+    this.nombre = '';
+    this.esperado = null;
+    this.diaPago = null;
+    this.creando.set(true);
+  }
+
   protected crear(): void {
     if (!this.nombre.trim()) return;
     this.guardando.set(true);
-    this.api.crearFondoTercero({ nombre: this.nombre, montoEsperado: this.esperado || null, diaPago: this.diaPago || null }).subscribe({
+    const dto = { nombre: this.nombre, montoEsperado: this.esperado || null, diaPago: this.diaPago || null };
+    const id = this.editando();
+    (id ? this.api.editarFondoTercero(id, dto) : this.api.crearFondoTercero(dto)).subscribe({
       next: (f) => {
         this.guardando.set(false);
         this.creando.set(false);
-        this.nombre = '';
-        this.esperado = null;
-        this.diaPago = null;
+        this.editando.set(null);
         this.aplicar(f);
       },
       error: (e) => this.error(e),

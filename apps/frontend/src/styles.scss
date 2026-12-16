@@ -333,13 +333,13 @@ th.sortable:hover {
 .form-grid {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 1rem;
   max-width: 480px;
 }
 
 .form-row {
   display: flex;
-  gap: 0.75rem;
+  gap: 1rem;
   align-items: flex-start;
   flex-wrap: wrap;
 }
@@ -349,6 +349,23 @@ th.sortable:hover {
   gap: 0.75rem;
   align-items: center;
   margin-top: 0.5rem;
+}
+
+// Los campos de Material ajustan su alto al texto de ayuda (ver
+// MAT_FORM_FIELD_DEFAULT_OPTIONS), asi que el espacio entre campos lo
+// dan el gap de los contenedores y no un hueco reservado.
+.mat-mdc-form-field-subscript-wrapper {
+  padding-top: 4px;
+}
+
+.form-grid .mat-mdc-checkbox,
+.hoja .mat-mdc-checkbox {
+  margin-block: 0.25rem;
+}
+
+.form-grid > .hint-text,
+.form-grid > p {
+  margin: 0;
 }
 
 .form-subsection {

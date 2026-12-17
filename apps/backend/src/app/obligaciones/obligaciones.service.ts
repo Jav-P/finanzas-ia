@@ -31,6 +31,13 @@ function addDays(dateIso: string, dias: number): string {
   return fecha.toISOString().slice(0, 10);
 }
 
+// Fecha de un mes (YYYY-MM-..) en un dia dado, sin pasarse del fin de mes.
+function fechaMensual(cualquierDiaDelMes: string, dia: number): string {
+  const [anio, mes] = cualquierDiaDelMes.split('-').map(Number);
+  const ultimo = new Date(Date.UTC(anio, mes, 0)).getUTCDate();
+  return `${anio}-${String(mes).padStart(2, '0')}-${String(Math.min(Math.max(1, dia), ultimo)).padStart(2, '0')}`;
+}
+
 function addMonths(dateIso: string, meses: number): string {
   const fecha = new Date(`${dateIso}T00:00:00Z`);
   fecha.setUTCMonth(fecha.getUTCMonth() + meses);
@@ -152,6 +159,11 @@ export class ObligacionesService {
     if (dto.fechaInicio !== undefined || dto.monto !== undefined) {
       await this.sincronizarInstanciaUnicaPendiente(toObligacion(data));
     }
+    // En las mensuales, cambiar el dia de vencimiento o el monto tambien
+    // corrige las cuotas que siguen sin pagar (las ya pagadas no se tocan).
+    if (data.recurrencia === 'mensual' && (dto.diaVencimiento !== undefined || dto.fechaInicio !== undefined || dto.monto !== undefined)) {
+      await this.alinearCuotasSinPagar(toObligacion(data), dto);
+    }
 
     return toObligacion(data);
   }
@@ -161,6 +173,43 @@ export class ObligacionesService {
       categorias: [dto.categoriaId],
       usuarios: [dto.usuarioResponsableId],
     });
+  }
+
+  // Dia del mes en que vence una obligacion mensual.
+  private diaDe(obligacion: Obligacion): number {
+    return obligacion.diaVencimiento ?? Number(obligacion.fechaInicio.slice(8));
+  }
+
+  private async alinearCuotasSinPagar(obligacion: Obligacion, dto: UpdateObligacionDto): Promise<void> {
+    const { data: instancias, error } = await this.supabase.client
+      .from('obligacion_instancias')
+      .select('*')
+      .eq('obligacion_id', obligacion.id)
+      .neq('estado', 'pagado');
+    throwIfError(error);
+    if (!instancias?.length) return;
+
+    // Una cuota con abonos ya registrados se deja como esta.
+    const { data: pagos, error: pagosError } = await this.supabase.client
+      .from('pagos')
+      .select('instancia_id')
+      .in('instancia_id', instancias.map((i) => i.id));
+    throwIfError(pagosError);
+    const conPagos = new Set((pagos ?? []).map((p) => p.instancia_id));
+
+    const cambiaDia = dto.diaVencimiento !== undefined || dto.fechaInicio !== undefined;
+    for (const instancia of instancias) {
+      if (conPagos.has(instancia.id)) continue;
+      const patch: Record<string, unknown> = {};
+      if (cambiaDia) patch['fecha_vencimiento'] = fechaMensual(instancia.periodo, this.diaDe(obligacion));
+      if (dto.monto !== undefined && !obligacion.montoVariable) patch['monto'] = obligacion.monto;
+      if (!Object.keys(patch).length) continue;
+      const { error: updateError } = await this.supabase.client
+        .from('obligacion_instancias')
+        .update(patch)
+        .eq('id', instancia.id);
+      throwIfError(updateError);
+    }
   }
 
   private async sincronizarInstanciaUnicaPendiente(obligacion: Obligacion): Promise<void> {
@@ -307,7 +356,9 @@ export class ObligacionesService {
 
     for (let i = 0; i < TOPE_ITERACIONES; i++) {
       const siguienteFecha =
-        obligacion.recurrencia === 'diaria' ? addDays(ultimaFecha, 1) : addMonths(ultimaFecha, obligacion.cadaMeses || 1);
+        obligacion.recurrencia === 'diaria'
+          ? addDays(ultimaFecha, 1)
+          : fechaMensual(addMonths(`${ultimaFecha.slice(0, 7)}-01`, obligacion.cadaMeses || 1), this.diaDe(obligacion));
 
       // Las diarias se generan dia a dia; las mensuales se generan por
       // adelantado hasta el fin del mes en curso, para poder ver (y

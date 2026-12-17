@@ -79,6 +79,21 @@ export class Hoy implements OnInit {
   });
 
   protected readonly visibles = computed(() => this.paraHoy().slice(0, 4));
+  // Todo lo pendiente del mes (y lo vencido de antes) que no esta ya en "Para hoy".
+  protected readonly pendientesMes = computed(() => {
+    const mes = periodoActual();
+    const vistos = new Set(this.visibles().map((v) => v.clave));
+    return this.instancias()
+      .filter((i) => (i.fechaVencimiento.startsWith(mes) || diasHasta(i.fechaVencimiento) < 0) && !vistos.has(i.id))
+      .sort((a, b) => a.fechaVencimiento.localeCompare(b.fechaVencimiento))
+      .map((i) => ({ instancia: i, vence: textoVence(i.fechaVencimiento) }));
+  });
+  protected readonly totalPendientesMes = computed(() => this.pendientesMes().reduce((s, p) => s + p.instancia.saldoPendienteDePago, 0));
+
+  protected pagarInstancia(i: InstanciaConDetalle): void {
+    this.pagar.abrir(i);
+  }
+
   protected readonly faltanMes = computed(() => {
     const mes = periodoActual();
     const vistos = new Set(this.visibles().map((v) => v.clave));

@@ -40,11 +40,30 @@
             </div>
           }
         </div>
-        @if (faltanMes() > 0) {
-          <a class="ver-mas" routerLink="/pagos">Ver los {{ faltanMes() }} pagos que faltan en {{ mes.toLowerCase() }} <mat-icon>chevron_right</mat-icon></a>
-        }
       }
     </section>
+
+    @if (!cargando() && pendientesMes().length) {
+      <section aria-labelledby="h-pend">
+        <div class="titulo-fila">
+          <h2 id="h-pend">Pendientes de {{ mes.toLowerCase() }}</h2>
+          <span class="aparte"><app-monto [valor]="totalPendientesMes()" /></span>
+        </div>
+        <div class="lista">
+          @for (p of pendientesMes(); track p.instancia.id) {
+            <div class="item">
+              <span class="fecha-mini"><strong>{{ p.instancia.fechaVencimiento.slice(8) }}</strong></span>
+              <a class="txt" [routerLink]="['/obligaciones', p.instancia.id]">
+                <strong>{{ p.instancia.obligacion.descripcion }}</strong>
+                <small><span [class]="'est ' + p.vence.tono">{{ p.vence.texto }}</span> · <app-monto [valor]="p.instancia.saldoPendienteDePago" /></small>
+              </a>
+              <button type="button" class="accion" (click)="pagarInstancia(p.instancia)">Pagar</button>
+            </div>
+          }
+        </div>
+        <a class="ver-mas" routerLink="/pagos">Ver todos los pagos <mat-icon>chevron_right</mat-icon></a>
+      </section>
+    }
 
     <section aria-labelledby="h-gastos">
       <div class="titulo-fila">

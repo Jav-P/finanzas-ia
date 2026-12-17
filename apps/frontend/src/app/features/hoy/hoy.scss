@@ -67,3 +67,6 @@ section { display: flex; flex-direction: column; gap: 10px; }
 
 .barra { height: 10px; border-radius: 5px; background: var(--tint-text); overflow: hidden; div { height: 100%; background: var(--cyan); } &.fina { height: 7px; } &.alerta div { background: var(--warn); } }
 .cat { display: flex; justify-content: space-between; gap: 12px; font-size: 0.9rem; margin-top: 4px; .alerta { color: var(--warn); font-weight: 600; } }
+
+.fecha-mini { flex: none; width: 36px; text-align: center; font: 700 1.15rem 'Space Grotesk', sans-serif; color: var(--text-dim); }
+a.txt { color: inherit; text-decoration: none; }

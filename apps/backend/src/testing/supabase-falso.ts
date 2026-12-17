@@ -44,6 +44,14 @@ class Consulta {
     this.filtros.push((f) => f[columna] === valor);
     return this;
   }
+  neq(columna: string, valor: unknown) {
+    this.filtros.push((f) => f[columna] !== valor);
+    return this;
+  }
+  is(columna: string, valor: unknown) {
+    this.filtros.push((f) => (valor === null ? f[columna] == null : f[columna] === valor));
+    return this;
+  }
   in(columna: string, valores: unknown[]) {
     this.filtros.push((f) => valores.includes(f[columna]));
     return this;

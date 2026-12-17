@@ -12,6 +12,9 @@ import { NotificationService } from '../../core/notification.service';
 import { PagarService } from '../../core/pagar.service';
 import { SessionService } from '../../core/session.service';
 
+// Las cuotas del resto del mes se crean por adelantado; basta pedirlo una vez por sesion.
+let instanciasGeneradas = false;
+
 interface ItemHoy {
   clave: string;
   tipo: 'pago' | 'ingreso';
@@ -131,13 +134,20 @@ export class Hoy implements OnInit {
   }
 
   private cargar(): void {
-    this.api.instanciasPorPagar().subscribe({
-      next: (i) => {
-        this.instancias.set(i);
-        this.cargando.set(false);
-      },
-      error: () => this.cargando.set(false),
-    });
+    const traer = () =>
+      this.api.instanciasPorPagar().subscribe({
+        next: (i) => {
+          this.instancias.set(i);
+          this.cargando.set(false);
+        },
+        error: () => this.cargando.set(false),
+      });
+    if (instanciasGeneradas) {
+      traer();
+    } else {
+      instanciasGeneradas = true;
+      this.api.generarInstanciasPendientes().subscribe({ next: traer, error: traer });
+    }
     this.api.ingresosPendientes().subscribe((g) => this.ingresos.set(g));
     this.api.cuentas().subscribe((c) => this.cuentas.set(c));
     this.api.patrimonio().subscribe((p) => this.patrimonio.set(p));

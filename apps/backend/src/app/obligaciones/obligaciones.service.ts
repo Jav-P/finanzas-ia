@@ -1,3 +1,4 @@
+import { hoyColombia, periodEnd } from '../common/period';
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import type {
   CreateObligacionDto,
@@ -308,7 +309,11 @@ export class ObligacionesService {
       const siguienteFecha =
         obligacion.recurrencia === 'diaria' ? addDays(ultimaFecha, 1) : addMonths(ultimaFecha, obligacion.cadaMeses || 1);
 
-      if (siguienteFecha > hoy) break;
+      // Las diarias se generan dia a dia; las mensuales se generan por
+      // adelantado hasta el fin del mes en curso, para poder ver (y
+      // adelantar) lo que falta por pagar este mes.
+      const limite = obligacion.recurrencia === 'diaria' ? hoy : periodEnd(hoyColombia().slice(0, 7));
+      if (siguienteFecha > limite) break;
 
       if (obligacion.numeroCuotas != null) {
         if (cuotasGeneradas === null) {

@@ -40,10 +40,10 @@ export class RecordatoriosService {
     for (const instancia of instancias) {
       const { data: obligacion } = await this.supabase.client
         .from('obligaciones')
-        .select('hogar_id, usuario_responsable_id, descripcion')
+        .select('hogar_id, usuario_responsable_id, descripcion, activa')
         .eq('id', instancia.obligacion_id)
         .maybeSingle();
-      if (!obligacion) continue;
+      if (!obligacion || obligacion.activa === false) continue;
 
       const destinatarios = obligacion.usuario_responsable_id
         ? [await this.usuarios.findOne(obligacion.usuario_responsable_id)].filter((u): u is NonNullable<typeof u> => !!u)

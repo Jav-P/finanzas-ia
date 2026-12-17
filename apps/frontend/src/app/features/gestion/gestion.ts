@@ -40,8 +40,9 @@ export function resumir(todas: InstanciaConDetalle[]): ResumenObligacion[] {
     lista.sort((a, b) => a.fechaVencimiento.localeCompare(b.fechaVencimiento));
     const o = lista[0].obligacion;
     const sinPagar = lista.filter((i) => i.estado !== 'pagado');
-    const vencidas = sinPagar.filter((i) => i.estado === 'vencido').length;
-    const proxima = sinPagar[0] ?? null;
+    // Una obligación desactivada no tiene nada pendiente ni vencido.
+    const vencidas = o.activa ? sinPagar.filter((i) => i.estado === 'vencido').length : 0;
+    const proxima = o.activa ? (sinPagar[0] ?? null) : null;
     const estado: EstadoObligacion = vencidas ? 'vencida' : proxima ? 'pendiente' : o.activa && o.recurrencia !== 'unica' ? 'al_dia' : 'pagada';
     return {
       id: o.id,

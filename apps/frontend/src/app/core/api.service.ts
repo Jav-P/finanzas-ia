@@ -220,7 +220,10 @@ export class ApiService {
   // Todo lo que falta por pagar: las pendientes y las vencidas (el backend
   // marca como "vencido" lo pendiente cuya fecha ya paso).
   instanciasPorPagar() {
-    return this.instancias().pipe(map((lista) => lista.filter((i) => i.estado !== 'pagado')));
+    // Las obligaciones desactivadas no cuentan como pendientes.
+    return this.instancias().pipe(
+      map((lista) => lista.filter((i) => i.estado !== 'pagado' && i.obligacion.activa)),
+    );
   }
 
   instancia(id: string) {

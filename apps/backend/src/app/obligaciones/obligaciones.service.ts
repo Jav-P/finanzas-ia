@@ -329,6 +329,11 @@ export class ObligacionesService {
 
     for (const obligacionRow of obligaciones) {
       const obligacion = toObligacion(obligacionRow);
+      // Autocorreccion: si la obligacion mensual cambio de dia, las cuotas
+      // sin pagar que quedaron con la fecha vieja se alinean aqui.
+      if (obligacion.recurrencia === 'mensual') {
+        await this.alinearCuotasSinPagar(obligacion, { diaVencimiento: obligacion.diaVencimiento });
+      }
       instanciasCreadas += await this.generarPendientesDeObligacion(obligacion, hoy);
     }
 

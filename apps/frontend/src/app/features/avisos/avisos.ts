@@ -9,13 +9,17 @@ import { PushService } from '../../core/push.service';
   imports: [MatButtonModule, MatIconModule],
   template: `
     <section class="avisos">
-      <h1>Avisos en el celular</h1>
+      <h1>Avisos en el {{ push.dispositivo }}</h1>
       <p class="intro">Te avisamos antes de cada vencimiento, aunque la app esté cerrada.</p>
 
       @if (!push.soportado) {
         <div class="caja">
           <mat-icon>info</mat-icon>
-          <p>Este navegador no permite avisos. En Android usa Chrome; en iPhone, instala la app desde Compartir → Agregar a inicio.</p>
+          @if (push.esMovil) {
+            <p>Este navegador no permite avisos. En Android usa Chrome; en iPhone, instala la app desde Compartir → Agregar a inicio.</p>
+          } @else {
+            <p>Este navegador no permite avisos. Usa Chrome, Edge o Firefox actualizados.</p>
+          }
         </div>
       } @else if (!push.servidorListo()) {
         <div class="caja">
@@ -41,21 +45,21 @@ import { PushService } from '../../core/push.service';
       } @else if (push.activo()) {
         <div class="caja ok">
           <mat-icon>notifications_active</mat-icon>
-          <p>Activados en este celular.</p>
+          <p>Activados en este {{ push.dispositivo }}.</p>
         </div>
         <div class="acciones">
           <button mat-flat-button type="button" (click)="probar()">Enviar un aviso de prueba</button>
-          <button mat-stroked-button type="button" [disabled]="push.cargando()" (click)="desactivar()">Desactivar en este celular</button>
+          <button mat-stroked-button type="button" [disabled]="push.cargando()" (click)="desactivar()">Desactivar en este {{ push.dispositivo }}</button>
         </div>
       } @else {
         <div class="caja">
           <mat-icon>notifications_off</mat-icon>
-          <p>Los avisos están apagados en este celular.</p>
+          <p>Los avisos están apagados en este {{ push.dispositivo }}.</p>
         </div>
         <div class="acciones">
           <button mat-flat-button type="button" [disabled]="push.cargando()" (click)="activar()">Activar avisos</button>
         </div>
-        @if (!push.instalada) {
+        @if (!push.instalada && push.esMovil) {
           <p class="nota">Para que lleguen siempre, instala la app: en Chrome, menú ⋮ → Instalar aplicación.</p>
         }
       }

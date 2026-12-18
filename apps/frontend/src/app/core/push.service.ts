@@ -27,7 +27,12 @@ export class PushService {
   readonly bloqueado = signal(false);
   readonly cargando = signal(false);
   // En iPhone solo funciona con la app instalada; en Android basta Chrome.
-  readonly instalada = window.matchMedia('(display-mode: standalone)').matches;
+  // Para hablarle al usuario en el idioma correcto: celular o computador.
+  readonly esMovil =
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+    (window.matchMedia('(pointer: coarse)').matches && window.matchMedia('(max-width: 900px)').matches);
+  readonly dispositivo = this.esMovil ? 'celular' : 'computador';
+  readonly instalada =window.matchMedia('(display-mode: standalone)').matches;
 
   // Invitacion en la parte de arriba de la app mientras no tengan avisos.
   // "Ahora no" la oculta 7 dias (no se vuelve a molestar cada visita).

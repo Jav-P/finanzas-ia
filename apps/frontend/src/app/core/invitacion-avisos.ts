@@ -14,7 +14,7 @@ import { PushService } from './push.service';
   imports: [MatButtonModule, MatIconModule],
   template: `
     @if (push.invitacionVisible()) {
-      <div class="franja" role="region" aria-label="Avisos en el celular">
+      <div class="franja" role="region" aria-label="Avisos de vencimientos">
         <mat-icon>notifications</mat-icon>
         <div class="texto">
           <strong>Activa los avisos</strong>

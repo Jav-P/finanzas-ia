@@ -75,6 +75,7 @@ export class Gastos implements OnInit {
   protected descripcionEdit = '';
   protected montoTotalEdit: number | null = null;
   protected fechaEdit: Date | null = null;
+  protected categoriaEdit = '';
 
   ngOnInit(): void {
     forkJoin({
@@ -95,6 +96,10 @@ export class Gastos implements OnInit {
     });
     this.cargarGastos();
     this.agregarItem();
+  }
+
+  nombreCategoria(categoriaId: string): string {
+    return this.categorias().find((c) => c.id === categoriaId)?.nombre ?? '—';
   }
 
   nombreProducto(productoId: string): string {
@@ -189,6 +194,7 @@ export class Gastos implements OnInit {
     this.descripcionEdit = gasto.descripcion;
     this.montoTotalEdit = gasto.montoTotal;
     this.fechaEdit = isoToDate(gasto.fecha);
+    this.categoriaEdit = gasto.categoriaId;
   }
 
   cancelarEdicionGasto(): void {
@@ -197,11 +203,12 @@ export class Gastos implements OnInit {
 
   guardarEdicionGasto(id: string): void {
     const fecha = dateToIso(this.fechaEdit);
-    if (!this.descripcionEdit || !this.montoTotalEdit || !fecha) return;
+    if (!this.descripcionEdit || !this.montoTotalEdit || !fecha || !this.categoriaEdit) return;
     this.api
       .editarGasto(id, {
         descripcion: this.descripcionEdit,
         montoTotal: this.montoTotalEdit,
+        categoriaId: this.categoriaEdit,
         fecha,
       })
       .subscribe(() => {

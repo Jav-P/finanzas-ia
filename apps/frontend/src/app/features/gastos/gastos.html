@@ -43,6 +43,7 @@
       <tr>
         <th>Fecha</th>
         <th>Descripción</th>
+        <th>Categoría</th>
         <th>Monto</th>
         <th>Items</th>
         <th></th>
@@ -62,6 +63,15 @@
                 <input matInput [(ngModel)]="descripcionEdit" name="descripcionGastoEdit" />
               </mat-form-field>
             </td>
+            <td class="cell-block" data-label="Categoría">
+              <mat-form-field appearance="outline" style="width:100%;">
+                <mat-select [(ngModel)]="categoriaEdit" name="categoriaGastoEdit">
+                  @for (categoria of categorias(); track categoria.id) {
+                    <mat-option [value]="categoria.id">{{ categoria.nombre }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </td>
             <td class="cell-block" data-label="Monto">
               <mat-form-field appearance="outline" style="width:100%;">
                 <input matInput appMonto [(ngModel)]="montoTotalEdit" name="montoGastoEdit" />
@@ -75,6 +85,7 @@
           } @else {
             <td class="cell-title">{{ gasto.descripcion }}</td>
             <td data-label="Fecha">{{ gasto.fecha }}</td>
+            <td data-label="Categoría">{{ nombreCategoria(gasto.categoriaId) }}</td>
             <td data-label="Monto">{{ gasto.montoTotal | number: '1.0-0' }}</td>
             <td class="cell-block" data-label="Items">
               @for (item of gasto.items; track item.id) {

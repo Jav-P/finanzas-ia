@@ -96,18 +96,13 @@
   <div class="col">
     <section aria-labelledby="h-tienen">
       <div class="titulo-fila">
-        <h2 id="h-tienen">Cuentas y créditos</h2>
-        <a class="enlace" routerLink="/cuentas">Ver cuentas</a>
+        <h2 id="h-tienen">Por pagar este mes</h2>
+        <a class="enlace" routerLink="/pagos">Ver pagos</a>
       </div>
-      <div class="tarjeta sin-pad">
-        <div class="pad">
-          <div class="etq">Patrimonio neto</div>
-          <div class="num-neto" [class.neg]="neto() < 0"><app-monto [valor]="neto()" /></div>
-          <div class="nota">Tienes <app-monto [valor]="tienes()" /> y debes <app-monto [valor]="debes()" /></div>
-        </div>
-        <div class="pie">
-          <div><span class="etq">Por pagar en {{ mes.toLowerCase() }}</span><strong><app-monto [valor]="porPagarMes()" /></strong></div>
-        </div>
+      <div class="tarjeta">
+        <div class="etq">Falta por pagar en {{ mes.toLowerCase() }}</div>
+        <div class="num-neto"><app-monto [valor]="porPagarMes()" /></div>
+        <div class="nota">{{ cuantosPorPagarMes() === 0 ? 'No te falta ningún pago este mes' : cuantosPorPagarMes() === 1 ? '1 pago pendiente' : cuantosPorPagarMes() + ' pagos pendientes' }}</div>
       </div>
     </section>
   </div>

@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
-import type { Cuenta, IngresoPendiente, InstanciaConDetalle, Patrimonio, PresupuestoResumenItem } from '@finanzas-ia/shared-types';
+import type { Cuenta, IngresoPendiente, InstanciaConDetalle, PresupuestoResumenItem } from '@finanzas-ia/shared-types';
 import { ApiService } from '../../core/api.service';
 import { CambiosService } from '../../core/cambios.service';
 import { esCuentaDeDeposito } from '../../core/cuentas-utils';
@@ -48,7 +48,6 @@ export class Hoy implements OnInit {
   private readonly instancias = signal<InstanciaConDetalle[]>([]);
   private readonly ingresos = signal<IngresoPendiente[]>([]);
   private readonly cuentas = signal<Cuenta[]>([]);
-  protected readonly patrimonio = signal<Patrimonio | null>(null);
   protected readonly presupuestos = signal<PresupuestoResumenItem[]>([]);
 
   protected readonly primerNombre = computed(() => (this.session.usuario()?.nombre ?? '').split(' ')[0]);
@@ -107,6 +106,11 @@ export class Hoy implements OnInit {
     return this.instancias().filter((i) => i.fechaVencimiento.startsWith(mes)).reduce((s, i) => s + i.saldoPendienteDePago, 0);
   });
 
+  protected readonly cuantosPorPagarMes = computed(() => {
+    const mes = periodoActual();
+    return this.instancias().filter((i) => i.fechaVencimiento.startsWith(mes) && i.saldoPendienteDePago > 0).length;
+  });
+
   protected readonly gastado = computed(() => this.presupuestos().reduce((s, p) => s + p.gastado, 0));
   protected readonly presupuestado = computed(() => this.presupuestos().reduce((s, p) => s + p.presupuestado, 0));
   protected readonly pctMes = computed(() => (this.presupuestado() > 0 ? Math.min(100, Math.round((this.gastado() / this.presupuestado()) * 100)) : 0));
@@ -117,10 +121,6 @@ export class Hoy implements OnInit {
       .sort((a, b) => b.pct - a.pct)
       .slice(0, 3),
   );
-
-  protected readonly tienes = computed(() => this.patrimonio()?.disponible ?? 0);
-  protected readonly debes = computed(() => (this.patrimonio()?.deudaTarjetas ?? 0) + (this.patrimonio()?.deudaCreditos ?? 0));
-  protected readonly neto = computed(() => this.tienes() - this.debes());
 
   constructor() {
     effect(() => {
@@ -150,7 +150,6 @@ export class Hoy implements OnInit {
     }
     this.api.ingresosPendientes().subscribe((g) => this.ingresos.set(g));
     this.api.cuentas().subscribe((c) => this.cuentas.set(c));
-    this.api.patrimonio().subscribe((p) => this.patrimonio.set(p));
     this.api.presupuestosResumen(periodoActual()).subscribe((p) => this.presupuestos.set(p));
   }
 

@@ -18,6 +18,8 @@ import { HogarActual, UsuarioActual } from '../auth/usuario-actual.decorator';
 import type { RequestUsuario } from '../auth/auth.guard';
 import { GastosService } from './gastos.service';
 
+import { validar } from '../common/validar';
+import { crearGasto, editarGasto } from '../common/esquemas';
 @Controller('gastos')
 export class GastosController {
   constructor(private readonly gastos: GastosService) {}
@@ -37,7 +39,7 @@ export class GastosController {
   }
 
   @Post()
-  create(@HogarActual() hogarId: string, @Body() dto: CreateGastoDto) {
+  create(@HogarActual() hogarId: string, @Body(validar(crearGasto)) dto: CreateGastoDto) {
     if (!dto.usuarioId || !dto.categoriaId || !dto.descripcion || !dto.montoTotal || !dto.fecha) {
       throw new BadRequestException(
         'usuarioId, categoriaId, descripcion, montoTotal y fecha son requeridos',
@@ -79,7 +81,7 @@ export class GastosController {
   }
 
   @Patch(':id')
-  update(@HogarActual() hogarId: string, @Param('id') id: string, @Body() dto: UpdateGastoDto) {
+  update(@HogarActual() hogarId: string, @Param('id') id: string, @Body(validar(editarGasto)) dto: UpdateGastoDto) {
     return this.gastos.update(hogarId, id, dto);
   }
 

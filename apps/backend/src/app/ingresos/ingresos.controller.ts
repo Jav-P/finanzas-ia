@@ -12,6 +12,8 @@ import type { CreateIngresoDto, UpdateIngresoDto } from '@finanzas-ia/shared-typ
 import { HogarActual } from '../auth/usuario-actual.decorator';
 import { IngresosService } from './ingresos.service';
 
+import { validar } from '../common/validar';
+import { crearIngreso, editarIngreso } from '../common/esquemas';
 @Controller('ingresos')
 export class IngresosController {
   constructor(private readonly ingresos: IngresosService) {}
@@ -22,7 +24,7 @@ export class IngresosController {
   }
 
   @Post()
-  create(@HogarActual() hogarId: string, @Body() dto: CreateIngresoDto) {
+  create(@HogarActual() hogarId: string, @Body(validar(crearIngreso)) dto: CreateIngresoDto) {
     if (!dto.usuarioId || !dto.descripcion || !dto.monto || !dto.periodicidad || !dto.fechaInicio) {
       throw new BadRequestException(
         'usuarioId, descripcion, monto, periodicidad y fechaInicio son requeridos',
@@ -32,7 +34,7 @@ export class IngresosController {
   }
 
   @Patch(':id')
-  update(@HogarActual() hogarId: string, @Param('id') id: string, @Body() dto: UpdateIngresoDto) {
+  update(@HogarActual() hogarId: string, @Param('id') id: string, @Body(validar(editarIngreso)) dto: UpdateIngresoDto) {
     return this.ingresos.update(hogarId, id, dto);
   }
 

@@ -3,6 +3,8 @@ import type { CreateFondoTerceroDto, CreateMovimientoTerceroDto } from '@finanza
 import { HogarActual } from '../auth/usuario-actual.decorator';
 import { TercerosService } from './terceros.service';
 
+import { validar } from '../common/validar';
+import { crearFondoTercero, editarFondoTercero, movimientoTercero } from '../common/esquemas';
 @Controller('terceros')
 export class TercerosController {
   constructor(private readonly terceros: TercerosService) {}
@@ -13,13 +15,13 @@ export class TercerosController {
   }
 
   @Post()
-  async crear(@HogarActual() hogarId: string, @Body() dto: CreateFondoTerceroDto) {
+  async crear(@HogarActual() hogarId: string, @Body(validar(crearFondoTercero)) dto: CreateFondoTerceroDto) {
     await this.terceros.crearFondo(hogarId, dto);
     return this.terceros.fondos(hogarId);
   }
 
   @Patch(':id')
-  async editar(@HogarActual() hogarId: string, @Param('id') id: string, @Body() dto: Partial<CreateFondoTerceroDto>) {
+  async editar(@HogarActual() hogarId: string, @Param('id') id: string, @Body(validar(editarFondoTercero)) dto: Partial<CreateFondoTerceroDto>) {
     await this.terceros.editarFondo(hogarId, id, dto);
     return this.terceros.fondos(hogarId);
   }
@@ -42,7 +44,7 @@ export class TercerosController {
   }
 
   @Post(':id/movimientos')
-  async registrar(@HogarActual() hogarId: string, @Param('id') id: string, @Body() dto: CreateMovimientoTerceroDto) {
+  async registrar(@HogarActual() hogarId: string, @Param('id') id: string, @Body(validar(movimientoTercero)) dto: CreateMovimientoTerceroDto) {
     await this.terceros.registrar(hogarId, id, dto);
     return this.terceros.fondos(hogarId);
   }

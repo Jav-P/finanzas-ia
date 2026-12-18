@@ -5,6 +5,8 @@ import { CuentasService } from './cuentas.service';
 import { TarjetasService } from './tarjetas.service';
 import { TasasCambioService } from './tasas-cambio.service';
 
+import { validar } from '../common/validar';
+import { crearCuenta, editarCuenta } from '../common/esquemas';
 const TIPOS = ['efectivo', 'ahorros', 'bolsillo', 'tarjeta_credito', 'inversion', 'bien'];
 
 @Controller('cuentas')
@@ -46,7 +48,7 @@ export class CuentasController {
   }
 
   @Post()
-  create(@HogarActual() hogarId: string, @Body() dto: CreateCuentaDto) {
+  create(@HogarActual() hogarId: string, @Body(validar(crearCuenta)) dto: CreateCuentaDto) {
     if (!dto.nombre || !TIPOS.includes(dto.tipo)) {
       throw new BadRequestException('nombre y un tipo valido son requeridos');
     }
@@ -54,7 +56,7 @@ export class CuentasController {
   }
 
   @Patch(':id')
-  update(@HogarActual() hogarId: string, @Param('id') id: string, @Body() dto: UpdateCuentaDto) {
+  update(@HogarActual() hogarId: string, @Param('id') id: string, @Body(validar(editarCuenta)) dto: UpdateCuentaDto) {
     return this.cuentas.update(hogarId, id, dto);
   }
 

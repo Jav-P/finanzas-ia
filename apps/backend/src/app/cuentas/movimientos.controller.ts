@@ -3,6 +3,8 @@ import type { ConfirmarIngresoDto, OmitirIngresoDto, TransferenciaDto } from '@f
 import { HogarActual } from '../auth/usuario-actual.decorator';
 import { MovimientosService } from './movimientos.service';
 
+import { validar } from '../common/validar';
+import { transferencia, confirmarIngreso, omitirIngreso } from '../common/esquemas';
 @Controller()
 export class MovimientosController {
   constructor(private readonly movimientos: MovimientosService) {}
@@ -13,7 +15,7 @@ export class MovimientosController {
   }
 
   @Post('movimientos/transferencia')
-  transferir(@HogarActual() hogarId: string, @Body() dto: TransferenciaDto) {
+  transferir(@HogarActual() hogarId: string, @Body(validar(transferencia)) dto: TransferenciaDto) {
     if (!dto.cuentaOrigenId || !dto.cuentaDestinoId || !dto.monto || !dto.fecha) {
       throw new BadRequestException('cuentaOrigenId, cuentaDestinoId, monto y fecha son requeridos');
     }
@@ -31,7 +33,7 @@ export class MovimientosController {
   }
 
   @Post('ingresos/confirmar')
-  confirmar(@HogarActual() hogarId: string, @Body() dto: ConfirmarIngresoDto) {
+  confirmar(@HogarActual() hogarId: string, @Body(validar(confirmarIngreso)) dto: ConfirmarIngresoDto) {
     if (!dto.ingresoId || !dto.periodo || !dto.cuentaId || !dto.monto || !dto.fecha) {
       throw new BadRequestException('ingresoId, periodo, cuentaId, monto y fecha son requeridos');
     }
@@ -39,7 +41,7 @@ export class MovimientosController {
   }
 
   @Post('ingresos/omitir')
-  omitir(@HogarActual() hogarId: string, @Body() dto: OmitirIngresoDto) {
+  omitir(@HogarActual() hogarId: string, @Body(validar(omitirIngreso)) dto: OmitirIngresoDto) {
     if (!dto.ingresoId || !dto.periodo) {
       throw new BadRequestException('ingresoId y periodo son requeridos');
     }

@@ -1,0 +1,93 @@
+import { Esquema, entero, fecha, id, lista, noNegativo, numero, opc, parcial, periodo, positivo, texto, uno } from './validar';
+
+// Esquemas de los endpoints que mueven dinero.
+const dia = opc(entero(1, 31));
+const idOpc = opc(id);
+
+export const gastoItem: Esquema = {
+  productoId: id,
+  cantidad: positivo,
+  precioUnitario: noNegativo,
+  calificacion: opc(entero(1, 5)),
+};
+export const crearGasto: Esquema = {
+  usuarioId: id,
+  categoriaId: id,
+  lugarId: idOpc,
+  medioPagoId: idOpc,
+  cuentaId: idOpc,
+  descripcion: texto(300),
+  montoTotal: positivo,
+  fecha,
+  cuotas: opc(entero(1, 60)),
+  items: opc(lista(gastoItem)),
+};
+export const editarGasto = parcial(crearGasto);
+
+export const crearIngreso: Esquema = {
+  usuarioId: id,
+  descripcion: texto(200),
+  monto: positivo,
+  periodicidad: uno('unica', 'mensual'),
+  diaPago: dia,
+  fechaInicio: fecha,
+  fondoTerceroId: idOpc,
+};
+export const editarIngreso = parcial(crearIngreso);
+
+export const crearCuenta: Esquema = {
+  nombre: texto(100, false),
+  tipo: uno('efectivo', 'ahorros', 'bolsillo', 'tarjeta_credito', 'inversion', 'bien'),
+  cuentaPadreId: idOpc,
+  saldo: numero,
+  moneda: opc(uno('COP', 'USD', 'EUR')),
+  banco: opc(texto(100)),
+  cupoTotal: opc(noNegativo),
+  diaCorte: dia,
+  diaPago: dia,
+};
+export const editarCuenta: Esquema = {
+  nombre: opc(texto(100, false)),
+  banco: opc(texto(100)),
+  saldo: opc(numero),
+  cupoTotal: opc(noNegativo),
+  diaCorte: dia,
+  diaPago: dia,
+};
+
+export const compraDivisa: Esquema = {
+  moneda: uno('USD', 'EUR'),
+  cantidad: positivo,
+  tasa: opc(positivo),
+  fecha,
+  cuentaOrigenId: idOpc,
+  cuentaDestinoId: idOpc,
+};
+export const ventaDivisa: Esquema = { ...compraDivisa, tasa: positivo };
+export const tasaDivisa: Esquema = { valor: positivo };
+export const corregirTasa: Esquema = { tasa: positivo };
+
+export const transferencia: Esquema = {
+  cuentaOrigenId: id,
+  cuentaDestinoId: id,
+  monto: positivo,
+  montoDestino: opc(positivo),
+  fecha,
+  descripcion: opc(texto(300)),
+};
+export const confirmarIngreso: Esquema = { ingresoId: id, periodo, cuentaId: id, monto: positivo, fecha };
+export const omitirIngreso: Esquema = { ingresoId: id, periodo };
+
+export const crearFondoTercero: Esquema = {
+  nombre: texto(100, false),
+  montoEsperado: opc(noNegativo),
+  diaPago: dia,
+};
+export const editarFondoTercero = parcial(crearFondoTercero);
+export const movimientoTercero: Esquema = {
+  tipo: uno('entrada', 'salida'),
+  monto: positivo,
+  fecha,
+  descripcion: opc(texto(300)),
+  cuentaId: idOpc,
+};

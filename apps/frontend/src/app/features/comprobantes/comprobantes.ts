@@ -105,7 +105,7 @@ export class Comprobantes implements OnInit {
       // Los pagos de obligaciones no se pueden filtrar por fecha del lado
       // del servidor (no hay un endpoint para eso); se traen todas las
       // instancias y se filtra por fecha de pago en el computed `filas`.
-      instancias: this.api.instancias(),
+      instancias: this.api.instancias(undefined, undefined, true),
     }).subscribe(({ gastos, instancias }) => {
       this.gastos.set(gastos);
       this.instancias.set(instancias);

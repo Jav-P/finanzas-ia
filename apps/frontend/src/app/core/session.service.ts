@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import type { CompletarRegistroDto, Hogar, SesionAuth, Usuario } from '@finanzas-ia/shared-types';
+import { CacheHttp } from './cache-http';
 import { ApiService } from './api.service';
 
 const STORAGE_KEY = 'finanzas-ia.sesion';
@@ -24,6 +25,7 @@ function leerSesionGuardada(): SesionAuth | null {
 @Injectable({ providedIn: 'root' })
 export class SessionService {
   private readonly api = inject(ApiService);
+  private readonly cache = inject(CacheHttp);
   private timerRefresco: ReturnType<typeof setTimeout> | null = null;
 
   // undefined mientras se restaura la sesion al arrancar la app.
@@ -128,6 +130,7 @@ export class SessionService {
   }
 
   private limpiarSesion(): void {
+    this.cache.limpiar();
     this.sesion.set(null);
     this.usuario.set(null);
     this.miembrosHogar.set([]);

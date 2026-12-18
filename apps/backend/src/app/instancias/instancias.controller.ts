@@ -25,8 +25,9 @@ export class InstanciasController {
     @HogarActual() hogarId: string,
     @Query('usuarioId') usuarioId?: string,
     @Query('estado') estado?: EstadoInstancia,
+    @Query('comprobantes') comprobantes?: string,
   ) {
-    return this.instancias.findAll(hogarId, usuarioId, estado);
+    return this.instancias.findAll(hogarId, usuarioId, estado, comprobantes === '1');
   }
 
   @Get(':id')

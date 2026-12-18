@@ -210,10 +210,11 @@ export class ApiService {
   }
 
   // Instancias
-  instancias(usuarioId?: string, estado?: string) {
+  instancias(usuarioId?: string, estado?: string, conComprobantes = false) {
     let params = new HttpParams();
     if (usuarioId) params = params.set('usuarioId', usuarioId);
     if (estado) params = params.set('estado', estado);
+    if (conComprobantes) params = params.set('comprobantes', '1');
     return this.http.get<InstanciaConDetalle[]>(`${API_URL}/instancias`, { params });
   }
 

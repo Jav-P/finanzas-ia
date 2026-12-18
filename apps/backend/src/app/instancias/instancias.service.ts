@@ -28,6 +28,7 @@ export class InstanciasService {
     hogarId: string,
     usuarioId?: string,
     estado?: EstadoInstancia,
+    conComprobantes = false,
   ): Promise<InstanciaConDetalle[]> {
     let obligacionesQuery = this.supabase.client
       .from('obligaciones')
@@ -68,7 +69,9 @@ export class InstanciasService {
     const enriched = instancias.map((row) =>
       this.enrich(row, obligacionesById, categoriasById, pagosByInstancia),
     );
-    await this.withSignedUrls(enriched);
+    // Firmar las URLs de los comprobantes es una llamada extra a Storage: solo
+    // cuando la pantalla las necesita (Comprobantes), no en Hoy/Pagos/Gestión.
+    if (conComprobantes) await this.withSignedUrls(enriched);
 
     return estado ? enriched.filter((i) => i.estado === estado) : enriched;
   }

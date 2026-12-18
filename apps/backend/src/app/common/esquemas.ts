@@ -1,4 +1,4 @@
-import { Esquema, entero, fecha, id, lista, noNegativo, numero, opc, parcial, periodo, positivo, texto, uno } from './validar';
+import { Esquema, booleano, entero, fecha, id, lista, noNegativo, numero, opc, parcial, periodo, positivo, texto, uno } from './validar';
 
 // Esquemas de los endpoints que mueven dinero.
 const dia = opc(entero(1, 31));
@@ -91,3 +91,32 @@ export const movimientoTercero: Esquema = {
   descripcion: opc(texto(300)),
   cuentaId: idOpc,
 };
+
+export const crearObligacion: Esquema = {
+  usuarioResponsableId: idOpc,
+  categoriaId: id,
+  descripcion: texto(200, false),
+  monto: noNegativo,
+  recurrencia: uno('unica', 'mensual', 'diaria'),
+  diaVencimiento: dia,
+  numeroCuotas: opc(entero(1, 600)),
+  fechaInicio: fecha,
+  montoVariable: opc(booleano),
+  cadaMeses: opc(entero(1, 24)),
+  fondoTerceroId: idOpc,
+  banco: opc(texto(100)),
+  tasaInteres: opc(noNegativo),
+  saldoPendiente: opc(noNegativo),
+};
+export const editarObligacion = parcial(crearObligacion);
+export const saldoCredito: Esquema = { saldoPendiente: noNegativo };
+
+export const crearPresupuesto: Esquema = {
+  categoriaId: id,
+  periodo,
+  montoPresupuestado: noNegativo,
+  esFijo: opc(booleano),
+};
+
+export const crearCategoria: Esquema = { nombre: texto(100, false), color: opc(texto(20)) };
+export const editarCategoria = parcial(crearCategoria);

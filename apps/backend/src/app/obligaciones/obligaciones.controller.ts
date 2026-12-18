@@ -16,12 +16,14 @@ import type {
 import { HogarActual } from '../auth/usuario-actual.decorator';
 import { ObligacionesService } from './obligaciones.service';
 
+import { validar } from '../common/validar';
+import { crearObligacion, editarObligacion, saldoCredito } from '../common/esquemas';
 @Controller('obligaciones')
 export class ObligacionesController {
   constructor(private readonly obligaciones: ObligacionesService) {}
 
   @Post()
-  create(@HogarActual() hogarId: string, @Body() dto: CreateObligacionDto) {
+  create(@HogarActual() hogarId: string, @Body(validar(crearObligacion)) dto: CreateObligacionDto) {
     if (!dto.categoriaId || !dto.descripcion || !dto.monto || !dto.recurrencia || !dto.fechaInicio) {
       throw new BadRequestException(
         'categoriaId, descripcion, monto, recurrencia y fechaInicio son requeridos',
@@ -48,7 +50,7 @@ export class ObligacionesController {
   }
 
   @Patch(':id')
-  update(@HogarActual() hogarId: string, @Param('id') id: string, @Body() dto: UpdateObligacionDto) {
+  update(@HogarActual() hogarId: string, @Param('id') id: string, @Body(validar(editarObligacion)) dto: UpdateObligacionDto) {
     return this.obligaciones.update(hogarId, id, dto);
   }
 
@@ -58,7 +60,7 @@ export class ObligacionesController {
   }
 
   @Patch(':id/saldo')
-  actualizarSaldo(@HogarActual() hogarId: string, @Param('id') id: string, @Body() dto: ActualizarSaldoCreditoDto) {
+  actualizarSaldo(@HogarActual() hogarId: string, @Param('id') id: string, @Body(validar(saldoCredito)) dto: ActualizarSaldoCreditoDto) {
     if (dto.saldoPendiente == null) {
       throw new BadRequestException('saldoPendiente es requerido');
     }

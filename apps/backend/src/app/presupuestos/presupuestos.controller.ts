@@ -12,6 +12,8 @@ import type { CreatePresupuestoDto } from '@finanzas-ia/shared-types';
 import { HogarActual } from '../auth/usuario-actual.decorator';
 import { PresupuestosService } from './presupuestos.service';
 
+import { validar } from '../common/validar';
+import { crearPresupuesto } from '../common/esquemas';
 @Controller('presupuestos')
 export class PresupuestosController {
   constructor(private readonly presupuestos: PresupuestosService) {}
@@ -33,7 +35,7 @@ export class PresupuestosController {
   }
 
   @Post()
-  upsert(@HogarActual() hogarId: string, @Body() dto: CreatePresupuestoDto) {
+  upsert(@HogarActual() hogarId: string, @Body(validar(crearPresupuesto)) dto: CreatePresupuestoDto) {
     if (!dto.categoriaId || !dto.periodo || dto.montoPresupuestado == null) {
       throw new BadRequestException('categoriaId, periodo y montoPresupuestado son requeridos');
     }

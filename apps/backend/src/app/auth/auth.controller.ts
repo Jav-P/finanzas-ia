@@ -7,11 +7,14 @@ import type {
   RefrescarSesionDto,
   RestablecerPasswordDto,
 } from '@finanzas-ia/shared-types';
+import { Throttle } from '@nestjs/throttler';
 import { UsuarioActual } from './usuario-actual.decorator';
 import type { RequestUsuario } from './auth.guard';
 import { Public } from './public.decorator';
 import { AuthService } from './auth.service';
 
+// Intentos de login/registro/recuperacion: tope bajo contra fuerza bruta.
+@Throttle({ default: { limit: 15, ttl: 60_000 } })
 @Controller('auth')
 export class AuthController {
   constructor(private readonly auth: AuthService) {}

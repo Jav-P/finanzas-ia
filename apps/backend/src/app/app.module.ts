@@ -2,6 +2,8 @@ import { join } from 'path';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -34,6 +36,8 @@ import { CronModule } from './cron/cron.module';
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     ScheduleModule.forRoot(),
+    // Tope general por IP; login/OCR/IA tienen topes mas estrictos propios.
+    ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 240 }]),
     // Sirve el Angular ya compilado (copiado a dist/apps/backend/frontend
     // durante el build de despliegue) para las rutas que no son /api, con
     // fallback de SPA. En dev esta carpeta no existe y el modulo simplemente
@@ -68,6 +72,6 @@ import { CronModule } from './cron/cron.module';
     CronModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}

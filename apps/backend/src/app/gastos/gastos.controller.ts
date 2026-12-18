@@ -12,6 +12,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { opcionesSubida } from '../common/subida';
 import type { CreateGastoDto, UpdateGastoDto } from '@finanzas-ia/shared-types';
 import { HogarActual, UsuarioActual } from '../auth/usuario-actual.decorator';
 import type { RequestUsuario } from '../auth/auth.guard';
@@ -49,7 +50,7 @@ export class GastosController {
   // comprobante, sin desglose de productos. El usuario que lo sube es
   // siempre el usuario autenticado (no se manda desde el front).
   @Post('rapido')
-  @UseInterceptors(FileInterceptor('comprobante'))
+  @UseInterceptors(FileInterceptor('comprobante', opcionesSubida))
   crearRapido(
     @HogarActual() hogarId: string,
     @UsuarioActual() usuario: RequestUsuario,

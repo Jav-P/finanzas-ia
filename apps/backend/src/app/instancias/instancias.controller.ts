@@ -11,6 +11,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { opcionesSubida } from '../common/subida';
 import type { EstadoInstancia, RegistrarPagoDto } from '@finanzas-ia/shared-types';
 import { HogarActual } from '../auth/usuario-actual.decorator';
 import { InstanciasService } from './instancias.service';
@@ -34,7 +35,7 @@ export class InstanciasController {
   }
 
   @Post(':id/pago')
-  @UseInterceptors(FileInterceptor('comprobante'))
+  @UseInterceptors(FileInterceptor('comprobante', opcionesSubida))
   registrarPago(
     @HogarActual() hogarId: string,
     @Param('id') id: string,

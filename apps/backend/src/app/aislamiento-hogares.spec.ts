@@ -105,7 +105,7 @@ describe('Aislamiento entre hogares', () => {
   function comprobante(campos: Record<string, string>) {
     const form = new FormData();
     for (const [nombre, valor] of Object.entries(campos)) form.append(nombre, valor);
-    form.append('comprobante', new Blob(['x']), 'recibo.png');
+    form.append('comprobante', new Blob(['x'], { type: 'image/png' }), 'recibo.png');
     return form;
   }
 

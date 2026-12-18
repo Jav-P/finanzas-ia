@@ -1,3 +1,4 @@
+import { Throttle } from '@nestjs/throttler';
 import { BadRequestException, Body, Controller, Post } from '@nestjs/common';
 import { HogarActual } from '../auth/usuario-actual.decorator';
 import { SupabaseService } from '../supabase/supabase.service';
@@ -5,6 +6,7 @@ import { ClaudeService } from '../ocr/claude.service';
 import { hoyColombia } from '../common/period';
 import { BorradorRegistro, ContextoRegistro, construirPrompt, sanearBorrador } from './borrador';
 
+@Throttle({ default: { limit: 20, ttl: 60_000 } })
 @Controller('registro')
 export class RegistroController {
   constructor(

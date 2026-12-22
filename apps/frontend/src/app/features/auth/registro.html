@@ -16,12 +16,12 @@
     <form class="form-grid" (ngSubmit)="registrar()">
       <mat-form-field appearance="outline">
         <mat-label>Tu nombre</mat-label>
-        <input matInput name="nombre" [(ngModel)]="nombre" required />
+        <input matInput name="nombre" enterkeyhint="next" [(ngModel)]="nombre" required />
       </mat-form-field>
 
       <mat-form-field appearance="outline">
         <mat-label>Correo</mat-label>
-        <input matInput name="email" type="email" [(ngModel)]="email" required />
+        <input matInput name="email" type="email" inputmode="email" enterkeyhint="next" autocapitalize="none" [(ngModel)]="email" required />
       </mat-form-field>
 
       <mat-form-field appearance="outline">

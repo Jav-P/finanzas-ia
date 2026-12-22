@@ -14,13 +14,13 @@
       <form class="form-grid" (ngSubmit)="ingresar()">
         <mat-form-field appearance="outline">
           <mat-label>Correo</mat-label>
-          <input matInput name="email" type="email" autocomplete="email" [(ngModel)]="email" required />
+          <input matInput #correo id="login-correo" name="email" type="email" inputmode="email" enterkeyhint="next" autocomplete="email" autocapitalize="none" [(ngModel)]="email" required (keydown.enter)="$event.preventDefault(); clave.focus()" />
           <mat-icon matPrefix>mail_outline</mat-icon>
         </mat-form-field>
 
         <mat-form-field appearance="outline">
           <mat-label>Contraseña</mat-label>
-          <input matInput name="password" autocomplete="current-password" [type]="mostrarPassword() ? 'text' : 'password'" [(ngModel)]="password" required />
+          <input matInput #clave id="login-clave" name="password" enterkeyhint="go" autocomplete="current-password" [type]="mostrarPassword() ? 'text' : 'password'" [(ngModel)]="password" required />
           <mat-icon matPrefix>lock_outline</mat-icon>
           <button
             mat-icon-button

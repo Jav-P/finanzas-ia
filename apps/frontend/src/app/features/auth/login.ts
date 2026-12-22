@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -40,9 +41,20 @@ export class Login {
       await this.session.iniciarSesion(this.email, this.password);
       this.router.navigateByUrl('/hoy');
     } catch (err) {
-      this.error.set(err instanceof Error ? err.message : 'No se pudo iniciar sesion');
+      this.error.set(mensajeDeLogin(err));
     } finally {
       this.cargando.set(false);
     }
   }
+}
+
+// Distingue "no hay conexion" de "datos incorrectos" para que el aviso sirva.
+function mensajeDeLogin(err: unknown): string {
+  if (err instanceof HttpErrorResponse) {
+    if (err.status === 0) return 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.';
+    if (err.status === 401 || err.status === 400) return 'Correo o contraseña incorrectos.';
+    if (err.status === 429) return 'Demasiados intentos. Espera un minuto e inténtalo de nuevo.';
+    return 'No se pudo iniciar sesión. Inténtalo de nuevo.';
+  }
+  return err instanceof Error ? err.message : 'No se pudo iniciar sesión';
 }

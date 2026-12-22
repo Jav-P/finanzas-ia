@@ -126,6 +126,29 @@ export class MailService {
     );
   }
 
+  enviarObligacionVencida(
+    email: string,
+    descripcion: string,
+    monto: number,
+    fechaVencimiento: string,
+    diasVencida: number,
+  ): Promise<boolean> {
+    const link = `${this.config.getOrThrow<string>('FRONTEND_URL')}/pagos`;
+    const montoTexto = monto.toLocaleString('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
+    const hace = diasVencida === 1 ? 'ayer' : `hace ${diasVencida} días`;
+    return this.enviar(
+      email,
+      `"${descripcion}" venció ${hace} (${montoTexto})`,
+      this.plantilla({
+        titulo: 'Una obligación ya venció',
+        cuerpoHtml: `
+          <p><strong style="color:#edebf5;">${descripcion}</strong> por ${montoTexto} venció ${hace} (${fechaVencimiento}) y sigue sin pagarse.</p>
+        `,
+        boton: { texto: 'Ir a pagos', link },
+      }),
+    );
+  }
+
   enviarRecordatorioTarjeta(
     email: string,
     nombreTarjeta: string,

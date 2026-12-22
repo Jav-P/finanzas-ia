@@ -1,4 +1,4 @@
-import { Controller, Headers, Post, UnauthorizedException } from '@nestjs/common';
+import { Logger, Controller, Headers, Post, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Public } from '../auth/public.decorator';
 import { ObligacionesService } from '../obligaciones/obligaciones.service';
@@ -13,6 +13,8 @@ import { CuentasSchedulerService } from '../cuentas/cuentas-scheduler.service';
 // diarias corran siempre, sin depender de que el proceso siga vivo.
 @Controller('cron')
 export class CronController {
+  private readonly logger = new Logger(CronController.name);
+
   constructor(
     private readonly config: ConfigService,
     private readonly obligaciones: ObligacionesService,
@@ -29,12 +31,23 @@ export class CronController {
       throw new UnauthorizedException();
     }
 
-    const instancias = await this.obligaciones.generarPendientes();
-    await this.cuentasScheduler.actualizarTasasCambio();
-    await this.recordatorios.enviarRecordatorios();
-    await this.tarjetaRecordatorios.enviarRecordatorios();
-    await this.cuentasScheduler.fotoDiariaPatrimonio();
+    // Cada paso va aislado: que falle uno (por ejemplo la API de tasas de
+    // cambio) no debe impedir los recordatorios ni los demas.
+    const resultado: Record<string, unknown> = {};
+    const paso = async (nombre: string, tarea: () => Promise<unknown>) => {
+      try {
+        resultado[nombre] = (await tarea()) ?? 'ok';
+      } catch (error) {
+        this.logger.error(`Cron diario: fallo "${nombre}"`, error instanceof Error ? error.stack : error);
+        resultado[nombre] = `error: ${error instanceof Error ? error.message : 'desconocido'}`;
+      }
+    };
+    await paso('instancias', () => this.obligaciones.generarPendientes());
+    await paso('tasasCambio', () => this.cuentasScheduler.actualizarTasasCambio());
+    await paso('recordatoriosObligaciones', () => this.recordatorios.enviarRecordatorios());
+    await paso('recordatoriosTarjetas', () => this.tarjetaRecordatorios.enviarRecordatorios());
+    await paso('fotoPatrimonio', () => this.cuentasScheduler.fotoDiariaPatrimonio());
 
-    return { ok: true, instancias };
+    return { ok: Object.values(resultado).every((r) => !String(r).startsWith('error')), ...resultado };
   }
 }

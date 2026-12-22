@@ -3,8 +3,27 @@ import { firstValueFrom } from 'rxjs';
 import type { CompletarRegistroDto, Hogar, SesionAuth, Usuario } from '@finanzas-ia/shared-types';
 import { CacheHttp } from './cache-http';
 import { ApiService } from './api.service';
+import { ES_APP_NATIVA } from './config';
 
 const STORAGE_KEY = 'finanzas-ia.sesion';
+// Solo en la app de Android: ultimo perfil conocido, para abrir al instante.
+const PERFIL_KEY = 'finanzas-ia.perfil';
+
+interface PerfilGuardado {
+  usuario: Usuario;
+  miembros: Usuario[];
+  hogar: Hogar | null;
+}
+
+function leerPerfilGuardado(): PerfilGuardado | null {
+  if (!ES_APP_NATIVA) return null;
+  try {
+    const p = JSON.parse(localStorage.getItem(PERFIL_KEY) ?? 'null') as PerfilGuardado | null;
+    return p?.usuario ? p : null;
+  } catch {
+    return null;
+  }
+}
 // Margen antes del vencimiento real para disparar la renovacion (y
 // para decidir, al arrancar, si la sesion guardada ya esta vieja).
 const MARGEN_SEGUNDOS = 60;
@@ -74,28 +93,54 @@ export class SessionService {
       this.guardarSesion(guardada);
     }
 
+    // Si ya conocemos el perfil de la ultima vez (app de Android), se abre al
+    // instante con eso y se confirma por detras, sin ningun aviso de carga.
+    const perfil = leerPerfilGuardado();
+    if (perfil) {
+      this.usuario.set(perfil.usuario);
+      this.miembrosHogar.set(perfil.miembros);
+      this.hogar.set(perfil.hogar);
+      this.listo.set(true);
+      this.refrescarUsuario(false, true).catch(() => undefined);
+      return;
+    }
+
     // Al abrir la app solo se espera al usuario (lo que deciden los guards);
     // miembros y hogar se cargan en paralelo mientras ya se pinta la pantalla.
     await this.refrescarUsuario(false);
     this.listo.set(true);
   }
 
-  async refrescarUsuario(esperarHogar = true): Promise<void> {
-    const usuario = await firstValueFrom(this.api.usuarioYo());
+  async refrescarUsuario(esperarHogar = true, silencioso = false): Promise<void> {
+    const usuario = await firstValueFrom(this.api.usuarioYo(silencioso));
     this.usuario.set(usuario);
+    if (!usuario) this.guardarPerfil();
     if (usuario?.hogarId) {
       const cargaHogar = Promise.all([
-        firstValueFrom(this.api.usuarios()),
-        firstValueFrom(this.api.hogarActual()),
+        firstValueFrom(this.api.usuarios(silencioso)),
+        firstValueFrom(this.api.hogarActual(silencioso)),
       ]).then(([miembros, hogar]) => {
         this.miembrosHogar.set(miembros);
         this.hogar.set(hogar);
+        this.guardarPerfil();
       });
       if (esperarHogar) await cargaHogar;
       else cargaHogar.catch(() => undefined);
     } else {
       this.miembrosHogar.set([]);
       this.hogar.set(null);
+      this.guardarPerfil();
+    }
+  }
+
+  private guardarPerfil(): void {
+    if (!ES_APP_NATIVA) return;
+    const usuario = this.usuario();
+    try {
+      if (!usuario) localStorage.removeItem(PERFIL_KEY);
+      else localStorage.setItem(PERFIL_KEY, JSON.stringify({ usuario, miembros: this.miembrosHogar(), hogar: this.hogar() } satisfies PerfilGuardado));
+    } catch {
+      /* sin almacenamiento: se pedira de nuevo */
     }
   }
 
@@ -136,6 +181,7 @@ export class SessionService {
 
   private limpiarSesion(): void {
     this.cache.limpiar();
+    if (ES_APP_NATIVA) localStorage.removeItem(PERFIL_KEY);
     this.sesion.set(null);
     this.usuario.set(null);
     this.miembrosHogar.set([]);

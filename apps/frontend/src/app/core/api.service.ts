@@ -110,8 +110,8 @@ export class ApiService {
     return this.http.post<void>(`${API_URL}/auth/logout`, { accessToken });
   }
 
-  usuarioYo() {
-    return this.http.get<Usuario | null>(`${API_URL}/usuarios/yo`);
+  usuarioYo(silencioso = false) {
+    return this.http.get<Usuario | null>(`${API_URL}/usuarios/yo`, silencioso ? { context: enSegundoPlano() } : {});
   }
 
   completarRegistro(dto: CompletarRegistroDto) {
@@ -147,12 +147,12 @@ export class ApiService {
   }
 
   // Usuarios (del hogar actual)
-  usuarios() {
-    return this.http.get<Usuario[]>(`${API_URL}/usuarios`);
+  usuarios(silencioso = false) {
+    return this.http.get<Usuario[]>(`${API_URL}/usuarios`, silencioso ? { context: enSegundoPlano() } : {});
   }
 
-  hogarActual() {
-    return this.http.get<Hogar>(`${API_URL}/hogares/mio`);
+  hogarActual(silencioso = false) {
+    return this.http.get<Hogar>(`${API_URL}/hogares/mio`, silencioso ? { context: enSegundoPlano() } : {});
   }
 
   // Categorias

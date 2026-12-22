@@ -56,7 +56,8 @@ export const cacheInterceptor: HttpInterceptorFn = (req, next) => {
   if (!esApi || req.method !== 'GET') {
     return next(req).pipe(
       tap((e) => {
-        if (esApi && e instanceof HttpResponse) cache.limpiar();
+        // generar-instancias casi nunca cambia nada: la pantalla que la usa refresca por su cuenta.
+        if (esApi && e instanceof HttpResponse && !req.url.endsWith('/generar-instancias')) cache.limpiar();
       }),
     );
   }

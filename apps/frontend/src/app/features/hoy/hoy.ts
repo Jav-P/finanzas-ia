@@ -142,11 +142,18 @@ export class Hoy implements OnInit {
         },
         error: () => this.cargando.set(false),
       });
-    if (instanciasGeneradas) {
-      traer();
-    } else {
+    // La lista se muestra de inmediato. Generar las cuotas pendientes puede
+    // tardar y casi nunca crea nada nuevo: corre aparte y solo se vuelve a
+    // pedir la lista si de verdad cambio algo.
+    traer();
+    if (!instanciasGeneradas) {
       instanciasGeneradas = true;
-      this.api.generarInstanciasPendientes().subscribe({ next: traer, error: traer });
+      this.api.generarInstanciasPendientes().subscribe({
+        next: (r) => {
+          if (r.instanciasCreadas > 0 || (r.instanciasAjustadas ?? 0) > 0) traer();
+        },
+        error: () => undefined,
+      });
     }
     this.api.ingresosPendientes().subscribe((g) => this.ingresos.set(g));
     this.api.cuentas().subscribe((c) => this.cuentas.set(c));

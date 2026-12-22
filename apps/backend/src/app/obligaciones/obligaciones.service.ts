@@ -180,14 +180,15 @@ export class ObligacionesService {
     return obligacion.diaVencimiento ?? Number(obligacion.fechaInicio.slice(8));
   }
 
-  private async alinearCuotasSinPagar(obligacion: Obligacion, dto: UpdateObligacionDto): Promise<void> {
+  // Devuelve cuantas cuotas cambio.
+  private async alinearCuotasSinPagar(obligacion: Obligacion, dto: UpdateObligacionDto): Promise<number> {
     const { data: instancias, error } = await this.supabase.client
       .from('obligacion_instancias')
       .select('*')
       .eq('obligacion_id', obligacion.id)
       .neq('estado', 'pagado');
     throwIfError(error);
-    if (!instancias?.length) return;
+    if (!instancias?.length) return 0;
 
     // Una cuota con abonos ya registrados se deja como esta.
     const { data: pagos, error: pagosError } = await this.supabase.client
@@ -198,18 +199,27 @@ export class ObligacionesService {
     const conPagos = new Set((pagos ?? []).map((p) => p.instancia_id));
 
     const cambiaDia = dto.diaVencimiento !== undefined || dto.fechaInicio !== undefined;
+    let cambiadas = 0;
     for (const instancia of instancias) {
       if (conPagos.has(instancia.id)) continue;
       const patch: Record<string, unknown> = {};
-      if (cambiaDia) patch['fecha_vencimiento'] = fechaMensual(instancia.periodo, this.diaDe(obligacion));
-      if (dto.monto !== undefined && !obligacion.montoVariable) patch['monto'] = obligacion.monto;
+      // Solo se escribe lo que de verdad cambia (antes se reescribia todo en cada llamada).
+      if (cambiaDia) {
+        const fecha = fechaMensual(instancia.periodo, this.diaDe(obligacion));
+        if (fecha !== instancia.fecha_vencimiento) patch['fecha_vencimiento'] = fecha;
+      }
+      if (dto.monto !== undefined && !obligacion.montoVariable && Number(instancia.monto) !== obligacion.monto) {
+        patch['monto'] = obligacion.monto;
+      }
       if (!Object.keys(patch).length) continue;
       const { error: updateError } = await this.supabase.client
         .from('obligacion_instancias')
         .update(patch)
         .eq('id', instancia.id);
       throwIfError(updateError);
+      cambiadas++;
     }
+    return cambiadas;
   }
 
   private async sincronizarInstanciaUnicaPendiente(obligacion: Obligacion): Promise<void> {
@@ -326,22 +336,30 @@ export class ObligacionesService {
     const obligaciones = obligacionRows ?? [];
     const hoy = hoyIso();
     let instanciasCreadas = 0;
+    let instanciasAjustadas = 0;
 
-    for (const obligacionRow of obligaciones) {
-      const obligacion = toObligacion(obligacionRow);
-      // Autocorreccion: si la obligacion mensual cambio de dia, las cuotas
-      // sin pagar que quedaron con la fecha vieja se alinean aqui.
-      if (obligacion.recurrencia === 'mensual') {
-        await this.alinearCuotasSinPagar(obligacion, { diaVencimiento: obligacion.diaVencimiento });
-      }
-      instanciasCreadas += await this.generarPendientesDeObligacion(obligacion, hoy);
+    // En tandas en paralelo: antes se revisaba una obligacion tras otra y cada
+    // una hace varias consultas, asi que el tiempo crecia con cada obligacion.
+    const TANDA = 6;
+    for (let i = 0; i < obligaciones.length; i += TANDA) {
+      await Promise.all(
+        obligaciones.slice(i, i + TANDA).map(async (obligacionRow) => {
+          const obligacion = toObligacion(obligacionRow);
+          // Autocorreccion: si la obligacion mensual cambio de dia, las cuotas
+          // sin pagar que quedaron con la fecha vieja se alinean aqui.
+          if (obligacion.recurrencia === 'mensual') {
+            instanciasAjustadas += await this.alinearCuotasSinPagar(obligacion, { diaVencimiento: obligacion.diaVencimiento });
+          }
+          instanciasCreadas += await this.generarPendientesDeObligacion(obligacion, hoy);
+        }),
+      );
     }
 
     this.logger.log(
       `generarPendientes: ${obligaciones.length} obligaciones revisadas, ${instanciasCreadas} instancias creadas`,
     );
 
-    return { obligacionesRevisadas: obligaciones.length, instanciasCreadas };
+    return { obligacionesRevisadas: obligaciones.length, instanciasCreadas, instanciasAjustadas };
   }
 
   private async generarPendientesDeObligacion(obligacion: Obligacion, hoy: string): Promise<number> {

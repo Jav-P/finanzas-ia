@@ -191,6 +191,7 @@ export interface ActualizarSaldoCreditoDto {
 export interface GenerarInstanciasResultado {
   obligacionesRevisadas: number;
   instanciasCreadas: number;
+  instanciasAjustadas?: number; // cuotas sin pagar a las que se les corrigio la fecha
 }
 
 // Una obligacion se considera "credito" cuando tiene banco asignado.

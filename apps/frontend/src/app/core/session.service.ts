@@ -74,20 +74,25 @@ export class SessionService {
       this.guardarSesion(guardada);
     }
 
-    await this.refrescarUsuario();
+    // Al abrir la app solo se espera al usuario (lo que deciden los guards);
+    // miembros y hogar se cargan en paralelo mientras ya se pinta la pantalla.
+    await this.refrescarUsuario(false);
     this.listo.set(true);
   }
 
-  async refrescarUsuario(): Promise<void> {
+  async refrescarUsuario(esperarHogar = true): Promise<void> {
     const usuario = await firstValueFrom(this.api.usuarioYo());
     this.usuario.set(usuario);
     if (usuario?.hogarId) {
-      const [miembros, hogar] = await Promise.all([
+      const cargaHogar = Promise.all([
         firstValueFrom(this.api.usuarios()),
         firstValueFrom(this.api.hogarActual()),
-      ]);
-      this.miembrosHogar.set(miembros);
-      this.hogar.set(hogar);
+      ]).then(([miembros, hogar]) => {
+        this.miembrosHogar.set(miembros);
+        this.hogar.set(hogar);
+      });
+      if (esperarHogar) await cargaHogar;
+      else cargaHogar.catch(() => undefined);
     } else {
       this.miembrosHogar.set([]);
       this.hogar.set(null);

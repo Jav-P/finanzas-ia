@@ -17,7 +17,9 @@ async function bootstrap() {
 
   // El front se sirve desde este mismo servidor (mismo origen), asi que solo
   // hace falta CORS para desarrollo local o dominios listados a mano.
-  const origenes = [process.env.FRONTEND_URL, ...(process.env.CORS_ORIGINS ?? '').split(','), 'http://localhost:4200']
+  const origenes = [process.env.FRONTEND_URL, ...(process.env.CORS_ORIGINS ?? '').split(','), 'http://localhost:4200',
+    // La app de Android (Capacitor) hace sus peticiones desde estos origenes.
+    'https://localhost', 'capacitor://localhost']
     .map((o) => o?.trim().replace(/\/$/, ''))
     .filter((o): o is string => !!o);
   app.enableCors({ origin: origenes });

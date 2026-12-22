@@ -1,0 +1,11 @@
+{
+  "appId": "com.finanzasenpareja.app",
+  "appName": "Finanzas en pareja",
+  "webDir": "dist/apps/frontend/browser",
+  "android": {
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

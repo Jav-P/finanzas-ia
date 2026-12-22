@@ -4,4 +4,12 @@
 // Angular (ver proxy.conf.json) reenvia "/api" al backend en el puerto
 // 3010 — incluyendo cuando se accede desde otro dispositivo de la red
 // local, porque el proxy corre en el mismo servidor que sirve el front.
-export const API_URL = '/api';
+//
+// Dentro de la app de Android (Capacitor) la pagina se sirve desde el propio
+// celular (https://localhost), asi que ahi "/api" no existe: se usa la
+// direccion publica del backend.
+import { Capacitor } from '@capacitor/core';
+
+export const SERVIDOR = 'https://finanzasenpareja.com';
+export const ES_APP_NATIVA = Capacitor.isNativePlatform();
+export const API_URL = ES_APP_NATIVA ? `${SERVIDOR}/api` : '/api';

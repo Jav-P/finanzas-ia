@@ -3,7 +3,7 @@ import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Rout
 import { CargaService } from './carga.service';
 
 // Al cargar datos: barra fina arriba y una animacion financiera al centro (anillos
-// entrelazados como el logo, moneda que gira y barras que suben); no bloquea nada. Al guardar o procesar: aviso al centro con un circulo que gira
+// entrelazados como el logo y una moneda que gira); no bloquea nada. Al guardar o procesar: aviso al centro con un circulo que gira
 // y evita tocar dos veces. Son animaciones distintas a proposito.
 @Component({
   selector: 'app-indicador-carga',
@@ -21,8 +21,6 @@ import { CargaService } from './carga.service';
           <span class="chispa s2"></span>
           <span class="chispa s3"></span>
         </div>
-        <div class="barras"><i></i><i></i><i></i><i></i><i></i></div>
-        <p>Cargando<span class="pts"><i>.</i><i>.</i><i>.</i></span></p>
       </div>
     }
     @if (carga.bloqueo()) {
@@ -52,18 +50,11 @@ import { CargaService } from './carga.service';
     .chispa.s2 { right: 14px; top: 14px; animation-delay: 0.6s; }
     .chispa.s3 { left: 52%; bottom: 0; animation-delay: 1.2s; }
     @keyframes brilla { 0%, 100% { opacity: 0; transform: scale(0.4); } 50% { opacity: 1; transform: scale(1.3); } }
-    .barras { display: flex; align-items: flex-end; gap: 5px; height: 26px; }
-    .barras i { width: 7px; border-radius: 3px 3px 0 0; background: linear-gradient(180deg, var(--cyan), var(--violet)); animation: sube 1.2s ease-in-out infinite; }
-    .barras i:nth-child(1) { animation-delay: 0s; } .barras i:nth-child(2) { animation-delay: 0.12s; } .barras i:nth-child(3) { animation-delay: 0.24s; } .barras i:nth-child(4) { animation-delay: 0.36s; } .barras i:nth-child(5) { animation-delay: 0.48s; }
-    @keyframes sube { 0%, 100% { height: 6px; opacity: 0.55; } 50% { height: 26px; opacity: 1; } }
-    .cargando p { margin: 0; font-size: 0.9rem; font-weight: 600; color: var(--text-dim); letter-spacing: 0.02em; }
-    .pts i { font-style: normal; animation: parpadea 1.2s infinite; } .pts i:nth-child(2) { animation-delay: 0.2s; } .pts i:nth-child(3) { animation-delay: 0.4s; }
-    @keyframes parpadea { 0%, 100% { opacity: 0.2; } 40% { opacity: 1; } }
     .bloqueo { position: fixed; inset: 0; z-index: 2900; display: flex; align-items: center; justify-content: center; background: var(--scrim); }
     .caja { display: flex; align-items: center; gap: 12px; padding: 14px 22px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line-strong); box-shadow: 0 12px 40px var(--shadow); color: var(--text); }
     .rueda { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--tint-violet); border-top-color: var(--violet); animation: gira 0.8s linear infinite; }
     @keyframes gira { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) { .barra span, .rueda, .anillo, .moneda, .chispa, .barras i, .pts i { animation-duration: 4s; } }
+    @media (prefers-reduced-motion: reduce) { .barra span, .rueda, .anillo, .moneda, .chispa { animation-duration: 4s; } }
   `,
 })
 export class IndicadorCarga {

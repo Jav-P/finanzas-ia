@@ -1,26 +1,45 @@
 import { Injectable, computed, signal } from '@angular/core';
 
 // Cuenta las peticiones en curso para mostrar que la app esta trabajando.
-// "visible" espera un momento para no parpadear con respuestas rapidas.
+// Dos tipos de espera, con avisos distintos:
+//  - cargar datos: barra arriba + "Cargando…" discreto (no bloquea)
+//  - guardar/procesar: aviso central que bloquea ("Guardando…", "Leyendo…")
+// Ambos esperan un momento antes de aparecer para no parpadear.
 @Injectable({ providedIn: 'root' })
 export class CargaService {
   private readonly lecturas = signal(0);
-  private readonly escrituras = signal(0);
   private readonly navegando = signal(false);
+  private readonly bloqueos = signal<{ id: number; texto: string }[]>([]);
+  private siguienteId = 0;
+
   readonly barra = signal(false);
+  readonly cargandoTexto = signal(false);
   readonly bloqueo = signal(false);
+  // Texto del ultimo aviso que bloquea ("Guardando…" por defecto).
+  readonly textoBloqueo = computed(() => this.bloqueos().at(-1)?.texto ?? 'Guardando…');
 
-  readonly ocupado = computed(() => this.lecturas() + this.escrituras() > 0 || this.navegando());
-  private timerBarra: ReturnType<typeof setTimeout> | null = null;
-  private timerBloqueo: ReturnType<typeof setTimeout> | null = null;
+  private readonly ocupado = computed(() => this.lecturas() > 0 || this.bloqueos().length > 0 || this.navegando());
+  private timers: Record<string, ReturnType<typeof setTimeout> | null> = { barra: null, texto: null, bloqueo: null };
 
-  inicio(escritura: boolean): void {
-    (escritura ? this.escrituras : this.lecturas).update((n) => n + 1);
+  inicioLectura(): void {
+    this.lecturas.update((n) => n + 1);
     this.actualizar();
   }
 
-  fin(escritura: boolean): void {
-    (escritura ? this.escrituras : this.lecturas).update((n) => Math.max(0, n - 1));
+  finLectura(): void {
+    this.lecturas.update((n) => Math.max(0, n - 1));
+    this.actualizar();
+  }
+
+  inicioEscritura(texto = 'Guardando…'): number {
+    const id = ++this.siguienteId;
+    this.bloqueos.update((l) => [...l, { id, texto }]);
+    this.actualizar();
+    return id;
+  }
+
+  finEscritura(id: number): void {
+    this.bloqueos.update((l) => l.filter((b) => b.id !== id));
     this.actualizar();
   }
 
@@ -30,15 +49,18 @@ export class CargaService {
   }
 
   private actualizar(): void {
-    this.programar(this.ocupado(), this.barra, 'timerBarra', 150);
-    this.programar(this.escrituras() > 0, this.bloqueo, 'timerBloqueo', 400);
+    this.programar('barra', this.ocupado(), this.barra, 150);
+    this.programar('texto', this.lecturas() > 0 && this.bloqueos().length === 0, this.cargandoTexto, 700);
+    this.programar('bloqueo', this.bloqueos().length > 0, this.bloqueo, 400);
   }
 
-  private programar(activo: boolean, destino: ReturnType<typeof signal<boolean>>, timer: 'timerBarra' | 'timerBloqueo', espera: number): void {
+  private programar(clave: string, activo: boolean, destino: ReturnType<typeof signal<boolean>>, espera: number): void {
     if (activo) {
-      if (!destino() && !this[timer]) this[timer] = setTimeout(() => { this[timer] = null; destino.set(true); }, espera);
+      if (!destino() && !this.timers[clave]) {
+        this.timers[clave] = setTimeout(() => { this.timers[clave] = null; destino.set(true); }, espera);
+      }
     } else {
-      if (this[timer]) { clearTimeout(this[timer]!); this[timer] = null; }
+      if (this.timers[clave]) { clearTimeout(this.timers[clave]!); this.timers[clave] = null; }
       destino.set(false);
     }
   }

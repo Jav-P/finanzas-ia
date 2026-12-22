@@ -1,3 +1,4 @@
+import { conTexto, enSegundoPlano } from './carga-contexto';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type {
@@ -94,15 +95,15 @@ export class ApiService {
   // Auth / invitaciones. Todo lo que toca a Supabase Auth (signup/login/
   // refresh/logout) pasa por el backend, nunca directo desde el front.
   signup(dto: CredencialesDto) {
-    return this.http.post<SesionAuth>(`${API_URL}/auth/signup`, dto);
+    return this.http.post<SesionAuth>(`${API_URL}/auth/signup`, dto, { context: conTexto('Creando tu cuenta…') });
   }
 
   login(dto: CredencialesDto) {
-    return this.http.post<SesionAuth>(`${API_URL}/auth/login`, dto);
+    return this.http.post<SesionAuth>(`${API_URL}/auth/login`, dto, { context: conTexto('Entrando…') });
   }
 
   refrescarSesion(dto: RefrescarSesionDto) {
-    return this.http.post<SesionAuth>(`${API_URL}/auth/refrescar`, dto);
+    return this.http.post<SesionAuth>(`${API_URL}/auth/refrescar`, dto, { context: enSegundoPlano() });
   }
 
   logout(accessToken: string) {
@@ -193,7 +194,7 @@ export class ApiService {
   }
 
   generarInstanciasPendientes() {
-    return this.http.post<GenerarInstanciasResultado>(`${API_URL}/obligaciones/generar-instancias`, {});
+    return this.http.post<GenerarInstanciasResultado>(`${API_URL}/obligaciones/generar-instancias`, {}, { context: enSegundoPlano() });
   }
 
   creditos() {
@@ -206,7 +207,7 @@ export class ApiService {
 
   // Registrar con una frase: devuelve un borrador para confirmar.
   interpretarFrase(texto: string) {
-    return this.http.post<BorradorRegistro>(`${API_URL}/registro/frase`, { texto });
+    return this.http.post<BorradorRegistro>(`${API_URL}/registro/frase`, { texto }, { context: conTexto('Interpretando…') });
   }
 
   // Instancias
@@ -253,13 +254,13 @@ export class ApiService {
   ocrFactura(archivo: File) {
     const form = new FormData();
     form.set('archivo', archivo);
-    return this.http.post<FacturaOcrResultado>(`${API_URL}/ocr/factura`, form);
+    return this.http.post<FacturaOcrResultado>(`${API_URL}/ocr/factura`, form, { context: conTexto('Leyendo el recibo…') });
   }
 
   ocrComprobantePago(archivo: File) {
     const form = new FormData();
     form.set('archivo', archivo);
-    return this.http.post<ComprobantePagoOcrResultado>(`${API_URL}/ocr/comprobante-pago`, form);
+    return this.http.post<ComprobantePagoOcrResultado>(`${API_URL}/ocr/comprobante-pago`, form, { context: conTexto('Leyendo el comprobante…') });
   }
 
   // Ingresos + balance

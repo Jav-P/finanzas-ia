@@ -2,15 +2,12 @@ import { Component, inject } from '@angular/core';
 import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router } from '@angular/router';
 import { CargaService } from './carga.service';
 
-// Al cargar datos: barra fina arriba y una animacion financiera al centro (anillos
+// Al cargar datos: una animacion financiera al centro (anillos
 // entrelazados como el logo y una moneda que gira); no bloquea nada. Al guardar o procesar: aviso al centro con un circulo que gira
 // y evita tocar dos veces. Son animaciones distintas a proposito.
 @Component({
   selector: 'app-indicador-carga',
   template: `
-    @if (carga.barra()) {
-      <div class="barra" role="progressbar" aria-label="Cargando"><span></span></div>
-    }
     @if (carga.cargandoTexto()) {
       <div class="cargando" role="status" aria-live="polite" aria-label="Cargando">
         <div class="escena">
@@ -30,9 +27,6 @@ import { CargaService } from './carga.service';
     }
   `,
   styles: `
-    .barra { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 3000; overflow: hidden; background: var(--tint-violet); }
-    .barra span { position: absolute; top: 0; bottom: 0; width: 40%; background: linear-gradient(90deg, var(--violet), var(--magenta)); animation: corre 1.1s ease-in-out infinite; }
-    @keyframes corre { 0% { left: -40%; } 100% { left: 100%; } }
     /* Cargar datos: animacion central, no bloquea (se puede seguir tocando). */
     .cargando { position: fixed; inset: 0; z-index: 2950; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; pointer-events: none; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); animation: aparece 0.35s ease-out both; }
     @keyframes aparece { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
@@ -54,7 +48,7 @@ import { CargaService } from './carga.service';
     .caja { display: flex; align-items: center; gap: 12px; padding: 14px 22px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line-strong); box-shadow: 0 12px 40px var(--shadow); color: var(--text); }
     .rueda { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--tint-violet); border-top-color: var(--violet); animation: gira 0.8s linear infinite; }
     @keyframes gira { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) { .barra span, .rueda, .anillo, .moneda, .chispa { animation-duration: 4s; } }
+    @media (prefers-reduced-motion: reduce) { .rueda, .anillo, .moneda, .chispa { animation-duration: 4s; } }
   `,
 })
 export class IndicadorCarga {

@@ -41,6 +41,7 @@ export const entero = (min: number, max: number): Regla => (v) => {
   const n = aNumero(v);
   return Number.isInteger(n) && n >= min && n <= max ? null : `debe ser un entero entre ${min} y ${max}`;
 };
+export const ultimos4: Regla = (v) => (typeof v === 'string' && /^\d{4}$/.test(v) ? null : 'deben ser 4 dígitos');
 export const booleano: Regla = (v) => (typeof v === 'boolean' ? null : 'debe ser verdadero o falso');
 export const uno = (...opciones: string[]): Regla => (v) =>
   typeof v === 'string' && opciones.includes(v) ? null : `debe ser uno de: ${opciones.join(', ')}`;

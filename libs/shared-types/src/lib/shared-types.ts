@@ -341,6 +341,7 @@ export interface Cuenta {
   diaCorte: number | null; // dia del mes en que corta el ciclo (1-28)
   diaPago: number | null; // dia del mes limite para pagar (1-28)
   banco: string | null;
+  ultimos4: string | null; // ultimos 4 digitos de la tarjeta/cuenta, para reconocer los movimientos del banco
   logoUrl: string | null;
   createdAt: string;
 }
@@ -352,6 +353,7 @@ export interface CreateCuentaDto {
   saldo: number;
   moneda?: Moneda;
   banco?: string | null;
+  ultimos4?: string | null;
   cupoTotal?: number | null;
   diaCorte?: number | null;
   diaPago?: number | null;
@@ -360,6 +362,7 @@ export interface CreateCuentaDto {
 export interface UpdateCuentaDto {
   nombre?: string;
   banco?: string | null;
+  ultimos4?: string | null;
   saldo?: number;
   cupoTotal?: number | null;
   diaCorte?: number | null;
@@ -727,4 +730,34 @@ export interface CreateMovimientoTerceroDto {
   fecha: string;
   descripcion?: string;
   cuentaId?: string | null; // si se pone, tambien mueve el saldo de esa cuenta
+}
+
+// Gasto leido de una notificacion del banco, pendiente de confirmar.
+export interface MovimientoDetectado {
+  id: string;
+  monto: number;
+  moneda: Moneda;
+  comercio: string | null;
+  ultimos4: string | null;
+  cuentaId: string | null; // cuenta que coincide con los ultimos 4 digitos, si hay una
+  banco: string | null;
+  ocurridoEn: string;
+}
+
+// Lo unico que sale del celular: los datos ya interpretados, nunca el texto de la notificacion.
+export interface DetectadoEntradaDto {
+  idOrigen: string;
+  monto: number;
+  moneda?: Moneda;
+  comercio?: string | null;
+  ultimos4?: string | null;
+  banco?: string | null;
+  ocurridoEn: string;
+}
+
+export interface ConfirmarDetectadoDto {
+  categoriaId: string;
+  cuentaId?: string | null;
+  descripcion?: string;
+  fecha?: string;
 }

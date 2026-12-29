@@ -31,6 +31,7 @@ import { PushModule } from './push/push.module';
 import { TercerosModule } from './terceros/terceros.module';
 import { RegistroModule } from './registro/registro.module';
 import { CronModule } from './cron/cron.module';
+import { DetectadosModule } from './detectados/detectados.module';
 
 @Module({
   imports: [
@@ -68,6 +69,7 @@ import { CronModule } from './cron/cron.module';
     LugaresModule,
     ProductosModule,
     GastosModule,
+    DetectadosModule,
     OcrModule,
     CronModule,
   ],

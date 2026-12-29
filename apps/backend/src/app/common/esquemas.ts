@@ -1,4 +1,4 @@
-import { Esquema, booleano, entero, fecha, id, lista, noNegativo, numero, opc, parcial, periodo, positivo, texto, uno } from './validar';
+import { Esquema, booleano, entero, fecha, id, lista, noNegativo, numero, opc, parcial, periodo, positivo, texto, ultimos4, uno } from './validar';
 
 // Esquemas de los endpoints que mueven dinero.
 const dia = opc(entero(1, 31));
@@ -42,6 +42,7 @@ export const crearCuenta: Esquema = {
   saldo: numero,
   moneda: opc(uno('COP', 'USD', 'EUR')),
   banco: opc(texto(100)),
+  ultimos4: opc(ultimos4),
   cupoTotal: opc(noNegativo),
   diaCorte: dia,
   diaPago: dia,
@@ -49,6 +50,7 @@ export const crearCuenta: Esquema = {
 export const editarCuenta: Esquema = {
   nombre: opc(texto(100, false)),
   banco: opc(texto(100)),
+  ultimos4: opc(ultimos4),
   saldo: opc(numero),
   cupoTotal: opc(noNegativo),
   diaCorte: dia,
@@ -120,3 +122,21 @@ export const crearPresupuesto: Esquema = {
 
 export const crearCategoria: Esquema = { nombre: texto(100, false), color: opc(texto(20)) };
 export const editarCategoria = parcial(crearCategoria);
+
+// Gastos leidos de las notificaciones del banco (los manda la app de Android ya interpretados).
+export const detectadoEntrada: Esquema = {
+  idOrigen: texto(200, false),
+  monto: positivo,
+  moneda: opc(uno('COP', 'USD', 'EUR')),
+  comercio: opc(texto(120)),
+  ultimos4: opc(ultimos4),
+  banco: opc(texto(60)),
+  ocurridoEn: texto(40, false),
+};
+export const detectadosLote: Esquema = { items: lista(detectadoEntrada, 50) };
+export const confirmarDetectado: Esquema = {
+  categoriaId: id,
+  cuentaId: idOpc,
+  descripcion: opc(texto(300, false)),
+  fecha: opc(fecha),
+};

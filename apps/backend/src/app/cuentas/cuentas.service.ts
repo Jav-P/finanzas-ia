@@ -51,6 +51,7 @@ export class CuentasService {
         saldo: dto.saldo ?? 0,
         moneda: dto.moneda ?? 'COP',
         banco: dto.banco?.trim().slice(0, 40) || null,
+        ultimos4: dto.ultimos4 || null,
         cupo_total: dto.cupoTotal ?? null,
         dia_corte: dto.diaCorte ?? null,
         dia_pago: dto.diaPago ?? null,
@@ -66,6 +67,7 @@ export class CuentasService {
     const patch: Record<string, unknown> = {};
     if (dto.nombre !== undefined) patch['nombre'] = dto.nombre;
     if (dto.banco !== undefined) patch['banco'] = dto.banco?.trim().slice(0, 40) || null;
+    if (dto.ultimos4 !== undefined) patch['ultimos4'] = dto.ultimos4 || null;
     if (dto.saldo !== undefined) {
       patch['saldo'] = dto.saldo;
       patch['saldo_actualizado_en'] = hoyColombia();

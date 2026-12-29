@@ -129,6 +129,7 @@ export function toCuenta(row: any): Cuenta {
     diaCorte: row.dia_corte,
     diaPago: row.dia_pago,
     banco: row.banco ?? null,
+    ultimos4: row.ultimos4 ?? null,
     logoUrl: row.logo_url ?? null,
     createdAt: row.created_at,
   };

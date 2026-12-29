@@ -11,6 +11,7 @@ class Consulta {
   private valores: any;
   private soloContar = false;
   private forma: 'lista' | 'single' | 'maybeSingle' = 'lista';
+  private opcionesUpsert?: { onConflict?: string; ignoreDuplicates?: boolean };
 
   constructor(
     private readonly tablas: Tablas,
@@ -26,9 +27,10 @@ class Consulta {
     this.valores = valores;
     return this;
   }
-  upsert(valores: any) {
+  upsert(valores: any, opciones?: { onConflict?: string; ignoreDuplicates?: boolean }) {
     this.accion = 'upsert';
     this.valores = valores;
+    this.opcionesUpsert = opciones;
     return this;
   }
   update(valores: any) {
@@ -50,6 +52,11 @@ class Consulta {
   }
   is(columna: string, valor: unknown) {
     this.filtros.push((f) => (valor === null ? f[columna] == null : f[columna] === valor));
+    return this;
+  }
+  // Solo .not(columna, 'is', null).
+  not(columna: string, _operador: string, valor: unknown) {
+    this.filtros.push((f) => (valor === null ? f[columna] != null : f[columna] !== valor));
     return this;
   }
   in(columna: string, valores: unknown[]) {
@@ -95,7 +102,11 @@ class Consulta {
     const filas = (this.tablas[this.tabla] ??= []);
     let resultado: Fila[];
     if (this.accion === 'insert' || this.accion === 'upsert') {
-      resultado = [this.valores].flat().map((v) => ({ id: randomUUID(), estado: 'pendiente', ...v }));
+      const claves = this.opcionesUpsert?.onConflict?.split(',') ?? [];
+      resultado = [this.valores]
+        .flat()
+        .filter((v) => !(this.opcionesUpsert?.ignoreDuplicates && claves.length && filas.some((f) => claves.every((c) => f[c] === v[c]))))
+        .map((v) => ({ id: randomUUID(), estado: 'pendiente', ...v }));
       filas.push(...resultado);
     } else {
       resultado = filas.filter((f) => this.filtros.every((filtro) => filtro(f)));

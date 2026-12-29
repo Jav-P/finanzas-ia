@@ -8,5 +8,6 @@ import { GastosService } from './gastos.service';
   imports: [SupabaseModule, CuentasModule],
   controllers: [GastosController],
   providers: [GastosService],
+  exports: [GastosService],
 })
 export class GastosModule {}

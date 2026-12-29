@@ -104,3 +104,6 @@ app/src/main/res/xml/config.xml
 keystore.properties
 *.jks
 *.keystore
+
+# Config de Firebase del proyecto (se descarga de la consola, no se sube)
+app/google-services.json

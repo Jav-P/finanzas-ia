@@ -126,6 +126,7 @@ export const editarCategoria = parcial(crearCategoria);
 // Gastos leidos de las notificaciones del banco (los manda la app de Android ya interpretados).
 export const detectadoEntrada: Esquema = {
   idOrigen: texto(200, false),
+  tipo: opc(uno('gasto', 'ingreso')),
   monto: positivo,
   moneda: opc(uno('COP', 'USD', 'EUR')),
   comercio: opc(texto(120)),
@@ -135,7 +136,9 @@ export const detectadoEntrada: Esquema = {
 };
 export const detectadosLote: Esquema = { items: lista(detectadoEntrada, 50) };
 export const confirmarDetectado: Esquema = {
-  categoriaId: id,
+  categoriaId: opc(id),
+  ingresoId: opc(id),
+  periodo: opc(periodo),
   cuentaId: idOpc,
   descripcion: opc(texto(300, false)),
   fecha: opc(fecha),

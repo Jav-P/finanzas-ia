@@ -4,7 +4,7 @@ import type { DetectadoEntradaDto, MovimientoDetectado } from '@finanzas-ia/shar
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from './api.service';
 import { ES_APP_NATIVA } from './config';
-import { interpretarGasto } from './interpretar-banco';
+import { interpretarGasto, interpretarIngreso } from './interpretar-banco';
 
 interface NotificacionCruda {
   id: string;
@@ -37,7 +37,7 @@ export interface RevisionLocal {
   app: string;
   titulo: string;
   texto: string;
-  resultado: string; // "Gasto de $50.000 en Exito" o "No es un gasto"
+  resultado: string; // "Gasto de $50.000 en Exito", "Ingreso de $100.000 de Maria" o "No es un gasto ni un ingreso"
 }
 
 const CLAVE_APPS = 'finanzas-ia.apps-banco';
@@ -170,6 +170,7 @@ export class NotificacionesBancoService {
 
     for (const n of items) {
       const g = interpretarGasto(n.titulo, n.texto);
+      const ing = g ? null : interpretarIngreso(n.titulo, n.texto);
       const app = nombres.get(n.paquete) ?? n.paquete;
       this.anotarRevision({
         id: n.id,
@@ -178,9 +179,27 @@ export class NotificacionesBancoService {
         titulo: n.titulo,
         texto: n.texto,
         resultado: g
-          ? `Gasto de $${g.monto.toLocaleString('es-CO')}${g.comercio ? ' en ' + g.comercio : ''}${g.ultimos4 ? ' · tarjeta ' + g.ultimos4 : ''}`
-          : 'No es un gasto',
+          ? `Gasto de ${g.monto.toLocaleString('es-CO')}${g.comercio ? ' en ' + g.comercio : ''}${g.ultimos4 ? ' · tarjeta ' + g.ultimos4 : ''}`
+          : ing
+            ? `Ingreso de ${ing.monto.toLocaleString('es-CO')}${ing.origen ? ' de ' + ing.origen : ''}${ing.ultimos4 ? ' · cuenta ' + ing.ultimos4 : ''}`
+            : 'No es un gasto ni un ingreso',
       });
+      if (ing) {
+        aEnviar.push({
+          id: n.id,
+          entrada: {
+            idOrigen: n.id,
+            tipo: 'ingreso',
+            monto: ing.monto,
+            moneda: ing.moneda,
+            comercio: ing.origen,
+            ultimos4: ing.ultimos4,
+            banco: app,
+            ocurridoEn: new Date(n.momento).toISOString(),
+          },
+        });
+        continue;
+      }
       if (!g) {
         descartables.push(n.id);
         continue;
@@ -199,7 +218,7 @@ export class NotificacionesBancoService {
       });
     }
 
-    // Lo que no es un gasto se borra de inmediato: no hay motivo para guardarlo.
+    // Lo que no es un gasto ni un ingreso se borra de inmediato: no hay motivo para guardarlo.
     if (descartables.length) await this.plugin.quitar({ ids: descartables });
 
     for (let i = 0; i < aEnviar.length; i += 50) {

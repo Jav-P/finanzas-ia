@@ -3,7 +3,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
-import type { Categoria, Cuenta, MovimientoDetectado } from '@finanzas-ia/shared-types';
+import type { Categoria, Cuenta, IngresoPendiente, MovimientoDetectado } from '@finanzas-ia/shared-types';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../core/api.service';
 import { MontoOculto } from '../../core/monto-oculto';
@@ -15,6 +15,7 @@ const CLAVE_CATEGORIAS = 'finanzas-ia.categoria-por-comercio';
 interface Borrador {
   categoriaId: string;
   cuentaId: string;
+  ingreso: string; // "" = ingreso suelto; "ingresoId|periodo" = uno de los esperados
 }
 
 // Gastos que llegaron de las notificaciones del banco: se revisan y se registran con un toque.
@@ -24,14 +25,14 @@ interface Borrador {
   template: `
     <section class="pc">
       <h1>Por confirmar</h1>
-      <p class="intro">Gastos detectados en las notificaciones de tu banco. Elige la categoría y se registran en tus gastos.</p>
+      <p class="intro">Gastos e ingresos detectados en las notificaciones de tu banco. Revísalos y acepta los que sean correctos.</p>
 
       @if (cargando()) {
         <div class="esqueleto"></div>
       } @else if (!banco.porConfirmar().length) {
         <div class="vacio">
           <mat-icon>task_alt</mat-icon>
-          <span>No hay gastos por confirmar.</span>
+          <span>No hay nada por confirmar.</span>
         </div>
         <a class="enlace" routerLink="/notificaciones-banco">Configurar la lectura de notificaciones</a>
       } @else {
@@ -39,16 +40,17 @@ interface Borrador {
           <article class="item">
             <header>
               <div class="quien">
-                <strong>{{ m.comercio || 'Compra sin nombre' }}</strong>
+                <strong>{{ m.tipo === 'ingreso' ? (m.comercio ? 'Ingreso de ' + m.comercio : 'Ingreso') : m.comercio || 'Compra sin nombre' }}</strong>
                 <small>{{ cuando(m) }}{{ m.banco ? ' · ' + m.banco : '' }}{{ m.ultimos4 ? ' · ·· ' + m.ultimos4 : '' }}</small>
               </div>
-              <b class="mono monto"><app-monto [valor]="m.monto" />{{ m.moneda !== 'COP' ? ' ' + m.moneda : '' }}</b>
+              <b class="mono monto" [class.entra]="m.tipo === 'ingreso'">{{ m.tipo === 'ingreso' ? '+' : '' }}<app-monto [valor]="m.monto" />{{ m.moneda !== 'COP' ? ' ' + m.moneda : '' }}</b>
             </header>
 
             @if (m.moneda !== 'COP') {
               <p class="aviso">Está en {{ m.moneda }}: por ahora solo se pueden registrar pesos. Puedes descartarlo y anotarlo a mano.</p>
             }
 
+            @if (m.tipo === 'gasto') {
             <label class="campo">
               <span>Categoría</span>
               <select [ngModel]="borrador(m).categoriaId" (ngModelChange)="borrador(m).categoriaId = $event" [name]="'cat' + m.id">
@@ -58,11 +60,26 @@ interface Borrador {
                 }
               </select>
             </label>
+            } @else if (pendientesIngreso().length) {
+            <label class="campo">
+              <span>¿Es uno de tus ingresos esperados?</span>
+              <select [ngModel]="borrador(m).ingreso" (ngModelChange)="borrador(m).ingreso = $event" [name]="'ing' + m.id">
+                <option value="">No, es otro ingreso</option>
+                @for (p of pendientesIngreso(); track p.ingresoId + p.periodo) {
+                  <option [value]="p.ingresoId + '|' + p.periodo">{{ p.descripcion }} · {{ p.periodo }}</option>
+                }
+              </select>
+            </label>
+            }
 
             <label class="campo">
-              <span>Cuenta</span>
+              <span>{{ m.tipo === 'ingreso' ? 'Cuenta donde llegó' : 'Cuenta' }}</span>
               <select [ngModel]="borrador(m).cuentaId" (ngModelChange)="borrador(m).cuentaId = $event" [name]="'cta' + m.id">
-                <option value="">Sin cuenta</option>
+                @if (m.tipo === 'gasto') {
+                  <option value="">Sin cuenta</option>
+                } @else {
+                  <option value="">Elige la cuenta…</option>
+                }
                 @for (c of cuentas(); track c.id) {
                   <option [value]="c.id">{{ c.nombre }}{{ c.ultimos4 ? ' ·· ' + c.ultimos4 : '' }}</option>
                 }
@@ -70,8 +87,8 @@ interface Borrador {
             </label>
 
             <div class="acciones">
-              <button type="button" class="primario" [disabled]="trabajando() === m.id || !borrador(m).categoriaId || m.moneda !== 'COP'" (click)="confirmar(m)">
-                Registrar gasto
+              <button type="button" class="primario" [disabled]="trabajando() === m.id || m.moneda !== 'COP' || (m.tipo === 'gasto' ? !borrador(m).categoriaId : !borrador(m).cuentaId)" (click)="confirmar(m)">
+                {{ m.tipo === 'ingreso' ? 'Aceptar ingreso' : 'Registrar gasto' }}
               </button>
               <button type="button" class="secundario" [disabled]="trabajando() === m.id" (click)="descartar(m)">Descartar</button>
             </div>
@@ -95,6 +112,7 @@ interface Borrador {
       .quien strong { overflow-wrap: anywhere; }
       small { color: var(--text-dim); }
       .monto { font-size: 1.15rem; white-space: nowrap; }
+      .monto.entra { color: var(--ok); }
       .aviso { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--tint-violet); color: var(--text); font-size: 0.9rem; }
       .campo { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--text-dim); }
       select { min-height: 48px; width: 100%; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); font: inherit; }
@@ -114,13 +132,20 @@ export class PorConfirmar implements OnInit {
   protected readonly cargando = signal(true);
   protected readonly categorias = signal<Categoria[]>([]);
   protected readonly cuentas = signal<Cuenta[]>([]);
+  protected readonly pendientesIngreso = signal<IngresoPendiente[]>([]);
   protected readonly trabajando = signal<string | null>(null);
   private readonly borradores = new Map<string, Borrador>();
   private recordadas: Record<string, string> = this.leerRecordadas();
 
   async ngOnInit(): Promise<void> {
     try {
-      const [categorias, cuentas] = await Promise.all([firstValueFrom(this.api.categorias()), firstValueFrom(this.api.cuentas()), this.banco.cargarPorConfirmar()]);
+      const [categorias, cuentas, esperados] = await Promise.all([
+        firstValueFrom(this.api.categorias()),
+        firstValueFrom(this.api.cuentas()),
+        firstValueFrom(this.api.ingresosPendientes()).catch(() => [] as IngresoPendiente[]),
+        this.banco.cargarPorConfirmar(),
+      ]);
+      this.pendientesIngreso.set(esperados);
       this.categorias.set(categorias);
       this.cuentas.set(cuentas.filter((c) => c.tipo !== 'bien' && c.tipo !== 'bolsillo'));
     } catch {
@@ -134,7 +159,13 @@ export class PorConfirmar implements OnInit {
     let b = this.borradores.get(m.id);
     if (!b) {
       // La categoria que ya usaron con ese comercio queda elegida de antemano.
-      b = { categoriaId: this.recordadas[this.clave(m.comercio)] ?? '', cuentaId: m.cuentaId ?? '' };
+      // Si el monto coincide con un ingreso esperado (el sueldo), ese queda elegido de antemano.
+      const esperado = m.tipo === 'ingreso' ? this.pendientesIngreso().find((p) => p.monto === m.monto) : undefined;
+      b = {
+        categoriaId: this.recordadas[this.clave(m.comercio)] ?? '',
+        cuentaId: m.cuentaId ?? '',
+        ingreso: esperado ? esperado.ingresoId + '|' + esperado.periodo : '',
+      };
       this.borradores.set(m.id, b);
     }
     return b;
@@ -146,17 +177,24 @@ export class PorConfirmar implements OnInit {
 
   protected async confirmar(m: MovimientoDetectado): Promise<void> {
     const b = this.borrador(m);
-    if (!b.categoriaId) return;
+    const esIngreso = m.tipo === 'ingreso';
+    if (esIngreso ? !b.cuentaId : !b.categoriaId) return;
     this.trabajando.set(m.id);
     try {
-      await firstValueFrom(this.api.confirmarDetectado(m.id, { categoriaId: b.categoriaId, cuentaId: b.cuentaId || null }));
-      if (m.comercio) {
+      if (esIngreso) {
+        const [ingresoId, periodo] = b.ingreso ? b.ingreso.split('|') : [undefined, undefined];
+        await firstValueFrom(this.api.confirmarDetectado(m.id, { cuentaId: b.cuentaId, ingresoId, periodo }));
+        this.pendientesIngreso.set(await firstValueFrom(this.api.ingresosPendientes()).catch(() => this.pendientesIngreso()));
+      } else {
+        await firstValueFrom(this.api.confirmarDetectado(m.id, { categoriaId: b.categoriaId, cuentaId: b.cuentaId || null }));
+      }
+      if (!esIngreso && m.comercio) {
         this.recordadas[this.clave(m.comercio)] = b.categoriaId;
         localStorage.setItem(CLAVE_CATEGORIAS, JSON.stringify(this.recordadas));
       }
       await this.banco.cargarPorConfirmar();
     } catch (e) {
-      this.notificacion.error(this.mensaje(e, 'No se pudo registrar el gasto'));
+      this.notificacion.error(this.mensaje(e, 'No se pudo registrar'));
       await this.banco.cargarPorConfirmar();
     } finally {
       this.trabajando.set(null);

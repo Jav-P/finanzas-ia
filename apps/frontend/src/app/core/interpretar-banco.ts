@@ -96,3 +96,34 @@ export function interpretarGasto(titulo: string, texto: string): GastoInterpreta
   if (valor == null) return null;
   return { monto: valor, moneda: moneda(todo), comercio: comercio(todo), ultimos4: ultimosCuatro(todo) };
 }
+
+// ---- Ingresos: plata que llega a la cuenta ----
+
+export interface IngresoInterpretado {
+  monto: number;
+  moneda: GastoInterpretado['moneda'];
+  // Quien la envio, si el mensaje lo dice ("de Maria Lopez").
+  origen: string | null;
+  ultimos4: string | null;
+}
+
+const ES_INGRESO =
+  /\b(recibiste|te (lleg[oó]|llegaron|consignaron|abonaron|enviaron|transfirieron|pagaron)|consignaci[oó]n|dep[oó]sito|abono|recibimos|se (acredit[oó]|abon[oó]))\b|\bingreso (de|por)\b/i;
+const NO_ES_INGRESO =
+  /\b(rechazad[ao]|declinad[ao]|fallid[ao]|fall[oó]|no se pudo|reversad[ao]|reverso|devoluci[oó]n|reembolso)\b|\bclave (din[aá]mica|temporal)|\bc[oó]digo\b|\bOTP\b|\b(abono|pago) (de|a) (tu |su )?(tarjeta|cr[eé]dito|obligaci[oó]n|cuota)|\bpago recibido/i;
+const VERBO_DE_GASTO = /\b(compraste|pagaste|retiraste|transferiste|enviaste|realizaste|usaste)\b/i;
+
+function origenDelIngreso(texto: string): string | null {
+  // "Recibiste $100.000 de MARIA LOPEZ en tu cuenta..." -> "Maria Lopez"
+  const m = texto.match(/\bde\s+(?!tu\b|su\b|la\b|el\b|los\b|las\b|ahorros\b|corriente\b|n[oó]mina\b|\$|\d)([\p{L}][^,;*•\n]*?)(?=\s+(?:en|a tu|a su|a la|con|por|el|desde|terminad|cuenta|cta|T\.|\d{1,2}[/\-]\d{1,2})\b|\s*[*•]|[,;]|\.(?:\s|$)|$)/iu);
+  const v = m?.[1]?.trim();
+  return v && v.length >= 2 ? nombrePropio(v).slice(0, 80) : null;
+}
+
+export function interpretarIngreso(titulo: string, texto: string): IngresoInterpretado | null {
+  const todo = `${titulo ?? ''}. ${texto ?? ''}`.replace(/\s+/g, ' ').trim();
+  if (!todo || NO_ES_INGRESO.test(todo) || VERBO_DE_GASTO.test(todo) || !ES_INGRESO.test(todo)) return null;
+  const valor = monto(todo);
+  if (valor == null) return null;
+  return { monto: valor, moneda: moneda(todo), origen: origenDelIngreso(todo), ultimos4: ultimosCuatro(todo) };
+}

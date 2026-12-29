@@ -12,8 +12,13 @@ function crear(tablas: Tablas = {}) {
       return { id: 'g1', ...dto, items: [] };
     }),
   };
-  const servicio = new DetectadosService(supabaseFalso(tablas) as never, gastos as never);
-  return { servicio, tablas, gastos, creados };
+  const movimientos = {
+    confirmarIngreso: jest.fn(async (_hogar: string, dto: any) => ({ id: 'mv1', ...dto })),
+    registrarIngresoSuelto: jest.fn(async (_hogar: string, cuentaId: string, monto: number, fecha: string, descripcion: string) => ({ id: 'mv2', cuentaId, monto, fecha, descripcion })),
+  };
+  const push = { enviarAHogar: jest.fn(async () => undefined) };
+  const servicio = new DetectadosService(supabaseFalso(tablas) as never, gastos as never, movimientos as never, push as never);
+  return { servicio, tablas, gastos, creados, movimientos, push };
 }
 
 describe('Detectados', () => {
@@ -100,6 +105,58 @@ describe('Detectados', () => {
     await expect(servicio.confirmar('h2', 'u9', 'm1', { categoriaId: 'c' })).rejects.toBeInstanceOf(NotFoundException);
     gastos.create.mockRejectedValueOnce(new Error('categoria invalida'));
     await expect(servicio.confirmar('h1', 'u1', 'm1', { categoriaId: 'x' })).rejects.toThrow('categoria invalida');
+    expect(tablas['movimientos_detectados'][0].estado).toBe('pendiente');
+  });
+
+  it('un ingreso detectado queda como ingreso y avisa al hogar con un push', async () => {
+    const { servicio, tablas, push } = crear();
+    const r = await servicio.registrar('h1', 'u1', [{ idOrigen: 'a|9', tipo: 'ingreso', monto: 1500000, comercio: 'Maria Lopez', ocurridoEn: hace(1) }]);
+    expect(r.nuevos).toBe(1);
+    expect(tablas['movimientos_detectados'][0]).toMatchObject({ tipo: 'ingreso', monto: 1500000 });
+    expect(push.enviarAHogar).toHaveBeenCalledWith('h1', expect.objectContaining({ url: '/por-confirmar', titulo: 'Llegó un ingreso' }));
+  });
+
+  it('los gastos no mandan aviso y un fallo del aviso no tumba el registro', async () => {
+    const { servicio, push } = crear();
+    await servicio.registrar('h1', 'u1', [{ idOrigen: 'a|1', monto: 5000, ocurridoEn: hace(1) }]);
+    expect(push.enviarAHogar).not.toHaveBeenCalled();
+    push.enviarAHogar.mockRejectedValueOnce(new Error('fcm caido'));
+    const r = await servicio.registrar('h1', 'u1', [{ idOrigen: 'a|2', tipo: 'ingreso', monto: 7000, ocurridoEn: hace(1) }]);
+    expect(r.nuevos).toBe(1);
+  });
+
+  it('un gasto y un ingreso del mismo monto a la vez no se toman por duplicados', async () => {
+    const { servicio } = crear();
+    await servicio.registrar('h1', 'u1', [{ idOrigen: 'a|1', monto: 20000, ocurridoEn: hace(1) }]);
+    const r = await servicio.registrar('h1', 'u1', [{ idOrigen: 'a|2', tipo: 'ingreso', monto: 20000, ocurridoEn: hace(1) }]);
+    expect(r.nuevos).toBe(1);
+  });
+
+  it('confirmar un ingreso esperado usa la confirmacion de ingresos de siempre', async () => {
+    const { servicio, tablas, movimientos } = crear({
+      movimientos_detectados: [{ id: 'm1', hogar_id: 'h1', tipo: 'ingreso', estado: 'pendiente', monto: '3000000', moneda: 'COP', cuenta_id: 'c1', ocurrido_en: '2026-12-22T15:00:00.000Z' }],
+    });
+    await servicio.confirmar('h1', 'u1', 'm1', { ingresoId: 'i1', periodo: '2026-12' });
+    expect(movimientos.confirmarIngreso).toHaveBeenCalledWith('h1', { ingresoId: 'i1', periodo: '2026-12', cuentaId: 'c1', monto: 3000000, fecha: '2026-12-22' });
+    expect(tablas['movimientos_detectados'][0].estado).toBe('confirmado');
+  });
+
+  it('confirmar un ingreso suelto lo registra en la cuenta elegida y exige cuenta', async () => {
+    const { servicio, tablas, movimientos } = crear({
+      movimientos_detectados: [{ id: 'm1', hogar_id: 'h1', tipo: 'ingreso', estado: 'pendiente', monto: 80000, moneda: 'COP', comercio: 'Maria Lopez', ocurrido_en: hace(1) }],
+    });
+    await expect(servicio.confirmar('h1', 'u1', 'm1', {})).rejects.toBeInstanceOf(BadRequestException);
+    expect(tablas['movimientos_detectados'][0].estado).toBe('pendiente');
+    await servicio.confirmar('h1', 'u1', 'm1', { cuentaId: 'c9' });
+    expect(movimientos.registrarIngresoSuelto).toHaveBeenCalledWith('h1', 'c9', 80000, expect.any(String), 'Ingreso de Maria Lopez');
+    expect(tablas['movimientos_detectados'][0].estado).toBe('confirmado');
+  });
+
+  it('confirmar un gasto sin categoria falla y lo deja pendiente', async () => {
+    const { servicio, tablas } = crear({
+      movimientos_detectados: [{ id: 'm1', hogar_id: 'h1', estado: 'pendiente', monto: 10, moneda: 'COP', ocurrido_en: hace(1) }],
+    });
+    await expect(servicio.confirmar('h1', 'u1', 'm1', {})).rejects.toBeInstanceOf(BadRequestException);
     expect(tablas['movimientos_detectados'][0].estado).toBe('pendiente');
   });
 

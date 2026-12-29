@@ -231,6 +231,11 @@ export class MovimientosService {
     return movimiento;
   }
 
+  // Plata que llego a una cuenta sin ser uno de los ingresos esperados (un abono, una transferencia recibida).
+  async registrarIngresoSuelto(hogarId: string, cuentaId: string, monto: number, fecha: string, descripcion: string): Promise<Movimiento> {
+    return this.registrar({ hogarId, fecha, tipo: 'ingreso', destinoId: cuentaId, monto, descripcion });
+  }
+
   async omitirIngreso(hogarId: string, dto: OmitirIngresoDto): Promise<void> {
     await this.buscarIngreso(hogarId, dto.ingresoId);
     await this.asegurarNoResuelto(dto.ingresoId, dto.periodo);

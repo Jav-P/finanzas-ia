@@ -14,8 +14,8 @@ type AppConSugerencia = AppInstalada & { sugerida: boolean };
     <section class="nb">
       <h1>Notificaciones del banco</h1>
       <p class="intro">
-        La app lee las notificaciones de las apps de tus bancos <strong>solo en este celular</strong>, entiende cuánto gastaste y en qué, y te deja el gasto
-        listo para confirmar. El texto de los mensajes nunca sale del celular: al servidor solo llegan el monto, el comercio y los últimos 4 dígitos de la tarjeta.
+        La app lee las notificaciones de las apps de tus bancos <strong>solo en este celular</strong>, entiende cuánto gastaste y en qué, o qué ingreso te llegó, y te lo deja
+        listo para confirmar (los ingresos además te llegan como aviso). El texto de los mensajes nunca sale del celular: al servidor solo llegan el monto, el comercio o quien envió y los últimos 4 dígitos.
       </p>
 
       @if (!nb.disponible) {
@@ -86,7 +86,7 @@ type AppConSugerencia = AppInstalada & { sugerida: boolean };
           <p class="error">{{ nb.error() }}</p>
         }
         @for (r of nb.revision(); track r.cuando + r.texto) {
-          <article class="rev" [class.gasto]="r.resultado !== 'No es un gasto'">
+          <article class="rev" [class.gasto]="!r.resultado.startsWith('No es')">
             <small>{{ r.app }} · {{ fecha(r.cuando) }}</small>
             @if (r.titulo) {
               <strong>{{ r.titulo }}</strong>
@@ -101,7 +101,7 @@ type AppConSugerencia = AppInstalada & { sugerida: boolean };
           <button type="button" class="secundario" (click)="nb.borrarRevision()">Borrar esta lista</button>
         }
 
-        <a class="enlace" routerLink="/por-confirmar">Ver gastos por confirmar</a>
+        <a class="enlace" routerLink="/por-confirmar">Ver lo que está por confirmar</a>
       }
     </section>
   `,

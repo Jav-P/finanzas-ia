@@ -1,4 +1,4 @@
-import { aNumero, interpretarGasto } from './interpretar-banco';
+import { aNumero, interpretarGasto, interpretarIngreso } from './interpretar-banco';
 
 describe('aNumero', () => {
   it('entiende los formatos de monto', () => {
@@ -67,5 +67,40 @@ describe('interpretarGasto', () => {
 
   it('sin monto no hay gasto', () => {
     expect(interpretarGasto('Banco', 'Compraste en Exito con tu tarjeta')).toBeNull();
+  });
+});
+
+describe('interpretarIngreso', () => {
+  it('entiende plata recibida con quien la envio y la cuenta', () => {
+    expect(interpretarIngreso('Bancolombia', 'Recibiste $100.000 de MARIA LOPEZ en tu cuenta *4321')).toEqual({
+      monto: 100000,
+      moneda: 'COP',
+      origen: 'Maria Lopez',
+      ultimos4: '4321',
+    });
+    expect(interpretarIngreso('Nequi', 'Te llegaron $50.000 de Juan Perez')).toMatchObject({ monto: 50000, origen: 'Juan Perez' });
+    expect(interpretarIngreso('Davivienda', 'Se acreditó una consignación por $2.500.000 a tu cuenta terminada en 9876')).toMatchObject({ monto: 2500000, ultimos4: '9876' });
+  });
+
+  it('un ingreso sin remitente conocido queda sin origen', () => {
+    expect(interpretarIngreso('Banco', 'Recibiste una transferencia por $1.200.000 en tu cuenta de ahorros *1111')).toMatchObject({ monto: 1200000, origen: null, ultimos4: '1111' });
+  });
+
+  it('no confunde gastos, claves, pagos de tarjeta ni devoluciones con ingresos', () => {
+    const noIngresos = [
+      'Compraste $50.000 en EXITO con tu T.Cred *1234',
+      'Transferiste $80.000 a Juan Perez',
+      'Tu codigo de verificacion es 123456',
+      'Pago recibido de tu tarjeta de crédito por $300.000',
+      'Abono a tu tarjeta *1234 por $200.000',
+      'Devolución por $20.000 en tu tarjeta *1234',
+      'Alerta: ingreso a tu app desde un nuevo dispositivo',
+      'Recibiste una promoción: hasta 30% de descuento',
+    ];
+    for (const t of noIngresos) expect(interpretarIngreso('Banco', t)).toBeNull();
+  });
+
+  it('un ingreso no se lee como gasto', () => {
+    expect(interpretarGasto('Bancolombia', 'Recibiste $100.000 de MARIA LOPEZ en tu cuenta *4321')).toBeNull();
   });
 });

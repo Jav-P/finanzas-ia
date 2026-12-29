@@ -735,6 +735,7 @@ export interface CreateMovimientoTerceroDto {
 // Gasto leido de una notificacion del banco, pendiente de confirmar.
 export interface MovimientoDetectado {
   id: string;
+  tipo: 'gasto' | 'ingreso';
   monto: number;
   moneda: Moneda;
   comercio: string | null;
@@ -747,6 +748,7 @@ export interface MovimientoDetectado {
 // Lo unico que sale del celular: los datos ya interpretados, nunca el texto de la notificacion.
 export interface DetectadoEntradaDto {
   idOrigen: string;
+  tipo?: 'gasto' | 'ingreso'; // por defecto gasto
   monto: number;
   moneda?: Moneda;
   comercio?: string | null;
@@ -756,8 +758,11 @@ export interface DetectadoEntradaDto {
 }
 
 export interface ConfirmarDetectadoDto {
-  categoriaId: string;
-  cuentaId?: string | null;
+  categoriaId?: string; // obligatoria en gastos
+  // Solo ingresos: si es uno de los ingresos esperados (sueldo, etc.) se confirma ese; si no, entra como ingreso suelto.
+  ingresoId?: string;
+  periodo?: string; // YYYY-MM, junto con ingresoId
+  cuentaId?: string | null; // obligatoria en ingresos
   descripcion?: string;
   fecha?: string;
 }

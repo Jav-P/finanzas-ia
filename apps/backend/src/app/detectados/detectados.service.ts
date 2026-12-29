@@ -1,7 +1,9 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import type { ConfirmarDetectadoDto, DetectadoEntradaDto, GastoConItems, MovimientoDetectado } from '@finanzas-ia/shared-types';
+import type { ConfirmarDetectadoDto, DetectadoEntradaDto, GastoConItems, Movimiento, MovimientoDetectado } from '@finanzas-ia/shared-types';
 import { throwIfError } from '../common/throw-if-error';
+import { MovimientosService } from '../cuentas/movimientos.service';
 import { GastosService } from '../gastos/gastos.service';
+import { PushService } from '../push/push.service';
 import { SupabaseService } from '../supabase/supabase.service';
 
 // Dos avisos del mismo cobro (por ejemplo la app del banco y el SMS) llegan casi a la vez.
@@ -16,6 +18,7 @@ export function fechaColombia(instante: Date): string {
 function aMovimiento(f: any): MovimientoDetectado {
   return {
     id: f.id,
+    tipo: f.tipo === 'ingreso' ? 'ingreso' : 'gasto',
     monto: Number(f.monto),
     moneda: f.moneda,
     comercio: f.comercio ?? null,
@@ -31,6 +34,8 @@ export class DetectadosService {
   constructor(
     private readonly supabase: SupabaseService,
     private readonly gastos: GastosService,
+    private readonly movimientos: MovimientosService,
+    private readonly push: PushService,
   ) {}
 
   // Guarda los movimientos nuevos; devuelve cuantos entraron. Reenviar el mismo aviso no duplica.
@@ -48,12 +53,15 @@ export class DetectadosService {
     for (const c of cuentas ?? []) porDigitos.set(c.ultimos4, [...(porDigitos.get(c.ultimos4) ?? []), c.id]);
 
     let nuevos = 0;
+    const ingresosNuevos: { id: string; monto: number; moneda: string; comercio: string | null }[] = [];
     const ahora = Date.now();
     for (const it of items) {
       const instante = new Date(it.ocurridoEn);
       if (Number.isNaN(instante.getTime())) throw new BadRequestException('ocurridoEn no es una fecha válida');
       // Una fecha lejana o futura indica un reloj mal puesto o un aviso viejo: se ignora.
       if (instante.getTime() > ahora + 10 * 60 * 1000 || ahora - instante.getTime() > MAX_ANTIGUEDAD_MS) continue;
+
+      const tipo = it.tipo === 'ingreso' ? 'ingreso' : 'gasto';
 
       // Mismo cobro ya registrado por otro aviso (otra app o SMS).
       const desde = new Date(instante.getTime() - VENTANA_DUPLICADO_MS).toISOString();
@@ -62,6 +70,7 @@ export class DetectadosService {
         .from('movimientos_detectados')
         .select('id')
         .eq('hogar_id', hogarId)
+        .eq('tipo', tipo)
         .eq('monto', it.monto)
         .gte('ocurrido_en', desde)
         .lte('ocurrido_en', hasta)
@@ -79,6 +88,7 @@ export class DetectadosService {
           {
             hogar_id: hogarId,
             usuario_id: usuarioId,
+            tipo,
             monto: it.monto,
             moneda: it.moneda ?? 'COP',
             comercio: it.comercio?.trim() || null,
@@ -92,8 +102,12 @@ export class DetectadosService {
         )
         .select('id');
       throwIfError(error);
-      if (data?.length) nuevos++;
+      if (data?.length) {
+        nuevos++;
+        if (tipo === 'ingreso') ingresosNuevos.push({ id: data[0].id, monto: it.monto, moneda: it.moneda ?? 'COP', comercio: it.comercio?.trim() || null });
+      }
     }
+    await this.avisarIngresos(hogarId, ingresosNuevos);
     return { nuevos };
   }
 
@@ -109,9 +123,28 @@ export class DetectadosService {
     return (data ?? []).map(aMovimiento);
   }
 
-  // Convierte el movimiento en un gasto. Primero lo "reserva" (pendiente -> confirmado) para que
-  // dos personas tocando a la vez no creen el gasto dos veces; si falla, lo deja como estaba.
-  async confirmar(hogarId: string, usuarioId: string, id: string, dto: ConfirmarDetectadoDto): Promise<GastoConItems> {
+  // Aviso al hogar: llego plata y hay que aceptarla. Un fallo del aviso nunca debe tumbar el registro.
+  private async avisarIngresos(hogarId: string, ingresos: { id: string; monto: number; moneda: string; comercio: string | null }[]): Promise<void> {
+    for (const i of ingresos) {
+      const monto = i.monto.toLocaleString('es-CO');
+      const cuanto = i.moneda === 'COP' ? `$${monto}` : `${monto} ${i.moneda}`;
+      try {
+        await this.push.enviarAHogar(hogarId, {
+          titulo: 'Llegó un ingreso',
+          cuerpo: `${cuanto}${i.comercio ? ' de ' + i.comercio : ''}. Toca para aceptarlo.`,
+          url: '/por-confirmar',
+          tag: `ingreso-${i.id}`,
+        });
+      } catch {
+        // El movimiento ya quedo por confirmar; el aviso es solo un extra.
+      }
+    }
+  }
+
+  // Convierte el movimiento en un gasto o en un ingreso segun su tipo. Primero lo "reserva"
+  // (pendiente -> confirmado) para que dos personas tocando a la vez no lo registren dos veces;
+  // si falla, lo deja como estaba.
+  async confirmar(hogarId: string, usuarioId: string, id: string, dto: ConfirmarDetectadoDto): Promise<GastoConItems | Movimiento> {
     const db = this.supabase.client;
     const { data: reservado, error } = await db
       .from('movimientos_detectados')
@@ -123,12 +156,16 @@ export class DetectadosService {
     throwIfError(error);
     const fila = reservado?.[0];
     if (!fila) throw new NotFoundException('Este movimiento ya fue revisado o no existe');
+    const revertir = () => db.from('movimientos_detectados').update({ estado: 'pendiente' }).eq('id', id);
+
     if (fila.moneda !== 'COP') {
-      await db.from('movimientos_detectados').update({ estado: 'pendiente' }).eq('id', id);
+      await revertir();
       throw new BadRequestException('Por ahora solo se pueden confirmar movimientos en pesos (COP)');
     }
 
     try {
+      if (fila.tipo === 'ingreso') return await this.confirmarIngreso(hogarId, id, fila, dto);
+      if (!dto.categoriaId) throw new BadRequestException('Elige una categoría para registrar el gasto');
       const gasto = await this.gastos.create(hogarId, {
         usuarioId,
         categoriaId: dto.categoriaId,
@@ -140,9 +177,23 @@ export class DetectadosService {
       await db.from('movimientos_detectados').update({ gasto_id: gasto.id }).eq('id', id);
       return gasto;
     } catch (e) {
-      await db.from('movimientos_detectados').update({ estado: 'pendiente' }).eq('id', id);
+      await revertir();
       throw e;
     }
+  }
+
+  private async confirmarIngreso(hogarId: string, id: string, fila: any, dto: ConfirmarDetectadoDto): Promise<Movimiento> {
+    const cuentaId = dto.cuentaId !== undefined ? dto.cuentaId : fila.cuenta_id;
+    if (!cuentaId) throw new BadRequestException('Elige la cuenta donde llegó el ingreso');
+    const fecha = dto.fecha ?? fechaColombia(new Date(fila.ocurrido_en));
+    const monto = Number(fila.monto);
+
+    if (dto.ingresoId || dto.periodo) {
+      if (!dto.ingresoId || !dto.periodo) throw new BadRequestException('Indica el ingreso y el mes que estás confirmando');
+      return this.movimientos.confirmarIngreso(hogarId, { ingresoId: dto.ingresoId, periodo: dto.periodo, cuentaId, monto, fecha });
+    }
+    const descripcion = dto.descripcion?.trim() || (fila.comercio ? `Ingreso de ${fila.comercio}` : 'Ingreso');
+    return this.movimientos.registrarIngresoSuelto(hogarId, cuentaId, monto, fecha, descripcion);
   }
 
   async descartar(hogarId: string, id: string): Promise<{ ok: true }> {

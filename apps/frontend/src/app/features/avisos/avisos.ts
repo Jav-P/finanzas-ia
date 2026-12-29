@@ -102,7 +102,7 @@ export class Avisos implements OnInit {
   protected async activar(): Promise<void> {
     try {
       await this.push.activar();
-      if (this.push.activo()) await this.push.probar();
+      if (this.push.activo()) await this.probar();
     } catch (e) {
       this.notification.error(e instanceof Error ? e.message : 'No se pudieron activar los avisos');
     }
@@ -126,9 +126,20 @@ export class Avisos implements OnInit {
 
   protected async probar(): Promise<void> {
     try {
-      await this.push.probar();
+      const r = await this.push.probar();
+      if (!r.ok) this.notification.error(this.explicar(r.resultados));
     } catch {
       this.notification.error('No se pudo enviar el aviso de prueba');
     }
+  }
+
+  // Dice por que el servidor no pudo entregar el aviso de prueba.
+  private explicar(resultados: { canal: string; estado: string }[]): string {
+    if (!resultados.length) return 'Este dispositivo no quedó registrado en el servidor. Desactiva los avisos y vuelve a activarlos.';
+    const e = resultados[0].estado;
+    if (e === 'servidor-sin-firebase') return 'El servidor no tiene Firebase configurado (falta o es inválida la variable FIREBASE_SERVICE_ACCOUNT).';
+    if (e === 'servidor-sin-vapid') return 'El servidor no tiene las claves de avisos del navegador configuradas.';
+    if (e === 'dispositivo-desconocido') return 'Firebase no reconoce este dispositivo. Desactiva los avisos y vuelve a activarlos.';
+    return `El servidor no pudo enviar el aviso (${e}). Revisa los registros del servidor.`;
   }
 }

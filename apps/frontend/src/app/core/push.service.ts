@@ -220,6 +220,6 @@ export class PushService {
   }
 
   probar() {
-    return firstValueFrom(this.http.post(`${API_URL}/push/probar`, {}));
+    return firstValueFrom(this.http.post<{ ok: boolean; resultados: { canal: string; estado: string }[] }>(`${API_URL}/push/probar`, {}));
   }
 }

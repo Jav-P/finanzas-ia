@@ -57,12 +57,13 @@ export class PushController {
 
   @Post('probar')
   async probar(@UsuarioActual() usuario: RequestUsuario) {
-    await this.push.enviarAUsuario(usuario.id, {
+    const resultados = await this.push.enviarAUsuario(usuario.id, {
       titulo: 'Avisos activados',
       cuerpo: 'Así te llegarán los vencimientos y pagos de tu hogar.',
       url: '/',
       tag: 'prueba',
     });
-    return { ok: true };
+    // Se devuelve el detalle para que la app pueda explicar por que no llego un aviso.
+    return { ok: resultados.some((r) => r.estado === 'enviado'), resultados };
   }
 }

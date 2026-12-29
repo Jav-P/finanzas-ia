@@ -15,6 +15,12 @@ export interface PushPayload {
   acciones?: { accion: string; titulo: string }[];
 }
 
+// Resultado de un envio, para poder explicar por que un aviso no llego.
+export interface ResultadoEnvio {
+  canal: 'celular' | 'navegador';
+  estado: string; // 'enviado' o el motivo del fallo
+}
+
 export interface SuscripcionNavegador {
   endpoint: string;
   keys: { p256dh: string; auth: string };
@@ -100,9 +106,9 @@ export class PushService {
     return (count ?? 0) > 0;
   }
 
-  async enviarAUsuario(usuarioId: string, payload: PushPayload): Promise<void> {
+  async enviarAUsuario(usuarioId: string, payload: PushPayload): Promise<ResultadoEnvio[]> {
     const { data } = await this.supabase.client.from('push_suscripciones').select('*').eq('usuario_id', usuarioId);
-    await this.enviar(data ?? [], payload);
+    return this.enviar(data ?? [], payload);
   }
 
   async enviarAHogar(hogarId: string, payload: PushPayload, excluirUsuarioId?: string): Promise<void> {
@@ -113,36 +119,39 @@ export class PushService {
   private async enviar(
     filas: { id: string; endpoint: string; p256dh: string | null; auth: string | null; tipo?: string }[],
     payload: PushPayload,
-  ): Promise<void> {
-    if (!filas.length) return;
+  ): Promise<ResultadoEnvio[]> {
+    const resultados: ResultadoEnvio[] = [];
     for (const fila of filas) {
-      if (fila.tipo === 'fcm') await this.enviarFcm(fila, payload);
-      else await this.enviarWeb(fila, payload);
+      if (fila.tipo === 'fcm') resultados.push({ canal: 'celular', estado: await this.enviarFcm(fila, payload) });
+      else resultados.push({ canal: 'navegador', estado: await this.enviarWeb(fila, payload) });
     }
+    return resultados;
   }
 
   private async enviarWeb(
     fila: { id: string; endpoint: string; p256dh: string | null; auth: string | null },
     payload: PushPayload,
-  ): Promise<void> {
-    if (!this.activo || !fila.p256dh || !fila.auth) return;
+  ): Promise<string> {
+    if (!this.activo || !fila.p256dh || !fila.auth) return 'servidor-sin-vapid';
     try {
       await webpush.sendNotification({ endpoint: fila.endpoint, keys: { p256dh: fila.p256dh, auth: fila.auth } }, JSON.stringify(payload), {
         TTL: 60 * 60 * 12,
       });
+      return 'enviado';
     } catch (e) {
       const status = (e as { statusCode?: number }).statusCode;
       if (status === 404 || status === 410) {
         // El celular ya no acepta avisos (desinstalaron la app o revocaron el permiso).
         await this.supabase.client.from('push_suscripciones').delete().eq('id', fila.id);
-      } else {
-        this.logger.warn(`No se pudo enviar el aviso push (${status ?? 'sin codigo'})`);
+        return 'dispositivo-desconocido';
       }
+      this.logger.warn(`No se pudo enviar el aviso push (${status ?? 'sin codigo'})`);
+      return `error-${status ?? 'desconocido'}`;
     }
   }
 
-  private async enviarFcm(fila: { id: string; endpoint: string }, payload: PushPayload): Promise<void> {
-    if (!this.fcmActivo) return;
+  private async enviarFcm(fila: { id: string; endpoint: string }, payload: PushPayload): Promise<string> {
+    if (!this.fcmActivo) return 'servidor-sin-firebase';
     try {
       await getMessaging().send({
         token: fila.endpoint,
@@ -150,13 +159,16 @@ export class PushService {
         data: { url: payload.url ?? '/', ...(payload.tag ? { tag: payload.tag } : {}) },
         android: { priority: 'high', ttl: 12 * 60 * 60 * 1000, notification: { channelId: 'avisos', ...(payload.tag ? { tag: payload.tag } : {}) } },
       });
+      return 'enviado';
     } catch (e) {
       const codigo = (e as { code?: string }).code ?? '';
       if (codigo.includes('registration-token-not-registered') || codigo.includes('invalid-registration-token') || codigo.includes('invalid-argument')) {
         await this.supabase.client.from('push_suscripciones').delete().eq('id', fila.id);
-      } else {
-        this.logger.warn(`No se pudo enviar el aviso a la app (${codigo || 'sin codigo'})`);
+        return 'dispositivo-desconocido';
       }
+      const detalle = (e as { message?: string }).message ?? '';
+      this.logger.error(`No se pudo enviar el aviso a la app (${codigo || 'sin codigo'}): ${detalle}`);
+      return codigo || 'error-desconocido';
     }
   }
 }

@@ -15,6 +15,7 @@ export class PushController {
     return {
       disponible: this.push.clavePublica != null,
       clavePublica: this.push.clavePublica,
+      celularDisponible: this.push.fcmDisponible,
       activado: await this.push.tieneSuscripcion(usuario.id),
     };
   }
@@ -29,6 +30,21 @@ export class PushController {
       throw new BadRequestException('Suscripcion invalida');
     }
     await this.push.suscribir(usuario.id, hogarId, body);
+    return { ok: true };
+  }
+
+  // App de Android: registra el token de Firebase de este celular.
+  @Post('celular')
+  async celular(
+    @UsuarioActual() usuario: RequestUsuario,
+    @HogarActual() hogarId: string,
+    @Body() body: { token?: string },
+  ) {
+    const token = body?.token;
+    if (typeof token !== 'string' || token.length < 20 || token.length > 4096 || /\s/.test(token)) {
+      throw new BadRequestException('Token invalido');
+    }
+    await this.push.suscribirCelular(usuario.id, hogarId, token);
     return { ok: true };
   }
 

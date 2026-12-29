@@ -68,6 +68,7 @@ export class App {
 
   async cerrarSesion(): Promise<void> {
     this.menuAbierto.set(false);
+    await this.push.olvidarDispositivo().catch(() => undefined);
     await this.session.cerrarSesion();
     this.router.navigateByUrl('/login');
   }

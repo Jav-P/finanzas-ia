@@ -24,7 +24,7 @@ describe('Push', () => {
     expect(push.clavePublica).toBeNull();
     await expect(push.enviarAHogar('h1', { titulo: 'x', cuerpo: 'y' })).resolves.toBeUndefined();
     const controller = new PushController(push);
-    expect(await controller.estado(usuario)).toEqual({ disponible: false, clavePublica: null, activado: false });
+    expect(await controller.estado(usuario)).toEqual({ disponible: false, clavePublica: null, celularDisponible: false, activado: false });
   });
 
   it('rechaza suscripciones invalidas', async () => {
@@ -40,5 +40,22 @@ describe('Push', () => {
     await push.desuscribir('u1', 'https://x/e');
     const eqs = llamadas.filter((l) => l.op === 'eq').map((l) => l.args);
     expect(eqs).toEqual([['usuario_id', 'u1'], ['endpoint', 'https://x/e']]);
+  });
+
+  it('registra el token de la app de Android y rechaza tokens invalidos', async () => {
+    const { client, llamadas } = crearSupabase();
+    const controller = new PushController(new PushService({ client } as never, new ConfigService({})));
+    await expect(controller.celular(usuario, 'h1', { token: 'corto' })).rejects.toBeInstanceOf(BadRequestException);
+    await expect(controller.celular(usuario, 'h1', { token: 'con espacios en el token de prueba largo' })).rejects.toBeInstanceOf(BadRequestException);
+    await controller.celular(usuario, 'h1', { token: 'a'.repeat(60) });
+    const fila = llamadas.find((l) => l.op === 'upsert')?.args[0] as { tipo: string; endpoint: string };
+    expect(fila.tipo).toBe('fcm');
+    expect(fila.endpoint).toBe('a'.repeat(60));
+  });
+
+  it('con una cuenta de Firebase invalida deja los avisos de la app apagados', () => {
+    const { client } = crearSupabase();
+    const push = new PushService({ client } as never, new ConfigService({ FIREBASE_SERVICE_ACCOUNT: '{no es json' }));
+    expect(push.fcmDisponible).toBe(false);
   });
 });

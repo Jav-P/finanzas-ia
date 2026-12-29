@@ -1,6 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { ES_APP_NATIVA } from '../../core/config';
 import { NotificationService } from '../../core/notification.service';
 import { PushService } from '../../core/push.service';
 
@@ -30,13 +31,23 @@ import { PushService } from '../../core/push.service';
         <div class="caja">
           <mat-icon>block</mat-icon>
           <div>
-            <p><strong>Las notificaciones están bloqueadas para este sitio.</strong> El navegador no deja que la app las pida otra vez; hay que permitirlas una vez a mano:</p>
-            <ol>
-              <li>Toca el candado junto a la dirección (arriba en Chrome).</li>
-              <li>Toca <strong>Permisos</strong> → <strong>Notificaciones</strong>.</li>
-              <li>Cámbialo a <strong>Permitir</strong>.</li>
-              <li>Vuelve aquí y toca el botón de abajo.</li>
-            </ol>
+            @if (esApp) {
+              <p><strong>Las notificaciones están bloqueadas para la app.</strong> Android no deja pedirlas otra vez; hay que permitirlas una vez a mano:</p>
+              <ol>
+                <li>Abre los <strong>Ajustes</strong> del celular → <strong>Aplicaciones</strong> → <strong>Finanzas en pareja</strong>.</li>
+                <li>Toca <strong>Notificaciones</strong>.</li>
+                <li>Actívalas.</li>
+                <li>Vuelve aquí y toca el botón de abajo.</li>
+              </ol>
+            } @else {
+              <p><strong>Las notificaciones están bloqueadas para este sitio.</strong> El navegador no deja que la app las pida otra vez; hay que permitirlas una vez a mano:</p>
+              <ol>
+                <li>Toca el candado junto a la dirección (arriba en Chrome).</li>
+                <li>Toca <strong>Permisos</strong> → <strong>Notificaciones</strong>.</li>
+                <li>Cámbialo a <strong>Permitir</strong>.</li>
+                <li>Vuelve aquí y toca el botón de abajo.</li>
+              </ol>
+            }
           </div>
         </div>
         <div class="acciones">
@@ -81,6 +92,7 @@ import { PushService } from '../../core/push.service';
 })
 export class Avisos implements OnInit {
   protected readonly push = inject(PushService);
+  protected readonly esApp = ES_APP_NATIVA;
   private readonly notification = inject(NotificationService);
 
   ngOnInit(): void {

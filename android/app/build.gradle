@@ -7,6 +7,11 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// La firma de la version de produccion se lee de android/keystore.properties (no se sube a git).
+def firmaProps = new Properties()
+def firmaArchivo = rootProject.file('keystore.properties')
+if (firmaArchivo.exists()) { firmaArchivo.withInputStream { firmaProps.load(it) } }
+
 android {
     namespace = "com.finanzasenpareja.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -22,8 +27,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (firmaProps['storeFile']) {
+                storeFile file(firmaProps['storeFile'])
+                storePassword firmaProps['storePassword']
+                keyAlias firmaProps['keyAlias']
+                keyPassword firmaProps['keyPassword']
+            }
+        }
+    }
     buildTypes {
         release {
+            if (firmaProps['storeFile']) { signingConfig signingConfigs.release }
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

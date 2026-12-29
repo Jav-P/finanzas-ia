@@ -1,6 +1,6 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { supabaseFalso, Tablas } from '../../testing/supabase-falso';
-import { DetectadosService, fechaColombia } from './detectados.service';
+import { DetectadosService, claveOrigen, fechaColombia } from './detectados.service';
 
 const hace = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
 
@@ -158,6 +158,42 @@ describe('Detectados', () => {
     });
     await expect(servicio.confirmar('h1', 'u1', 'm1', {})).rejects.toBeInstanceOf(BadRequestException);
     expect(tablas['movimientos_detectados'][0].estado).toBe('pendiente');
+  });
+
+  it('al confirmar con una cuenta, ese origen queda relacionado y lo siguiente llega con la cuenta puesta', async () => {
+    const { servicio, tablas } = crear({
+      movimientos_detectados: [
+        { id: 'm1', hogar_id: 'h1', estado: 'pendiente', monto: 100, moneda: 'COP', ultimos4: '5555', banco: 'Davivienda', ocurrido_en: hace(5) },
+        { id: 'm2', hogar_id: 'h1', estado: 'pendiente', monto: 200, moneda: 'COP', ultimos4: '5555', banco: 'Davivienda', ocurrido_en: hace(4) },
+        { id: 'm3', hogar_id: 'h1', estado: 'pendiente', monto: 300, moneda: 'COP', ultimos4: '7777', banco: 'Davivienda', ocurrido_en: hace(3) },
+      ],
+    });
+    await servicio.confirmar('h1', 'u1', 'm1', { categoriaId: 'cat', cuentaId: 'c9' });
+    expect(tablas['detectados_vinculos']).toEqual([expect.objectContaining({ hogar_id: 'h1', clave: 'd:5555', cuenta_id: 'c9' })]);
+    // el que ya esperaba con la misma tarjeta recibe la cuenta; otra tarjeta no
+    expect(tablas['movimientos_detectados'].find((m) => m.id === 'm2')?.cuenta_id).toBe('c9');
+    expect(tablas['movimientos_detectados'].find((m) => m.id === 'm3')?.cuenta_id ?? null).toBeNull();
+    // un movimiento nuevo de esa tarjeta ya llega relacionado
+    await servicio.registrar('h1', 'u1', [{ idOrigen: 'n1', monto: 999, ultimos4: '5555', banco: 'Davivienda', ocurridoEn: hace(1) }]);
+    expect(tablas['movimientos_detectados'].find((m) => m.id_origen === 'n1')?.cuenta_id).toBe('c9');
+  });
+
+  it('sin numeros en el aviso, la relacion se hace por banco; volver a elegir la cambia', async () => {
+    const { servicio, tablas } = crear({
+      movimientos_detectados: [{ id: 'm1', hogar_id: 'h1', tipo: 'ingreso', estado: 'pendiente', monto: 50, moneda: 'COP', banco: 'Nequi', ocurrido_en: hace(5) }],
+    });
+    await servicio.confirmar('h1', 'u1', 'm1', { cuentaId: 'c1' });
+    await servicio.registrar('h1', 'u1', [{ idOrigen: 'n1', tipo: 'ingreso', monto: 70, banco: 'Nequi', ocurridoEn: hace(1) }]);
+    expect(tablas['movimientos_detectados'].find((m) => m.id_origen === 'n1')?.cuenta_id).toBe('c1');
+    await servicio.confirmar('h1', 'u1', tablas['movimientos_detectados'].find((m) => m.id_origen === 'n1')!.id, { cuentaId: 'c2' });
+    expect(tablas['detectados_vinculos']).toHaveLength(1);
+    expect(tablas['detectados_vinculos'][0].cuenta_id).toBe('c2');
+  });
+
+  it('claveOrigen prefiere los digitos y cae al banco', () => {
+    expect(claveOrigen('1234', 'Davivienda')).toBe('d:1234');
+    expect(claveOrigen(null, ' Nequi ')).toBe('b:nequi');
+    expect(claveOrigen(null, null)).toBeNull();
   });
 
   it('descartar solo funciona sobre pendientes del propio hogar', async () => {

@@ -103,8 +103,14 @@ class Consulta {
     let resultado: Fila[];
     if (this.accion === 'insert' || this.accion === 'upsert') {
       const claves = this.opcionesUpsert?.onConflict?.split(',') ?? [];
+      const actualizables = this.accion === 'upsert' && !this.opcionesUpsert?.ignoreDuplicates && claves.length ? [this.valores].flat() : [];
+      for (const v of actualizables) {
+        const existente = filas.find((x) => claves.every((c) => x[c] === v[c]));
+        if (existente) Object.assign(existente, v);
+      }
       resultado = [this.valores]
         .flat()
+        .filter((v) => !actualizables.includes(v) || !filas.some((x) => claves.every((c) => x[c] === v[c])))
         .filter((v) => !(this.opcionesUpsert?.ignoreDuplicates && claves.length && filas.some((f) => claves.every((c) => f[c] === v[c]))))
         .map((v) => ({ id: randomUUID(), estado: 'pendiente', ...v }));
       filas.push(...resultado);

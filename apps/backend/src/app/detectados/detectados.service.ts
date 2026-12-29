@@ -15,6 +15,13 @@ export function fechaColombia(instante: Date): string {
   return new Date(instante.getTime() - 5 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
+// Origen de un movimiento: la terminacion de la tarjeta, o el banco/remitente si el aviso no trae numeros.
+export function claveOrigen(ultimos4: string | null | undefined, banco: string | null | undefined): string | null {
+  if (ultimos4) return `d:${ultimos4}`;
+  const b = banco?.trim().toLowerCase();
+  return b ? `b:${b}` : null;
+}
+
 function aMovimiento(f: any): MovimientoDetectado {
   return {
     id: f.id,
@@ -52,6 +59,11 @@ export class DetectadosService {
     const porDigitos = new Map<string, string[]>();
     for (const c of cuentas ?? []) porDigitos.set(c.ultimos4, [...(porDigitos.get(c.ultimos4) ?? []), c.id]);
 
+    // Cuentas que la persona ya relaciono con un origen: se asignan solas.
+    const { data: vinculos, error: errVinculos } = await db.from('detectados_vinculos').select('clave, cuenta_id').eq('hogar_id', hogarId);
+    throwIfError(errVinculos);
+    const porClave = new Map<string, string>((vinculos ?? []).map((v: any) => [v.clave, v.cuenta_id]));
+
     let nuevos = 0;
     const ingresosNuevos: { id: string; monto: number; moneda: string; comercio: string | null }[] = [];
     const ahora = Date.now();
@@ -82,6 +94,8 @@ export class DetectadosService {
       if (previos?.length) continue;
 
       const cuentasPosibles = it.ultimos4 ? (porDigitos.get(it.ultimos4) ?? []) : [];
+      const clave = claveOrigen(it.ultimos4, it.banco);
+      const cuentaVinculada = clave ? porClave.get(clave) : undefined;
       const { data, error } = await db
         .from('movimientos_detectados')
         .upsert(
@@ -93,7 +107,7 @@ export class DetectadosService {
             moneda: it.moneda ?? 'COP',
             comercio: it.comercio?.trim() || null,
             ultimos4: it.ultimos4 ?? null,
-            cuenta_id: cuentasPosibles.length === 1 ? cuentasPosibles[0] : null,
+            cuenta_id: cuentaVinculada ?? (cuentasPosibles.length === 1 ? cuentasPosibles[0] : null),
             banco: it.banco?.trim() || null,
             ocurrido_en: instante.toISOString(),
             id_origen: it.idOrigen,
@@ -175,6 +189,7 @@ export class DetectadosService {
         fecha: dto.fecha ?? fechaColombia(new Date(fila.ocurrido_en)),
       });
       await db.from('movimientos_detectados').update({ gasto_id: gasto.id }).eq('id', id);
+      await this.recordarCuenta(hogarId, fila, dto.cuentaId !== undefined ? dto.cuentaId : fila.cuenta_id);
       return gasto;
     } catch (e) {
       await revertir();
@@ -190,10 +205,30 @@ export class DetectadosService {
 
     if (dto.ingresoId || dto.periodo) {
       if (!dto.ingresoId || !dto.periodo) throw new BadRequestException('Indica el ingreso y el mes que estás confirmando');
-      return this.movimientos.confirmarIngreso(hogarId, { ingresoId: dto.ingresoId, periodo: dto.periodo, cuentaId, monto, fecha });
+      const mov = await this.movimientos.confirmarIngreso(hogarId, { ingresoId: dto.ingresoId, periodo: dto.periodo, cuentaId, monto, fecha });
+      await this.recordarCuenta(hogarId, fila, cuentaId);
+      return mov;
     }
     const descripcion = dto.descripcion?.trim() || (fila.comercio ? `Ingreso de ${fila.comercio}` : 'Ingreso');
-    return this.movimientos.registrarIngresoSuelto(hogarId, cuentaId, monto, fecha, descripcion);
+    const mov = await this.movimientos.registrarIngresoSuelto(hogarId, cuentaId, monto, fecha, descripcion);
+    await this.recordarCuenta(hogarId, fila, cuentaId);
+    return mov;
+  }
+
+  // La cuenta elegida queda ligada a este origen: los proximos movimientos (y los que ya estan
+  // esperando) llegan con la cuenta puesta. Es un extra: si falla no se deshace lo ya registrado.
+  private async recordarCuenta(hogarId: string, fila: any, cuentaId: string | null | undefined): Promise<void> {
+    const clave = claveOrigen(fila.ultimos4, fila.banco);
+    if (!clave || !cuentaId) return;
+    try {
+      const db = this.supabase.client;
+      await db.from('detectados_vinculos').upsert({ hogar_id: hogarId, clave, cuenta_id: cuentaId }, { onConflict: 'hogar_id,clave' });
+      let pendientes = db.from('movimientos_detectados').update({ cuenta_id: cuentaId }).eq('hogar_id', hogarId).eq('estado', 'pendiente').is('cuenta_id', null);
+      pendientes = fila.ultimos4 ? pendientes.eq('ultimos4', fila.ultimos4) : pendientes.is('ultimos4', null).eq('banco', fila.banco);
+      await pendientes;
+    } catch {
+      // Se le volvera a preguntar la proxima vez.
+    }
   }
 
   async descartar(hogarId: string, id: string): Promise<{ ok: true }> {

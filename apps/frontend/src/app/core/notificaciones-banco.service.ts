@@ -172,6 +172,8 @@ export class NotificacionesBancoService {
       const g = interpretarGasto(n.titulo, n.texto);
       const ing = g ? null : interpretarIngreso(n.titulo, n.texto);
       const app = nombres.get(n.paquete) ?? n.paquete;
+      // En la app de mensajes todos los SMS llegan por la misma app: el remitente (el titulo) es el origen real.
+      const origen = /messag|\bmms\b|\bsms\b/i.test(n.paquete) && n.titulo?.trim() ? n.titulo.trim().slice(0, 60) : app;
       this.anotarRevision({
         id: n.id,
         cuando: n.momento,
@@ -194,7 +196,7 @@ export class NotificacionesBancoService {
             moneda: ing.moneda,
             comercio: ing.origen,
             ultimos4: ing.ultimos4,
-            banco: app,
+            banco: origen,
             ocurridoEn: new Date(n.momento).toISOString(),
           },
         });
@@ -212,7 +214,7 @@ export class NotificacionesBancoService {
           moneda: g.moneda,
           comercio: g.comercio,
           ultimos4: g.ultimos4,
-          banco: app,
+          banco: origen,
           ocurridoEn: new Date(n.momento).toISOString(),
         },
       });

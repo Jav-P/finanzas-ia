@@ -41,7 +41,7 @@ interface Borrador {
             <header>
               <div class="quien">
                 <strong>{{ m.tipo === 'ingreso' ? (m.comercio ? 'Ingreso de ' + m.comercio : 'Ingreso') : m.comercio || 'Compra sin nombre' }}</strong>
-                <small>{{ cuando(m) }}{{ m.banco ? ' · ' + m.banco : '' }}{{ m.ultimos4 ? ' · ·· ' + m.ultimos4 : '' }}</small>
+                <small>{{ cuando(m) }}{{ m.banco ? ' · ' + m.banco : '' }}</small>
               </div>
               <b class="mono monto" [class.entra]="m.tipo === 'ingreso'">{{ m.tipo === 'ingreso' ? '+' : '' }}<app-monto [valor]="m.monto" />{{ m.moneda !== 'COP' ? ' ' + m.moneda : '' }}</b>
             </header>
@@ -72,22 +72,24 @@ interface Borrador {
             </label>
             }
 
-            <label class="campo">
-              <span>{{ m.tipo === 'ingreso' ? 'Cuenta donde llegó' : 'Cuenta' }}</span>
+            <label class="campo" [class.resaltado]="!m.cuentaId">
+              <span>{{ m.cuentaId ? 'Cuenta' : m.tipo === 'ingreso' ? '¿En qué cuenta llegó?' : '¿De qué cuenta salió?' }}</span>
               <select [ngModel]="borrador(m).cuentaId" (ngModelChange)="borrador(m).cuentaId = $event" [name]="'cta' + m.id">
-                @if (m.tipo === 'gasto') {
-                  <option value="">Sin cuenta</option>
-                } @else {
-                  <option value="">Elige la cuenta…</option>
-                }
+                <option value="">Elige una de tus cuentas…</option>
                 @for (c of cuentas(); track c.id) {
-                  <option [value]="c.id">{{ c.nombre }}{{ c.ultimos4 ? ' ·· ' + c.ultimos4 : '' }}</option>
+                  <option [value]="c.id">{{ c.nombre }}</option>
+                }
+                @if (m.tipo === 'gasto') {
+                  <option value="ninguna">Sin cuenta (no relacionar)</option>
                 }
               </select>
+              @if (!m.cuentaId) {
+                <small class="pista">Es la primera vez que llega algo de {{ m.banco || 'este origen' }}. La próxima vez se relacionará sola.</small>
+              }
             </label>
 
             <div class="acciones">
-              <button type="button" class="primario" [disabled]="trabajando() === m.id || m.moneda !== 'COP' || (m.tipo === 'gasto' ? !borrador(m).categoriaId : !borrador(m).cuentaId)" (click)="confirmar(m)">
+              <button type="button" class="primario" [disabled]="trabajando() === m.id || m.moneda !== 'COP' || !borrador(m).cuentaId || (m.tipo === 'gasto' && !borrador(m).categoriaId)" (click)="confirmar(m)">
                 {{ m.tipo === 'ingreso' ? 'Aceptar ingreso' : 'Registrar gasto' }}
               </button>
               <button type="button" class="secundario" [disabled]="trabajando() === m.id" (click)="descartar(m)">Descartar</button>
@@ -115,6 +117,8 @@ interface Borrador {
       .monto.entra { color: var(--ok); }
       .aviso { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--tint-violet); color: var(--text); font-size: 0.9rem; }
       .campo { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--text-dim); }
+      .campo.resaltado select { border-color: var(--violet); box-shadow: 0 0 0 2px var(--tint-violet); }
+      .pista { color: var(--text-dim); }
       select { min-height: 48px; width: 100%; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); font: inherit; }
       .acciones { display: flex; gap: 10px; }
       .acciones button { flex: 1; min-height: 48px; border-radius: 12px; font: inherit; font-weight: 600; cursor: pointer; }
@@ -178,15 +182,16 @@ export class PorConfirmar implements OnInit {
   protected async confirmar(m: MovimientoDetectado): Promise<void> {
     const b = this.borrador(m);
     const esIngreso = m.tipo === 'ingreso';
-    if (esIngreso ? !b.cuentaId : !b.categoriaId) return;
+    if (!b.cuentaId || (!esIngreso && !b.categoriaId)) return;
+    const cuentaId = b.cuentaId === 'ninguna' ? null : b.cuentaId;
     this.trabajando.set(m.id);
     try {
       if (esIngreso) {
         const [ingresoId, periodo] = b.ingreso ? b.ingreso.split('|') : [undefined, undefined];
-        await firstValueFrom(this.api.confirmarDetectado(m.id, { cuentaId: b.cuentaId, ingresoId, periodo }));
+        await firstValueFrom(this.api.confirmarDetectado(m.id, { cuentaId, ingresoId, periodo }));
         this.pendientesIngreso.set(await firstValueFrom(this.api.ingresosPendientes()).catch(() => this.pendientesIngreso()));
       } else {
-        await firstValueFrom(this.api.confirmarDetectado(m.id, { categoriaId: b.categoriaId, cuentaId: b.cuentaId || null }));
+        await firstValueFrom(this.api.confirmarDetectado(m.id, { categoriaId: b.categoriaId, cuentaId }));
       }
       if (!esIngreso && m.comercio) {
         this.recordadas[this.clave(m.comercio)] = b.categoriaId;

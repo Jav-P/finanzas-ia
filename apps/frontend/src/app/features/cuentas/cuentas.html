@@ -174,14 +174,6 @@
           </div>
         }
 
-        @if (aceptaUltimos4(tipo)) {
-          <mat-form-field appearance="outline">
-            <mat-label>Últimos 4 dígitos (opcional)</mat-label>
-            <input matInput name="ultimos4" [(ngModel)]="ultimos4" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="1234" autocomplete="off" />
-            <mat-hint>Sirve para reconocer los gastos que llegan del banco</mat-hint>
-          </mat-form-field>
-        }
-
         <mat-form-field appearance="outline">
           <mat-label>Nombre</mat-label>
           <input
@@ -250,7 +242,7 @@
             }
             <div class="cuenta-info">
               <strong>{{ cuenta.nombre }}</strong>
-              <span class="cuenta-tipo">{{ etiquetaTipo[cuenta.tipo] }}{{ cuenta.ultimos4 ? ' ·· ' + cuenta.ultimos4 : '' }} · actualizado {{ cuenta.saldoActualizadoEn }}</span>
+              <span class="cuenta-tipo">{{ etiquetaTipo[cuenta.tipo] }} · actualizado {{ cuenta.saldoActualizadoEn }}</span>
               @if (cuenta.tipo === 'tarjeta_credito' && cicloPorCuenta().get(cuenta.id); as ciclo) {
                 <span class="cuenta-tipo">
                   @if (ciclo.cupoTotal != null) {
@@ -290,13 +282,6 @@
                     [attr.aria-label]="etiquetaSaldo(cuenta.tipo)"
                   />
                 </mat-form-field>
-                @if (aceptaUltimos4(cuenta.tipo)) {
-                  <mat-form-field appearance="outline" class="cuenta-edicion-campo" subscriptSizing="dynamic">
-                    <mat-label>Últimos 4 dígitos</mat-label>
-                    <input matInput name="ultimos4Edit" [(ngModel)]="ultimos4Edit" inputmode="numeric" maxlength="4" placeholder="1234" autocomplete="off" />
-                    <mat-hint>Para reconocer los gastos que llegan del banco</mat-hint>
-                  </mat-form-field>
-                }
                 <button mat-button (click)="guardarSaldo(cuenta.id, cuenta.tipo)" [disabled]="guardando()">Guardar</button>
                 <button mat-button (click)="editandoId.set(null)">Cancelar</button>
               </div>

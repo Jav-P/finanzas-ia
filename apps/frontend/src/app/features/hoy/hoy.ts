@@ -8,6 +8,7 @@ import { esCuentaDeDeposito } from '../../core/cuentas-utils';
 import { diasHasta, fechaLarga, nombreMesActual, periodoActual, textoVence } from '../../core/fechas';
 import { MontoOculto } from '../../core/monto-oculto';
 import { MontosVisibilidadService } from '../../core/montos-visibilidad.service';
+import { NotificacionesBancoService } from '../../core/notificaciones-banco.service';
 import { NotificationService } from '../../core/notification.service';
 import { PagarService } from '../../core/pagar.service';
 import { SessionService } from '../../core/session.service';
@@ -40,6 +41,7 @@ export class Hoy implements OnInit {
   private readonly pagar = inject(PagarService);
   private readonly notificacion = inject(NotificationService);
   protected readonly session = inject(SessionService);
+  protected readonly banco = inject(NotificacionesBancoService);
   protected readonly montos = inject(MontosVisibilidadService);
 
   protected readonly fecha = fechaLarga();
@@ -134,6 +136,7 @@ export class Hoy implements OnInit {
   }
 
   private cargar(): void {
+    void this.banco.cargarPorConfirmar();
     const traer = () =>
       this.api.instanciasPorPagar().subscribe({
         next: (i) => {

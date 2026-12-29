@@ -5,6 +5,8 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { filter } from 'rxjs';
 import { SessionService } from './core/session.service';
 import { NotificationService } from './core/notification.service';
+import { ES_APP_NATIVA } from './core/config';
+import { NotificacionesBancoService } from './core/notificaciones-banco.service';
 import { PushService } from './core/push.service';
 import { InvitacionAvisos } from './core/invitacion-avisos';
 import { RegistrarService } from './core/registrar.service';
@@ -25,6 +27,8 @@ export class App {
   protected readonly notification = inject(NotificationService);
   protected readonly registrar = inject(RegistrarService);
   private readonly push = inject(PushService);
+  private readonly bancos = inject(NotificacionesBancoService);
+  protected readonly esApp = ES_APP_NATIVA;
   private readonly router = inject(Router);
   private readonly snackBar = inject(MatSnackBar);
 
@@ -51,7 +55,10 @@ export class App {
     });
 
     effect(() => {
-      if (this.session.usuario()?.hogarId) this.push.cargarEstado().catch(() => undefined);
+      if (this.session.usuario()?.hogarId) {
+        this.push.cargarEstado().catch(() => undefined);
+        void this.bancos.iniciar().catch(() => undefined);
+      }
     });
 
     effect(() => {

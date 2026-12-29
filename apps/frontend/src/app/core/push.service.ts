@@ -15,6 +15,9 @@ interface EstadoPush {
   activado: boolean;
 }
 
+// Algunos entornos (pruebas) no traen matchMedia.
+const coincide = (consulta: string): boolean => typeof window.matchMedia === 'function' && window.matchMedia(consulta).matches;
+
 function aUint8(base64Url: string): Uint8Array<ArrayBuffer> {
   const base64 = (base64Url + '='.repeat((4 - (base64Url.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/');
   const crudo = atob(base64);
@@ -39,9 +42,9 @@ export class PushService {
   readonly esMovil =
     ES_APP_NATIVA ||
     /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
-    (window.matchMedia('(pointer: coarse)').matches && window.matchMedia('(max-width: 900px)').matches);
+    (coincide('(pointer: coarse)') && coincide('(max-width: 900px)'));
   readonly dispositivo = this.esMovil ? 'celular' : 'computador';
-  readonly instalada = ES_APP_NATIVA || window.matchMedia('(display-mode: standalone)').matches;
+  readonly instalada = ES_APP_NATIVA || coincide('(display-mode: standalone)');
 
   private nativoListo = false;
   private esperaToken: { ok: () => void; fallo: (e: Error) => void } | null = null;

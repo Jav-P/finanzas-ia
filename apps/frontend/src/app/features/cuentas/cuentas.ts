@@ -93,6 +93,9 @@ export class Cuentas implements OnInit {
   protected readonly bancos = BANCOS;
   protected readonly ficha = fichaBanco;
   protected banco = '';
+  protected ultimos4 = '';
+  protected ultimos4Edit = '';
+  protected readonly aceptaUltimos4 = (tipo: string) => tipo !== 'bolsillo' && tipo !== 'efectivo' && tipo !== 'bien';
   protected tipo: TipoCuenta = 'ahorros';
   protected nombre = '';
   protected cuentaPadreId = '';
@@ -187,6 +190,8 @@ export class Cuentas implements OnInit {
     this.tipo = 'ahorros';
     this.nombre = '';
     this.cuentaPadreId = '';
+    this.ultimos4 = '';
+    this.banco = '';
     this.saldo = null;
     this.moneda = 'COP';
     this.cupoTotal = null;
@@ -207,6 +212,7 @@ export class Cuentas implements OnInit {
         saldo: this.saldo ?? 0,
         moneda: this.moneda,
         banco: this.banco || null,
+        ultimos4: /^\d{4}$/.test(this.ultimos4) ? this.ultimos4 : null,
         cupoTotal: this.tipo === 'tarjeta_credito' ? this.cupoTotal : null,
         diaCorte: this.tipo === 'tarjeta_credito' ? this.diaCorte : null,
         diaPago: this.tipo === 'tarjeta_credito' ? this.diaPago : null,
@@ -224,12 +230,14 @@ export class Cuentas implements OnInit {
   editarSaldo(cuenta: Cuenta): void {
     this.editandoId.set(cuenta.id);
     this.saldoEdit = cuenta.saldo;
+    this.ultimos4Edit = cuenta.ultimos4 ?? '';
   }
 
-  guardarSaldo(id: string): void {
+  guardarSaldo(id: string, tipo: string): void {
     if (this.saldoEdit == null) return;
     this.guardando.set(true);
-    this.api.editarCuenta(id, { saldo: this.saldoEdit }).subscribe({
+    const ultimos4 = this.aceptaUltimos4(tipo) ? (/^\d{4}$/.test(this.ultimos4Edit) ? this.ultimos4Edit : null) : undefined;
+    this.api.editarCuenta(id, { saldo: this.saldoEdit, ...(ultimos4 !== undefined ? { ultimos4 } : {}) }).subscribe({
       next: () => {
         this.guardando.set(false);
         this.editandoId.set(null);

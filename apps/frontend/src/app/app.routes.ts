@@ -47,6 +47,8 @@ export const appRoutes: Route[] = [
   { path: 'analisis', loadComponent: () => import('./features/analisis/analisis').then((m) => m.Analisis), canActivate: [hogarGuard] },
   { path: 'comprobantes', loadComponent: () => import('./features/comprobantes/comprobantes').then((m) => m.Comprobantes), canActivate: [hogarGuard] },
   { path: 'apariencia', loadComponent: () => import('./features/apariencia/apariencia').then((m) => m.Apariencia), canActivate: [hogarGuard] },
+  { path: 'por-confirmar', loadComponent: () => import('./features/por-confirmar/por-confirmar').then((m) => m.PorConfirmar), canActivate: [hogarGuard] },
+  { path: 'notificaciones-banco', loadComponent: () => import('./features/notificaciones-banco/notificaciones-banco').then((m) => m.NotificacionesBanco), canActivate: [hogarGuard] },
   { path: 'avisos', loadComponent: () => import('./features/avisos/avisos').then((m) => m.Avisos), canActivate: [hogarGuard] },
   { path: 'cambiar-password', loadComponent: () => import('./features/cambiar-password/cambiar-password').then((m) => m.CambiarPassword), canActivate: [hogarGuard] },
   { path: 'ingresos', redirectTo: 'dinero/ingresos' },

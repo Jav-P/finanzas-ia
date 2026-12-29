@@ -5,6 +5,9 @@ import type {
   ActualizarSaldoCreditoDto,
   Balance,
   Categoria,
+  ConfirmarDetectadoDto,
+  DetectadoEntradaDto,
+  MovimientoDetectado,
   Hogar,
   ComprobantePagoOcrResultado,
   CambiarPasswordDto,
@@ -191,6 +194,23 @@ export class ApiService {
 
   eliminarObligacion(id: string) {
     return this.http.delete<void>(`${API_URL}/obligaciones/${id}`);
+  }
+
+  // Gastos leidos de las notificaciones del banco, por confirmar.
+  detectados(silencioso = false) {
+    return this.http.get<MovimientoDetectado[]>(`${API_URL}/detectados`, silencioso ? { context: enSegundoPlano() } : {});
+  }
+
+  registrarDetectados(items: DetectadoEntradaDto[]) {
+    return this.http.post<{ nuevos: number }>(`${API_URL}/detectados`, { items }, { context: enSegundoPlano() });
+  }
+
+  confirmarDetectado(id: string, dto: ConfirmarDetectadoDto) {
+    return this.http.post<GastoConItems>(`${API_URL}/detectados/${id}/confirmar`, dto);
+  }
+
+  descartarDetectado(id: string) {
+    return this.http.post<{ ok: true }>(`${API_URL}/detectados/${id}/descartar`, {});
   }
 
   generarInstanciasPendientes() {

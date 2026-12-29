@@ -55,6 +55,10 @@
           <mat-icon>receipt_long</mat-icon>
           <span class="label">Comprobantes</span>
         </a>
+        <a class="nav-item" routerLink="/por-confirmar" routerLinkActive="active">
+          <mat-icon>account_balance</mat-icon>
+          <span class="label">Por confirmar</span>
+        </a>
         <a class="nav-item" routerLink="/invitar" routerLinkActive="active">
           <mat-icon>person_add</mat-icon>
           <span class="label">Invitar</span>
@@ -70,6 +74,12 @@
           <mat-icon>contrast</mat-icon>
           <span class="label">Apariencia</span>
         </a>
+        @if (esApp) {
+          <a class="signout" routerLink="/notificaciones-banco" routerLinkActive="active" title="Notificaciones del banco">
+            <mat-icon>sms</mat-icon>
+            <span class="label">Notificaciones del banco</span>
+          </a>
+        }
         <a class="signout" routerLink="/avisos" routerLinkActive="active" title="Avisos de vencimientos">
           <mat-icon>notifications</mat-icon>
           <span class="label">Avisos</span>
@@ -167,6 +177,10 @@
             <mat-icon>sell</mat-icon>
             <span>Catálogos</span>
           </a>
+          <a class="sheet-link" routerLink="/por-confirmar" routerLinkActive="active" (click)="cerrarMenu()">
+            <mat-icon>account_balance</mat-icon>
+            <span>Por confirmar</span>
+          </a>
           <a class="sheet-link" routerLink="/invitar" routerLinkActive="active" (click)="cerrarMenu()">
             <mat-icon>person_add</mat-icon>
             <span>Invitar</span>
@@ -175,6 +189,12 @@
             <mat-icon>contrast</mat-icon>
             <span>Apariencia</span>
           </a>
+          @if (esApp) {
+            <a class="sheet-link" routerLink="/notificaciones-banco" routerLinkActive="active" (click)="cerrarMenu()">
+              <mat-icon>sms</mat-icon>
+              <span>Notificaciones del banco</span>
+            </a>
+          }
           <a class="sheet-link" routerLink="/avisos" routerLinkActive="active" (click)="cerrarMenu()">
             <mat-icon>notifications</mat-icon>
             <span>Avisos</span>

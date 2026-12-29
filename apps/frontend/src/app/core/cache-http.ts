@@ -15,7 +15,7 @@ import { API_URL, ES_APP_NATIVA } from './config';
 // actualiza por detras. En la web queda solo en memoria (equipos compartidos).
 // El cache persistente se borra en cualquier cambio de sesion (login, logout).
 const EDAD_MAXIMA_MS = 24 * 60 * 60_000; // se muestra y de todas formas se refresca
-const SIN_CACHE = ['/auth/', '/usuarios/yo', '/hogares'];
+const SIN_CACHE = ['/auth/', '/usuarios/yo', '/hogares', '/detectados', '/push/'];
 const CLAVE_ALMACEN = 'finanzas-ia.cache';
 const TOPE_ALMACEN = 1_500_000; // caracteres
 
@@ -110,7 +110,7 @@ export const cacheInterceptor: HttpInterceptorFn = (req, next) => {
     return next(req).pipe(
       tap((e) => {
         // generar-instancias casi nunca cambia nada: la pantalla que la usa refresca por su cuenta.
-        if (esApi && e instanceof HttpResponse && !req.url.endsWith('/generar-instancias')) cache.limpiar();
+        if (esApi && e instanceof HttpResponse && !req.url.endsWith('/generar-instancias') && !req.url.endsWith('/detectados') && !req.url.includes('/descartar')) cache.limpiar();
       }),
     );
   }

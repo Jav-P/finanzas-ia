@@ -8,6 +8,17 @@
   </button>
 </header>
 
+@if (banco.porConfirmar().length; as n) {
+  <a class="por-confirmar" routerLink="/por-confirmar">
+    <span class="ico-pc"><mat-icon>account_balance</mat-icon></span>
+    <span class="texto-pc">
+      <strong>{{ n === 1 ? '1 gasto del banco por confirmar' : n + ' gastos del banco por confirmar' }}</strong>
+      <small>Revísalos y se registran con un toque</small>
+    </span>
+    <mat-icon>chevron_right</mat-icon>
+  </a>
+}
+
 <div class="cols">
   <div class="col">
     <section aria-labelledby="h-hoy">
@@ -82,7 +93,7 @@
           @for (c of categorias(); track c.nombre) {
             <div class="cat">
               <span>{{ c.nombre }}</span>
-              <span [class.alerta]="c.pct >= 90">{{ c.pct }}%{{ c.pct >= 90 ? ' · cerca del límite' : '' }}</span>
+              <span [class.alerta]="c.pct >= 90">{{ c.pct }}%{{ c.pct > 100 ? ' · te pasaste del presupuesto' : c.pct >= 90 ? ' · cerca del límite' : '' }}</span>
             </div>
             <div class="barra fina" [class.alerta]="c.pct >= 90"><div [style.width.%]="c.pct > 100 ? 100 : c.pct"></div></div>
           }
